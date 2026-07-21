@@ -1,0 +1,1163 @@
+
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+<title>Build Infrastructure with Terraform on Google Cloud: Challenge Lab | Google Skills</title>
+<link crossorigin href='https://cdn.qwiklabs.com' rel='preconnect'>
+<link crossorigin href='https://fonts.gstatic.com' rel='preconnect'>
+<link crossorigin href='https://fonts.googleapis.com' rel='preconnect'>
+<link as='font' crossorigin='anonymous' href='https://cdn.qwiklabs.com/fonts/google-symbols.woff2' rel='preload' type='font/woff2'>
+<link as='font' crossorigin='anonymous' href='https://cdn.qwiklabs.com/fonts/material-icons.woff2' rel='preload' type='font/woff2'>
+<link as='font' crossorigin='anonymous' href='https://cdn.qwiklabs.com/fonts/google-material-icons.woff2' rel='preload' type='font/woff2'>
+<style>
+  @mixin font_face_props {
+    font-style: normal;
+    font-weight: 400;
+    font-display: block;
+  }
+  
+  @font-face {
+    @include font_face_props;
+  
+    font-family: 'Google Material Icons';
+    src: url('https://cdn.qwiklabs.com/fonts/google-material-icons.woff2') format('woff2');
+  }
+  
+  @font-face {
+    @include font_face_props;
+  
+    font-family: 'Material Icons';
+    src: url('https://cdn.qwiklabs.com/fonts/material-icons.woff2') format('woff2');
+  }
+  
+  @font-face {
+    @include font_face_props;
+  
+    font-family: 'Google Symbols';
+    src: url('https://cdn.qwiklabs.com/fonts/google-symbols.woff2') format('woff2');
+  }
+  
+  .material-icons {
+    font-family: 'Material Icons';
+  }
+  
+  .google-symbols {
+    font-family: 'Google Symbols';
+  }
+  
+  .google-material-icons {
+    font-family: 'Google Material Icons';
+  }
+  
+  .material-icons,
+  .google-symbols,
+  .google-material-icons {
+    font-weight: normal;
+    font-style: normal;
+    font-size: 24px;
+    line-height: 1;
+    letter-spacing: normal;
+    text-transform: none;
+    display: inline-block;
+    white-space: nowrap;
+    word-wrap: normal;
+    direction: ltr;
+    -webkit-font-feature-settings: 'liga';
+    -webkit-font-smoothing: antialiased;
+  }
+</style>
+
+<meta name="action-cable-url" content="/cable" />
+<script>
+//<![CDATA[
+window.gon={};gon.deployment="google-run";
+//]]>
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  const properties = JSON.parse(atob('eyJsb2NhbGUiOiJlbiIsInVzZXJfcm9sZXMiOiJzdHVkZW50IiwiZmVhdHVyZV9yZXJvdXRlX25ld19pbnRlcnZpZXdfd2FybXVwIjp0cnVlLCJmZWF0dXJlX3JlY2VydF9xdWVyeV9hbGxfdXNlZF9jZXJ0X2FjdGl2aXRpZXMiOnRydWUsImZlYXR1cmVfcmVwb3J0X3BhcmVudHMiOmZhbHNlLCJmZWF0dXJlX2xhbmRpbmdfcGFnZSI6dHJ1ZSwiZmVhdHVyZV9sZWFybmluZ19wbGFuX3NsdWciOnRydWUsImZlYXR1cmVfcGF0aGZpbmRlcl9qb3VybmV5X3ZpZXciOmZhbHNlLCJmZWF0dXJlX2RpYWxvZ19xdWV1ZSI6dHJ1ZSwiZmVhdHVyZV9jYXRhbG9nX2ZpbHRlcl9jaGlwcyI6dHJ1ZSwiZmVhdHVyZV9uZXh0XzIwMjZfY29sbGVjdGlvbnMiOnRydWUsImZlYXR1cmVfdXNlX21vc2FpYyI6dHJ1ZSwiZmVhdHVyZV96ZW5kZXNrX3RvX2Nhc2VzIjp0cnVlLCJmZWF0dXJlX2d3Z19wYWlkX2NoaXAiOnRydWUsImZlYXR1cmVfbm9fbHRpX3Nlc3Npb25fcmVkaXJlY3QiOmZhbHNlLCJmZWF0dXJlX2NoYWxsZW5nZV9sYWJfZmFzdF90cmFjayI6dHJ1ZSwiZmVhdHVyZV9zZWFyY2hfYXN5bmMiOnRydWUsImZlYXR1cmVfcmVsYXVuY2hfY3JlZGVudGlhbHMiOmZhbHNlLCJmZWF0dXJlX2NyZWRseV9tYW5hZ2VtZW50IjpmYWxzZSwiZmVhdHVyZV9nYW1pZmljYXRpb25fbGVhZGVyYm9hcmRzIjp0cnVlLCJmZWF0dXJlX29uZV9zdG9wX2h1YiI6dHJ1ZSwiZmVhdHVyZV9uZXh0XzIwMjZfZW5hYmxlZCI6ZmFsc2UsImZlYXR1cmVfcmVsYXVuY2hfY29sbGVjdGlvbl9haSI6dHJ1ZSwiZmVhdHVyZV9hbGV4YW5kcmlhX3N1YnNjcmlwdGlvbnNfcGFnaW5hdGlvbiI6dHJ1ZSwiZmVhdHVyZV9jYW5vbmljYWxfZG9tYWluX3JlZGlyZWN0Ijp0cnVlLCJmZWF0dXJlX29mZmJvYXJkX2d3Z19qdW5lIjpmYWxzZSwiZmVhdHVyZV9pbHRfY29udGVudF9wcm9ncmFtIjpmYWxzZSwiZmVhdHVyZV9hbmFseXRpY3NfdjIiOnRydWUsImZlYXR1cmVfZGFzaGJvYXJkX2pvYnMiOnRydWUsImZlYXR1cmVfbGFiX3BhZ2VfcmVkZXNpZ24iOnRydWUsImZlYXR1cmVfdXNlX2RvY2Vib19mZWF0dXJlcyI6dHJ1ZSwiZmVhdHVyZV90dXJibyI6ZmFsc2UsImZlYXR1cmVfd2lwZW91dF9oYXJkX2RlbGV0ZSI6dHJ1ZSwiZmVhdHVyZV9zaXRlbWFwX3BvYyI6dHJ1ZSwiZmVhdHVyZV9nYW1pZmljYXRpb25fbGVhZ3VlcyI6dHJ1ZSwiZmVhdHVyZV9yZWxhdW5jaF9ncmlkX2xpc3QiOnRydWUsImZlYXR1cmVfb25yYW1wIjp0cnVlLCJmZWF0dXJlX2dhbWlmaWNhdGlvbl9hY2hpZXZlbWVudHMiOnRydWUsImZlYXR1cmVfc3Vic2NyaXB0aW9uX3V4Ijp0cnVlLCJmZWF0dXJlX2luX2NvbnRleHRfYWxsX2xhYnMiOnRydWUsImZlYXR1cmVfZ29vZ2xlX2Rldl9wYXltZW50Ijp0cnVlLCJmZWF0dXJlX2NyZWRseV9pbnRlZ3JhdGlvbl9hbm5vdW5jZW1lbnRfbW9kYWwiOnRydWUsImZlYXR1cmVfbGVhcm5pbmdfcGxhbl9zZWFyY2giOnRydWUsImZlYXR1cmVfcmVsYXVuY2hfZXh0cmEiOnRydWUsImZlYXR1cmVfc2hvd19uZXdfY291cnNlX2V4YW1zIjp0cnVlLCJmZWF0dXJlX3NlYXJjaF9zb3J0X2J5Ijp0cnVlLCJmZWF0dXJlX3Nzb19yZWRpcmVjdCI6dHJ1ZSwiZmVhdHVyZV9tb3NhaWNfc2tpbGxzX2xhYl9yZWNvbW1lbmRhdGlvbiI6ZmFsc2UsImZlYXR1cmVfc3dpdGNoX3BhdGhfYW5kX2V4cGxvcmVfaGVhZGVycyI6dHJ1ZSwiZmVhdHVyZV9pbm5vdmF0b3Jfc2lnbl9pbiI6dHJ1ZSwiZmVhdHVyZV9xdW90YV9zZXJ2aWNlX3VzZV9sdWEiOnRydWUsImZlYXR1cmVfcGF0aGZpbmRlcl9vbmJvYXJkaW5nIjpmYWxzZSwiZmVhdHVyZV9kb2NlYm9fdXgiOnRydWUsImZlYXR1cmVfZnJvbnRfZG9vcl9sYW5kaW5nX3BhZ2UiOnRydWUsImZlYXR1cmVfZG9jZWJvX3N5bmMiOnRydWUsImZlYXR1cmVfY2FjaGVfZXhwbG9yZV9wYWdlX3Jlc3VsdCI6dHJ1ZSwiZmVhdHVyZV9uZXdfc2lkZW5hdiI6dHJ1ZSwiZmVhdHVyZV9yZWxhdW5jaF9mb3Jfc3NvIjp0cnVlLCJmZWF0dXJlX2lubm92YXRvcl9nZWFyX3NpZ25faW4iOnRydWUsImZlYXR1cmVfY2RuX2ZvbnRzIjp0cnVlLCJmZWF0dXJlX2FpX3NlYXJjaF9zdW1tYXJ5IjpmYWxzZSwiZmVhdHVyZV9sYWJfYWlfaGludHMiOmZhbHNlLCJmZWF0dXJlX2xlYXJuX3dpdGhfYWkiOnRydWUsImZlYXR1cmVfZ2NzYm9fZG9tYWluX3JlZGlyZWN0IjpmYWxzZSwiZmVhdHVyZV9uZXdfb3JnX2Rhc2hib2FyZCI6dHJ1ZSwiZmVhdHVyZV9nYW1pZmljYXRpb24iOnRydWUsImZlYXR1cmVfcGF0aGZpbmRlcl9vcmdfb25ib2FyZGluZyI6ZmFsc2UsImZlYXR1cmVfZ2FtaWZpY2F0aW9uX3VpX2RhdGEiOmZhbHNlLCJmZWF0dXJlX3JlbGF1bmNoIjp0cnVlLCJmZWF0dXJlX2hpZGVfdW5wb3B1bGFyX2ZpbHRlcnMiOnRydWUsImZlYXR1cmVfZXhwZXJpbWVudGF0aW9uIjp0cnVlLCJmZWF0dXJlX3JlbW92ZV9nZHBfc3Vic2NyaXB0aW9uIjp0cnVlLCJmZWF0dXJlX29hdXRoX3Jpc2Nfc2h1dG9mZiI6dHJ1ZSwiZmVhdHVyZV9hZ2VfZ2F0ZV9yZXNldCI6ZmFsc2UsImZlYXR1cmVfbGFiX2V4cGFuZGVkX2hpbnQiOmZhbHNlLCJmZWF0dXJlX25ld19vcmdfZGFzaGJvYXJkX2Fubm91bmNlbWVudCI6dHJ1ZSwiZmVhdHVyZV9jb3Vyc2VfYnVpbGRlciI6ZmFsc2UsImZlYXR1cmVfZ3Vlc3RfdXNlciI6ZmFsc2UsImZlYXR1cmVfaW50ZXJ2aWV3X3dhcm11cF90dXJuZG93biI6dHJ1ZSwiZmVhdHVyZV9lbnRpdHlfYXBpX2tleXMiOnRydWUsImZlYXR1cmVfcmVjYWxjdWxhdGVfYWN0aXZpdGllcyI6dHJ1ZSwiZmVhdHVyZV9jb3Vyc2VfZXhhbXMiOnRydWUsImZlYXR1cmVfZmVlZGJhY2siOnRydWUsImZlYXR1cmVfZ2FtaWZpY2F0aW9uX3N0cmVha3MiOnRydWUsImZlYXR1cmVfcmVsYXVuY2hfc3Vic2NyaXB0aW9ucyI6dHJ1ZSwiZmVhdHVyZV9nd2dfY2F0YWxvZyI6dHJ1ZSwiZmVhdHVyZV9sZWFybmVyX2dyYWNlX3BlcmlvZF91cGdyYWRlIjp0cnVlLCJmZWF0dXJlX3JlbGF1bmNoX2VtZXJnZW5jeV9idXR0b24iOmZhbHNlLCJmZWF0dXJlX2FsZXhhbmRyaWFfc2hvd19idW5kbGVfZXJyb3JzIjpmYWxzZSwiZmVhdHVyZV9jYXRhbG9nX2ZpbHRlcnNfYnV0dG9uIjp0cnVlLCJmZWF0dXJlX2NyZWRseSI6dHJ1ZSwiZmVhdHVyZV9kb2NlYm9fc3luY19vcmdfc3VwcG9ydCI6dHJ1ZSwiZmVhdHVyZV9nYW1pZmljYXRpb25fdWkiOnRydWUsImZlYXR1cmVfc2VhcmNoX2F1dG9jb21wbGV0ZSI6dHJ1ZSwiZmVhdHVyZV9vbmVfdGFwIjp0cnVlLCJmZWF0dXJlX3Nob3dfb3JnX2NhdGFsb2dfYnV0dG9uIjp0cnVlLCJmZWF0dXJlX29yZ19pbnZpdGVfbGluayI6dHJ1ZSwiZmVhdHVyZV9zZWFyY2hfc3VnZ2VzdGlvbnMiOnRydWUsImZlYXR1cmVfZ29sZGVuX2xhYl9hdXRvX2xvY2F0aW9uc19waWxvdCI6ZmFsc2UsImZlYXR1cmVfYWJuX3N1cnZleV9mZWVkYmFjayI6dHJ1ZSwiZmVhdHVyZV9zc29faW50ZWdyYXRpb25fYWNjZXNzX2FsbG93bGlzdCI6ZmFsc2UsImZlYXR1cmVfZ2FtaWZpY2F0aW9uX3hwIjp0cnVlLCJmZWF0dXJlX3JlY2VydCI6dHJ1ZSwiZmVhdHVyZV9hdXRvX3VwZ3JhZGVfZ2FtZV9sYWJzIjp0cnVlLCJmZWF0dXJlX2luX2NvbnRleHRfdmlldyI6dHJ1ZSwiZmVhdHVyZV9jaGltZV91c2VfYWJ1c2VfZGV0YWlscyI6dHJ1ZSwiZmVhdHVyZV9iYW5uZXJfYnJlYWRjcnVtYnMiOnRydWUsImZlYXR1cmVfbmtfcm9sbGJhY2tfdmVyc2lvbiI6ZmFsc2UsImZlYXR1cmVfYXV0b19jb3Vyc2VfdXBncmFkZSI6ZmFsc2UsImZlYXR1cmVfbmV3X3Byb2dyYW1fZGFzaGJvYXJkIjp0cnVlLCJmZWF0dXJlX2Rpc2NvdmVyeV9sYWJfZHVyYXRpb25fZXN0aW1hdGUiOnRydWUsImdyb3VwX3N1YWRtaW5zIjpmYWxzZSwiZ3JvdXBfbm9uX3N1YWRtaW5zIjp0cnVlLCJncm91cF9hZG1pbnMiOmZhbHNlLCJncm91cF90cmFpbmVycyI6ZmFsc2UsImdyb3VwX2Nvb3JkaW5hdG9ycyI6ZmFsc2UsImdyb3VwX2NyZWF0b3JzIjpmYWxzZSwiZ3JvdXBfc3R1ZGVudHMiOnRydWUsImdyb3VwX25vbl9vcmdhbml6YXRpb24iOnRydWUsImdyb3VwX29yZ2FuaXphdGlvbl9tZW1iZXJzIjpmYWxzZSwiZ3JvdXBfbm9uX3Byb2dyYW0iOnRydWUsImdyb3VwX2dvb2dsZXJzIjpmYWxzZSwiZ3JvdXBfQ0xTIjpmYWxzZSwiZ3JvdXBfZW5nX3Byb2R1Y3QiOmZhbHNlLCJncm91cF9nYW1pZmljYXRpb25fYmV0YV90ZXN0ZXJzIjpmYWxzZX0='));
+  properties.event = 'user_properties';
+  dataLayer.push(properties);
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() {
+    if (arguments[0] === 'event') {
+      dataLayer.push({ event: arguments[1], eventParams: arguments[2] }, { eventParams: undefined });
+    } else {
+      dataLayer.push(arguments);
+    }
+  }
+  let gtmLoaded = false;
+  function glueCookieNotificationBarLoaded() {
+    if (!gtmLoaded) {
+      dataLayerInit(
+        true,
+        false,
+        false,
+        false,
+        'google-run'
+      );
+      (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+      new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+      j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+      'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+      })(window,document,'script','dataLayer',"GTM-MBRHNDG7");
+      pushPageEvent();
+      if (typeof sessEvent !== 'undefined') {
+        pushSessionEvent(sessEvent, sessLoginStatus, sessPreviousPath);
+      }
+      gtmLoaded = true;
+    }
+  }
+</script>
+<script src="https://cdn.qwiklabs.com/assets/hallofmirrors/polyfills/webcomponents-loader-2e147cb1679d97581f981243bfc2d1c03dc34a58.js"></script>
+<script src="https://cdn.qwiklabs.com/assets/head_scripts-78121e337319c81329ed63eb61196ea57f74a57d.js"></script>
+<script src="https://cdn.qwiklabs.com/assets/vendor-1c75122c864db561eb016ef97dbd4eb4a740856f.js"></script>
+<script src="https://cdn.qwiklabs.com/assets/application-ffbfc79ffe851dba3318c15bd0c77e32d8a7d74b.js"></script>
+<script src="https://cdn.qwiklabs.com/assets/hallofmirrors/hallofmirrors-68d51175ca63b655844f7a3961d21529b80de712.js"></script>
+<script src="https://cdn.qwiklabs.com/nk_components/1.1.43/index.js"></script>
+<script src="https://support.google.com/inapp/api.js"></script>
+
+
+<meta name="csrf-param" content="authenticity_token" />
+<meta name="csrf-token" content="_RobI1ltiI7FxfBzcvSBkvrBSOUT2_BsSq4UHJhWFFaLli5n3cVFGipKH64B35BKeZE-ZGOethT8SFZ5XM_2qg" />
+<meta content='width=device-width, initial-scale=1.0, user-scalable=yes' name='viewport'>
+<meta content='1rRsY0INj8RvwB5EF5pwdxt2A2P9aDgAlsICaJ0d5w0' name='google-site-verification'>
+<meta content='#3681E4' property='msapplication-TileColor'>
+<meta content='/super_G_optimized.png' property='msapplication-TileImage'>
+<meta content='{&quot;userId&quot;:141028695,&quot;experimentIds&quot;:[&quot;reroute_new_interview_warmup&quot;,&quot;recert_query_all_used_cert_activities&quot;,&quot;landing_page&quot;,&quot;learning_plan_slug&quot;,&quot;dialog_queue&quot;,&quot;catalog_filter_chips&quot;,&quot;next_2026_collections&quot;,&quot;use_mosaic&quot;,&quot;zendesk_to_cases&quot;,&quot;gwg_paid_chip&quot;,&quot;challenge_lab_fast_track&quot;,&quot;search_async&quot;,&quot;gamification_leaderboards&quot;,&quot;one_stop_hub&quot;,&quot;relaunch_collection_ai&quot;,&quot;alexandria_subscriptions_pagination&quot;,&quot;canonical_domain_redirect&quot;,&quot;analytics_v2&quot;,&quot;dashboard_jobs&quot;,&quot;lab_page_redesign&quot;,&quot;use_docebo_features&quot;,&quot;wipeout_hard_delete&quot;,&quot;sitemap_poc&quot;,&quot;gamification_leagues&quot;,&quot;relaunch_grid_list&quot;,&quot;onramp&quot;,&quot;gamification_achievements&quot;,&quot;subscription_ux&quot;,&quot;in_context_all_labs&quot;,&quot;google_dev_payment&quot;,&quot;credly_integration_announcement_modal&quot;,&quot;learning_plan_search&quot;,&quot;relaunch_extra&quot;,&quot;show_new_course_exams&quot;,&quot;search_sort_by&quot;,&quot;sso_redirect&quot;,&quot;switch_path_and_explore_headers&quot;,&quot;innovator_sign_in&quot;,&quot;quota_service_use_lua&quot;,&quot;docebo_ux&quot;,&quot;front_door_landing_page&quot;,&quot;docebo_sync&quot;,&quot;cache_explore_page_result&quot;,&quot;new_sidenav&quot;,&quot;relaunch_for_sso&quot;,&quot;innovator_gear_sign_in&quot;,&quot;cdn_fonts&quot;,&quot;learn_with_ai&quot;,&quot;new_org_dashboard&quot;,&quot;gamification&quot;,&quot;gamification_ui_data&quot;,&quot;relaunch&quot;,&quot;hide_unpopular_filters&quot;,&quot;experimentation&quot;,&quot;remove_gdp_subscription&quot;,&quot;oauth_risc_shutoff&quot;,&quot;new_org_dashboard_announcement&quot;,&quot;interview_warmup_turndown&quot;,&quot;entity_api_keys&quot;,&quot;recalculate_activities&quot;,&quot;course_exams&quot;,&quot;feedback&quot;,&quot;gamification_streaks&quot;,&quot;relaunch_subscriptions&quot;,&quot;gwg_catalog&quot;,&quot;learner_grace_period_upgrade&quot;,&quot;catalog_filters_button&quot;,&quot;credly&quot;,&quot;docebo_sync_org_support&quot;,&quot;gamification_ui&quot;,&quot;search_autocomplete&quot;,&quot;one_tap&quot;,&quot;show_org_catalog_button&quot;,&quot;org_invite_link&quot;,&quot;search_suggestions&quot;,&quot;abn_survey_feedback&quot;,&quot;gamification_xp&quot;,&quot;recert&quot;,&quot;auto_upgrade_game_labs&quot;,&quot;in_context_view&quot;,&quot;chime_use_abuse_details&quot;,&quot;banner_breadcrumbs&quot;,&quot;new_program_dashboard&quot;,&quot;discovery_lab_duration_estimate&quot;]}' name='help-api-product-data'>
+<meta content='{&quot;groupIds&quot;:[&quot;non_suadmins&quot;,&quot;students&quot;,&quot;non_organization&quot;,&quot;non_program&quot;]}' name='help-api-custom-data'>
+<meta content='In this challenge lab, you will be tested on your knowledge to import, create, destroy, and update infrastructure using Terraform.' name='description'>
+<meta content='Google Skills' name='author'>
+<meta content='https://www.skills.google/games/7313/labs/45038' property='og:url'>
+<meta content='Build Infrastructure with Terraform on Google Cloud: Challenge Lab | Google Skills' property='og:title'>
+<meta content='website' property='og:type'>
+<meta content='/super_G_optimized.png' property='og:image'>
+<meta content='1200' property='og:image:width'>
+<meta content='630' property='og:image:height'>
+<meta content='image/png' property='og:image:type'>
+<meta content='Google Skills' property='og:site_name'>
+<meta content='In this challenge lab, you will be tested on your knowledge to import, create, destroy, and update infrastructure using Terraform.' property='og:description'>
+
+
+<link href='https://cdn.qwiklabs.com/X46FrQX4iLxHW5MxL8jICvgZM0evMEKscCeQO%2BazGdo%3D' rel='icon' type='image/x-icon'>
+<link href='https://www.skills.google/games/7313/labs/45038' rel='canonical'>
+
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Oswald:400|Roboto+Mono:400,700|Roboto:300,400,500,700|Google+Sans:300,400,500,700|Google+Sans+Display:400|Google+Sans+Text:400,500,700" />
+
+<link rel="stylesheet" href="https://cdn.qwiklabs.com/assets/application-7414ba08ba6d7c768895d898f4c428074f38cb4b.css" media="all" />
+<link rel="stylesheet" href="https://www.gstatic.com/glue/cookienotificationbar/cookienotificationbar.min.css" />
+
+
+<style>
+  :root {
+    --primary-text-on-surface-color: #355d9c;
+    --primary-text-on-surface-color-dark: #2f538b;
+    --primary-text-on-surface-color-darker: #29497a;
+    --primary-text-on-surface-color-darkest: #243e69;
+    --primary-surface-color: #586d8d;
+    --primary-surface-color-rgb: 88,109,141;
+    --primary-surface-color-light: #e0e4eb;
+    --primary-surface-color-lightest: #eff2f5;
+    --text-on-primary-color: #ffffff;
+    --accent-text-on-surface-color: #f000e8;
+    --accent-surface-color: #f9ab00;
+    --accent-surface-color-rgb: 249,171,0;
+    --accent-surface-color-light: #ffefcc;
+    --text-on-accent-color: #000000;
+  }
+</style>
+
+
+
+</head>
+<body class='lab-show l-full relaunch lab-page-redesign'>
+<div class='body-container' newsidenav relaunch>
+<div class='body-header'>
+<ql-toolbar class='app-toolbar' jumpEnabled role='banner'>
+<div class='toolbar-navigation' slot='navigation'>
+<ql-toggle-button animatedToggle="true" expandable="true" for="app-nav" onIcon="menu_open" offIcon="menu" label="Menu" class="always-show" data-tooltip-text="Menu"></ql-toggle-button>
+</div>
+<div class='toolbar-title gs-logo' slot='title'>
+Build Infrastructure with Terraform on Google Cloud: Challenge Lab
+</div>
+<div class='search-bar tablet-hide' slot='search'></div>
+<div class='toolbar-actions' slot='action'>
+<ql-icon-button class='mobile-hide' data-tooltip-text='Share' icon='share' id='share_3505' label='Share on social media'></ql-icon-button>
+<ql-menu class='social-share-menu' for='share_3505'>
+<ql-menu-item data-analytics-action='Shared to LinkedIn Feed.' data-analytics-category='Lab' data-analytics-label='Build Infrastructure with Terraform on Google Cloud: Challenge Lab' href='https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fwww.skills.google%2Fcatalog_lab%2F3505%3Futm_medium%3Dsocial%26utm_source%3Dlinkedin%26utm_campaign%3Dql-social-share' iconSrc='https://cdn.qwiklabs.com/assets/logo_linkedin-a277effb6f261f5d3b8ad0fc692fb0025ff82eaf.png' label='Share on LinkedIn Feed' role='link' target='_blank'>
+<span class='label'>Share on LinkedIn Feed</span>
+</ql-menu-item>
+
+<ql-menu-item data-analytics-action='Shared to X.' data-analytics-category='Lab' data-analytics-label='Build Infrastructure with Terraform on Google Cloud: Challenge Lab' href='https://x.com/intent/tweet?text=Learn%20cloud%20tech%20through%20hands-on%20training%20on%20%23GoogleSkills%21&amp;url=https%3A%2F%2Fwww.skills.google%2Fcatalog_lab%2F3505%3Futm_medium%3Dsocial%26utm_source%3Dx%26utm_campaign%3Dql-social-share&amp;hashtags=' iconSrc='https://cdn.qwiklabs.com/assets/logo_x-2abcf45e0673a8f244a6b686ea7f0189457d4fe3.png' label='X' role='link' target='_blank'>
+<span class='label'>X</span>
+</ql-menu-item>
+
+<ql-menu-item data-analytics-action='Shared to Facebook.' data-analytics-category='Lab' data-analytics-label='Build Infrastructure with Terraform on Google Cloud: Challenge Lab' href='https://facebook.com/sharer.php?display=popup&amp;u=https%3A%2F%2Fwww.skills.google%2Fcatalog_lab%2F3505%3Futm_medium%3Dsocial%26utm_source%3Dfacebook%26utm_campaign%3Dql-social-share' iconSrc='https://cdn.qwiklabs.com/assets/logo_facebook-5ccdec05e255be16449f837fff607b6d33ae9b87.png' label='Facebook' role='link' target='_blank'>
+<span class='label'>Facebook</span>
+</ql-menu-item>
+
+<ql-copyable-input label='Share Link' value='https://www.skills.google/catalog_lab/3505'></ql-copyable-input>
+
+</ql-menu>
+
+<ql-icon-button id='control-panel-target' style='display: none;'>
+dashboard
+</ql-icon-button>
+<ql-menu for='control-panel-target' id='control-panel-menu'></ql-menu>
+
+<ql-button href='/' icon='home' label='Home' outlined></ql-button>
+
+<ql-icon-button class='mobile-hide' data-tooltip-text='Help' icon='help_outline' id='help-menu-button' label='Help options'></ql-icon-button>
+<ql-menu for='help-menu-button' id='help-menu'>
+<ql-menu-item data-analytics-action='opened_help' data-analytics-label='lab' label='Help Center' onclick='hallofmirrors.helpService.startHelp({&quot;productData&quot;:{&quot;userId&quot;:141028695},&quot;context&quot;:&quot;lab&quot;})'></ql-menu-item>
+<ql-menu-item href='https://support.google.com/qwiklabs/contact/Google_Skills' label='Contact Us' target='_blank'></ql-menu-item>
+<ql-menu-item label='Send feedback' onclick='userfeedback.api.startFeedback(
+{
+&#39;productId&#39;: &#39;5080217&#39;,
+&#39;enableAnonymousFeedback&#39;: true,
+&#39;authuser&#39;: &#39;undefined&#39;,
+&#39;locale&#39;: &#39;en&#39;
+},
+{
+&#39;user_id&#39;: &#39;141028695&#39;,
+&#39;current_organization&#39;: &#39;&#39;
+})'></ql-menu-item>
+<ql-menu-item href='https://reportingwidget.google.com/widget/54?cid=1&amp;url=https://www.skills.google/games/7313/labs/45038?' label='Report Illegal Content'></ql-menu-item>
+</ql-menu>
+
+<ql-icon-button aria-expanded='false' aria-haspopup aria-label='More options' class='mobile-show' data-toggle='tooltip' icon='more_vert' id='mobile-more-menu-button' title='More options'></ql-icon-button>
+<ql-menu for='mobile-more-menu-button' id='mobile-more-menu'>
+<ql-menu-item aria-controls='share-submenu' aria-expanded='false' aria-haspopup='true' id='share_mobile_3505' label='Share' role='button' tabindex='0'></ql-menu-item>
+
+
+<ql-menu-item aria-controls='help-submenu' aria-expanded='false' aria-haspopup='true' id='help-submenu-button' label='Help' role='button' tabindex='0'></ql-menu-item>
+<ql-menu-item aria-controls='language-submenu' aria-expanded='false' aria-haspopup='true' id='language-submenu-button' label='Language' role='button' tabindex='0'></ql-menu-item>
+</ql-menu>
+<ql-menu class='submenu' for='share_mobile_3505' id='share-submenu'>
+<ql-menu-item data-analytics-action='Shared to LinkedIn Feed.' data-analytics-category='Lab' data-analytics-label='Build Infrastructure with Terraform on Google Cloud: Challenge Lab' href='https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fwww.skills.google%2Fcatalog_lab%2F3505%3Futm_medium%3Dsocial%26utm_source%3Dlinkedin%26utm_campaign%3Dql-social-share' iconSrc='https://cdn.qwiklabs.com/assets/logo_linkedin-a277effb6f261f5d3b8ad0fc692fb0025ff82eaf.png' label='Share on LinkedIn Feed' role='link' target='_blank'>
+<span class='label'>Share on LinkedIn Feed</span>
+</ql-menu-item>
+
+<ql-menu-item data-analytics-action='Shared to X.' data-analytics-category='Lab' data-analytics-label='Build Infrastructure with Terraform on Google Cloud: Challenge Lab' href='https://x.com/intent/tweet?text=Learn%20cloud%20tech%20through%20hands-on%20training%20on%20%23GoogleSkills%21&amp;url=https%3A%2F%2Fwww.skills.google%2Fcatalog_lab%2F3505%3Futm_medium%3Dsocial%26utm_source%3Dx%26utm_campaign%3Dql-social-share&amp;hashtags=' iconSrc='https://cdn.qwiklabs.com/assets/logo_x-2abcf45e0673a8f244a6b686ea7f0189457d4fe3.png' label='X' role='link' target='_blank'>
+<span class='label'>X</span>
+</ql-menu-item>
+
+<ql-menu-item data-analytics-action='Shared to Facebook.' data-analytics-category='Lab' data-analytics-label='Build Infrastructure with Terraform on Google Cloud: Challenge Lab' href='https://facebook.com/sharer.php?display=popup&amp;u=https%3A%2F%2Fwww.skills.google%2Fcatalog_lab%2F3505%3Futm_medium%3Dsocial%26utm_source%3Dfacebook%26utm_campaign%3Dql-social-share' iconSrc='https://cdn.qwiklabs.com/assets/logo_facebook-5ccdec05e255be16449f837fff607b6d33ae9b87.png' label='Facebook' role='link' target='_blank'>
+<span class='label'>Facebook</span>
+</ql-menu-item>
+
+<ql-copyable-input label='Share Link' value='https://www.skills.google/catalog_lab/3505'></ql-copyable-input>
+
+</ql-menu>
+
+<ql-menu class='submenu' for='help-submenu-button' id='help-submenu'>
+<ql-menu-item data-analytics-action='opened_help' data-analytics-label='lab' label='Help Center' onclick='hallofmirrors.helpService.startHelp({&quot;productData&quot;:{&quot;userId&quot;:141028695},&quot;context&quot;:&quot;lab&quot;})'></ql-menu-item>
+<ql-menu-item href='https://support.google.com/qwiklabs/contact/Google_Skills' label='Contact Us' target='_blank'></ql-menu-item>
+<ql-menu-item label='Send feedback' onclick='userfeedback.api.startFeedback(
+{
+&#39;productId&#39;: &#39;5080217&#39;,
+&#39;enableAnonymousFeedback&#39;: true,
+&#39;authuser&#39;: &#39;undefined&#39;,
+&#39;locale&#39;: &#39;en&#39;
+},
+{
+&#39;user_id&#39;: &#39;141028695&#39;,
+&#39;current_organization&#39;: &#39;&#39;
+})'></ql-menu-item>
+<ql-menu-item href='https://reportingwidget.google.com/widget/54?cid=1&amp;url=https%3A%2F%2Fwww.skills.google%2Fgames%2F7313%2Flabs%2F45038%3F' label='Report Illegal Content'></ql-menu-item>
+</ql-menu>
+<ql-menu class='submenu' for='language-submenu-button' id='language-submenu'>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='ar' href='/games/7313/labs/45038?locale=ar' label='العربية‬‎' lang='ar' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='de' href='/games/7313/labs/45038?locale=de' label='Deutsch' lang='de' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='en' href='/games/7313/labs/45038?locale=en' label='English' lang='en' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='es' href='/games/7313/labs/45038?locale=es' label='español (Latinoamérica)' lang='es' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='fr' href='/games/7313/labs/45038?locale=fr' label='français' lang='fr' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='fr_CA' href='/games/7313/labs/45038?locale=fr_CA' label='français (Canada)' lang='fr-CA' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='he' href='/games/7313/labs/45038?locale=he' label='עברית' lang='he' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='id' href='/games/7313/labs/45038?locale=id' label='bahasa Indonesia' lang='id' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='it' href='/games/7313/labs/45038?locale=it' label='italiano' lang='it' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='ja' href='/games/7313/labs/45038?locale=ja' label='日本語' lang='ja' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='ko' href='/games/7313/labs/45038?locale=ko' label='한국어' lang='ko' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='pl' href='/games/7313/labs/45038?locale=pl' label='polski' lang='pl' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='pt_BR' href='/games/7313/labs/45038?locale=pt_BR' label='português (Brasil)' lang='pt-BR' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='pt_PT' href='/games/7313/labs/45038?locale=pt_PT' label='português (Portugal)' lang='pt-PT' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='ru' href='/games/7313/labs/45038?locale=ru' label='русский' lang='ru' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='tr' href='/games/7313/labs/45038?locale=tr' label='Türkçe' lang='tr' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='uk' href='/games/7313/labs/45038?locale=uk' label='українська' lang='uk' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='zh' href='/games/7313/labs/45038?locale=zh' label='简体中文' lang='zh' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='zh_TW' href='/games/7313/labs/45038?locale=zh_TW' label='繁體中文' lang='zh-TW' role='menuitem'></ql-menu-item>
+</ql-menu>
+
+<ql-icon-button data-tooltip-text='My account' id='my_account' label='My account'>
+<ql-avatar src='https://lh3.googleusercontent.com/a/ACg8ocKaLa4XIBlCmp85koKyXZsj8Xs49Jsh0e8RIuaPDuYCf-4gLeeb=s320-c'></ql-avatar>
+</ql-icon-button>
+<ql-menu for='my_account' id='my_account_menu'>
+<div class='learner-profile-account-menu my-account-menu'>
+<div class='learner-profile-account-menu__notifications'>
+</div>
+<div class='learner-profile-account-menu__profile'>
+<ql-avatar size='88' src='https://lh3.googleusercontent.com/a/ACg8ocKaLa4XIBlCmp85koKyXZsj8Xs49Jsh0e8RIuaPDuYCf-4gLeeb=s320-c'></ql-avatar>
+<div class='learner-profile-account-menu__metadata'>
+<h4 class='ql-title-large'>akhul syaifudin</h4>
+<p class='ql-body-medium text--light'>
+</p>
+<div class='ql-body-medium l-mbs'>Member since 2026</div>
+<a class="ql-title-small" style="text-decoration:none" href="/my_account/payments"><ql-chip class='relaunch' icon='deployed_code'>
+Starter
+</ql-chip>
+</a><div class='learner-profile-account-menu__credits'>
+<ql-button href='/subscriptions' label='Buy subscription' text></ql-button>
+</div>
+</div>
+</div>
+<div class='learner-profile-account-menu__options'>
+<ql-button href='/' icon='dashboard' label='Dashboard' text></ql-button>
+<ql-button href='/profile/activity' icon='lists' label='Progress' text></ql-button>
+<ql-button href='/my_account/profile' icon='settings' label='Settings' text></ql-button>
+<ql-button data-analytics-action='clicked_sign_out' href='/users/sign_out' icon='logout' label='Sign Out' method='delete' text></ql-button>
+</div>
+<div class='learner-profile-account-menu__footer'>
+<ql-button href='/privacy_policy' label='Privacy' target='_blank' text></ql-button>
+<ql-button href='/terms_of_service' label='Terms' text></ql-button>
+</div>
+</div>
+</ql-menu>
+
+
+
+</div>
+</ql-toolbar>
+</div>
+<div class='body-container__inner'>
+<ql-sidenav id='app-nav' items='[{&quot;type&quot;:&quot;item&quot;,&quot;label&quot;:&quot;Dashboard&quot;,&quot;icon&quot;:&quot;dashboard&quot;,&quot;active&quot;:false,&quot;href&quot;:&quot;/&quot;},{&quot;type&quot;:&quot;item&quot;,&quot;label&quot;:&quot;Catalog&quot;,&quot;icon&quot;:&quot;book_2&quot;,&quot;active&quot;:false,&quot;href&quot;:&quot;/catalog&quot;},{&quot;type&quot;:&quot;item&quot;,&quot;label&quot;:&quot;Paths&quot;,&quot;icon&quot;:&quot;conversion_path&quot;,&quot;active&quot;:false,&quot;href&quot;:&quot;/paths&quot;},{&quot;type&quot;:&quot;dropdown&quot;,&quot;label&quot;:&quot;Collections&quot;,&quot;icon&quot;:&quot;category&quot;,&quot;active&quot;:false,&quot;children&quot;:[{&quot;type&quot;:&quot;item&quot;,&quot;label&quot;:&quot;AI Boost Bites&quot;,&quot;icon&quot;:null,&quot;active&quot;:false,&quot;href&quot;:&quot;/collections/ai-boost-bites&quot;},{&quot;type&quot;:&quot;item&quot;,&quot;label&quot;:&quot;Career Certificates&quot;,&quot;icon&quot;:null,&quot;active&quot;:false,&quot;href&quot;:&quot;/collections/career-certificates&quot;},{&quot;type&quot;:&quot;item&quot;,&quot;label&quot;:&quot;Cloud&quot;,&quot;icon&quot;:null,&quot;active&quot;:false,&quot;href&quot;:&quot;/collections/cloud&quot;},{&quot;type&quot;:&quot;item&quot;,&quot;label&quot;:&quot;DeepMind&quot;,&quot;icon&quot;:null,&quot;active&quot;:false,&quot;href&quot;:&quot;/collections/deepmind&quot;}]},{&quot;type&quot;:&quot;item&quot;,&quot;label&quot;:&quot;Subscriptions&quot;,&quot;icon&quot;:&quot;subscriptions&quot;,&quot;active&quot;:false,&quot;href&quot;:&quot;/subscriptions&quot;},{&quot;type&quot;:&quot;item&quot;,&quot;label&quot;:&quot;Organizations&quot;,&quot;icon&quot;:&quot;corporate_fare&quot;,&quot;active&quot;:false,&quot;href&quot;:&quot;/learningcenter&quot;},{&quot;type&quot;:&quot;item&quot;,&quot;label&quot;:&quot;Programs&quot;,&quot;icon&quot;:&quot;groups&quot;,&quot;active&quot;:false,&quot;href&quot;:&quot;/my_account/programs&quot;}]'>
+<ql-fab class='navrail-search-button' expandable icon='search' label='Search' slot='start'></ql-fab>
+</ql-sidenav>
+
+<div class='body-content'>
+<div class='banner'>
+<div id='callout-container'>
+</div>
+
+</div>
+<div class='page-header'>
+<div class='page-main-banner'>
+<div class='page-main-banner-breadcrumbs'>
+
+</div>
+<aside aria-label='Free trial' class='page-main-banner-console-free-trial'>
+<div class='console-free-trial'>
+<p class='console-free-trial-content ql-body-medium'>
+Apply your skills in Google Cloud console
+</p>
+<div class='console-free-trial-actions'>
+<ql-button data-analytics-action='gcp_cta' data-analytics-position='free trial banner' data-analytics-type='eventParams' elevated href='https://console.cloud.google.com/freetrial' label='Get started' target='_blank'></ql-button>
+</div>
+</div>
+</aside>
+</div>
+
+</div>
+<main id='jump-content' tabindex='-1'>
+
+
+
+
+
+
+<div class='lab-assessment__tab js-open-lab-assessment-panel'>
+<button class='js-lab-assessment-total-score'>
+—/100
+</button>
+</div>
+<div aria-labelledby='lab-assessment-checkpoint' class='lab-assessment__panel js-lab-assessment-panel' role='dialog'>
+<div class='lab-assessment__panel__header'>
+<h4 id='lab-assessment-checkpoint'>Checkpoints</h4>
+<ql-icon-button class='js-close-lab-assessment-panel' icon='arrow_forward' label='Close dialog'></ql-icon-button>
+</div>
+<div class='lab-assessment__step'>
+<p class='lab-assessment__step__title ql-title-small' id='lab-assessment-step-title'>
+Import infrastructure
+</p>
+<div class='lab-assessment__step__action'>
+<ql-button aria-label='Check my progress for Import infrastructure' class='js-show-run-step-button' data-analytics-action='check_progress_results' data-analytics-position='lab_assessment_panel' description='Import infrastructure' step_no='1'>
+Check my progress
+</ql-button>
+<p class='lab-assessment__step__score ql-title-small'>
+<span class='js-assessment-step-score-1'>
+</span>
+/ 20
+</p>
+</div>
+</div>
+
+<div class='lab-assessment__step'>
+<p class='lab-assessment__step__title ql-title-small' id='lab-assessment-step-title'>
+Configure a remote backend
+</p>
+<div class='lab-assessment__step__action'>
+<ql-button aria-label='Check my progress for Configure a remote backend' class='js-show-run-step-button' data-analytics-action='check_progress_results' data-analytics-position='lab_assessment_panel' description='Configure a remote backend' step_no='2'>
+Check my progress
+</ql-button>
+<p class='lab-assessment__step__score ql-title-small'>
+<span class='js-assessment-step-score-2'>
+</span>
+/ 10
+</p>
+</div>
+</div>
+
+<div class='lab-assessment__step'>
+<p class='lab-assessment__step__title ql-title-small' id='lab-assessment-step-title'>
+Modify and update infrastructure
+</p>
+<div class='lab-assessment__step__action'>
+<ql-button aria-label='Check my progress for Modify and update infrastructure' class='js-show-run-step-button' data-analytics-action='check_progress_results' data-analytics-position='lab_assessment_panel' description='Modify and update infrastructure' step_no='3'>
+Check my progress
+</ql-button>
+<p class='lab-assessment__step__score ql-title-small'>
+<span class='js-assessment-step-score-3'>
+</span>
+/ 20
+</p>
+</div>
+</div>
+
+<div class='lab-assessment__step'>
+<p class='lab-assessment__step__title ql-title-small' id='lab-assessment-step-title'>
+Destroy resources
+</p>
+<div class='lab-assessment__step__action'>
+<ql-button aria-label='Check my progress for Destroy resources' class='js-show-run-step-button' data-analytics-action='check_progress_results' data-analytics-position='lab_assessment_panel' description='Destroy resources' step_no='4'>
+Check my progress
+</ql-button>
+<p class='lab-assessment__step__score ql-title-small'>
+<span class='js-assessment-step-score-4'>
+</span>
+/ 10
+</p>
+</div>
+</div>
+
+<div class='lab-assessment__step'>
+<p class='lab-assessment__step__title ql-title-small' id='lab-assessment-step-title'>
+Use a Module from the Registry
+</p>
+<div class='lab-assessment__step__action'>
+<ql-button aria-label='Check my progress for Use a Module from the Registry' class='js-show-run-step-button' data-analytics-action='check_progress_results' data-analytics-position='lab_assessment_panel' description='Use a Module from the Registry' step_no='5'>
+Check my progress
+</ql-button>
+<p class='lab-assessment__step__score ql-title-small'>
+<span class='js-assessment-step-score-5'>
+</span>
+/ 20
+</p>
+</div>
+</div>
+
+<div class='lab-assessment__step'>
+<p class='lab-assessment__step__title ql-title-small' id='lab-assessment-step-title'>
+Configure a firewall
+</p>
+<div class='lab-assessment__step__action'>
+<ql-button aria-label='Check my progress for Configure a firewall' class='js-show-run-step-button' data-analytics-action='check_progress_results' data-analytics-position='lab_assessment_panel' description='Configure a firewall' step_no='6'>
+Check my progress
+</ql-button>
+<p class='lab-assessment__step__score ql-title-small'>
+<span class='js-assessment-step-score-6'>
+</span>
+/ 20
+</p>
+</div>
+</div>
+
+</div>
+<ql-drawer-container class='js-lab-state' data-analytics-payload='{&quot;label&quot;:&quot;Build Infrastructure with Terraform on Google Cloud: Challenge Lab&quot;,&quot;lab_name&quot;:&quot;Build Infrastructure with Terraform on Google Cloud: Challenge Lab&quot;,&quot;classroom_name&quot;:null,&quot;deployment&quot;:&quot;google-run&quot;}' data-credits='794.0' data-focus-id='45038' data-lab-duration='5400' data-parent='game' data-recaptcha-enabled id='lab-container'>
+<script src="https://www.recaptcha.net/recaptcha/api.js?render=6LeVI8IUAAAAAJNdox5eTkYrw9SbvhZ1TFyv3iHr"   ></script>
+        <script>
+          // Define function so that we can call it again later if we need to reset it
+          // This executes reCAPTCHA and then calls our callback.
+          function executeRecaptchaForStartLab() {
+            grecaptcha.ready(function() {
+              grecaptcha.execute('6LeVI8IUAAAAAJNdox5eTkYrw9SbvhZ1TFyv3iHr', {action: 'start_lab'}).then(function(token) {
+                setInputWithRecaptchaResponseTokenForStartLab('g-recaptcha-response-data-start-lab', token)
+              });
+            });
+          };
+          // Invoke immediately
+          executeRecaptchaForStartLab()
+
+          // Async variant so you can await this function from another async function (no need for
+          // an explicit callback function then!)
+          // Returns a Promise that resolves with the response token.
+          async function executeRecaptchaForStartLabAsync() {
+            return new Promise((resolve, reject) => {
+             grecaptcha.ready(async function() {
+                resolve(await grecaptcha.execute('6LeVI8IUAAAAAJNdox5eTkYrw9SbvhZ1TFyv3iHr', {action: 'start_lab'}))
+              });
+            })
+          };
+
+                  var setInputWithRecaptchaResponseTokenForStartLab = function(id, token) {
+          var element = document.getElementById(id);
+          if (element !== null) element.value = token;
+        }
+
+        </script>
+<input type="hidden" name="g-recaptcha-response-data[start_lab]" id="g-recaptcha-response-data-start-lab" data-sitekey="6LeVI8IUAAAAAJNdox5eTkYrw9SbvhZ1TFyv3iHr" class="g-recaptcha g-recaptcha-response "/>
+
+<ql-drawer id='terminal-drawer' slot='drawer'>
+<iframe allow='clipboard-read' class='terminal' id='embedded-resource'></iframe>
+</ql-drawer>
+<ql-drawer-content class='js-lab-wrapper' id='lab-content' slot='drawer-content'>
+<ql-drawer-container id='lab-content-container'>
+<ql-drawer-content id='lab-instructions' slot='drawer-content'>
+<div class='lab-content-container'>
+<div class='alert alert--fake js-alert'>
+<p class='alert__message js-alert-message' role='alert'></p>
+<ql-icon-button class='alert__close js-alert-close' icon='clear'></ql-icon-button>
+<iframe class='l-ie-iframe-fix' tabindex='-1'></iframe>
+</div>
+<div class='lab-content__renderable-instructions js-lab-content'>
+<ql-lab-header chips='[&quot;No cost&quot;,&quot;30 minutes&quot;,&quot;Intermediate&quot;,&quot;Updated 10 days ago&quot;,&quot;ID: GSP345&quot;]' class='js-lab-control-panel' connectionFiles='[]' currentPoints='0' labContentItems='[{&quot;id&quot;:&quot;step1&quot;,&quot;title&quot;:&quot;GSP345&quot;},{&quot;id&quot;:&quot;step2&quot;,&quot;title&quot;:&quot;Overview&quot;},{&quot;id&quot;:&quot;step3&quot;,&quot;title&quot;:&quot;Setup and requirements&quot;},{&quot;id&quot;:&quot;step4&quot;,&quot;title&quot;:&quot;Prerequisites&quot;},{&quot;id&quot;:&quot;step5&quot;,&quot;title&quot;:&quot;Challenge scenario&quot;},{&quot;id&quot;:&quot;step6&quot;,&quot;title&quot;:&quot;Task 1. Create the configuration files&quot;},{&quot;id&quot;:&quot;step7&quot;,&quot;title&quot;:&quot;Task 2. Import infrastructure&quot;},{&quot;id&quot;:&quot;step8&quot;,&quot;title&quot;:&quot;Task 3. Configure a remote backend&quot;},{&quot;id&quot;:&quot;step9&quot;,&quot;title&quot;:&quot;Task 4. Modify and update infrastructure&quot;},{&quot;id&quot;:&quot;step10&quot;,&quot;title&quot;:&quot;Task 5. Destroy resources&quot;},{&quot;id&quot;:&quot;step11&quot;,&quot;title&quot;:&quot;Task 6. Use a module from the Registry&quot;},{&quot;id&quot;:&quot;step12&quot;,&quot;title&quot;:&quot;Task 7. Configure a firewall&quot;},{&quot;id&quot;:&quot;step13&quot;,&quot;title&quot;:&quot;Congratulations!&quot;}]' labControlButton='{&quot;disabled&quot;:false,&quot;pending&quot;:false,&quot;running&quot;:false}' labDetails='[]' labTimer='{&quot;ticking&quot;:false,&quot;secondsRemaining&quot;:5400,&quot;totalDurationSeconds&quot;:5400}' labTitle='Build Infrastructure with Terraform on Google Cloud: Challenge Lab' provisioning='false' provisioningSecondsRemaining='null' studentResources='[]' totalPoints='100'>
+<div slot='checkpoints'>
+<div class='lab-assessment__step'>
+<p class='lab-assessment__step__title ql-title-small' id='lab-assessment-step-title'>
+Import infrastructure
+</p>
+<div class='lab-assessment__step__action'>
+<ql-button aria-label='Check my progress for Import infrastructure' class='js-show-run-step-button' data-analytics-action='check_progress_results' data-analytics-position='lab_assessment_panel' description='Import infrastructure' step_no='1'>
+Check my progress
+</ql-button>
+<p class='lab-assessment__step__score ql-title-small'>
+<span class='js-assessment-step-score-1'>
+</span>
+/ 20
+</p>
+</div>
+</div>
+
+</div>
+<div slot='checkpoints'>
+<div class='lab-assessment__step'>
+<p class='lab-assessment__step__title ql-title-small' id='lab-assessment-step-title'>
+Configure a remote backend
+</p>
+<div class='lab-assessment__step__action'>
+<ql-button aria-label='Check my progress for Configure a remote backend' class='js-show-run-step-button' data-analytics-action='check_progress_results' data-analytics-position='lab_assessment_panel' description='Configure a remote backend' step_no='2'>
+Check my progress
+</ql-button>
+<p class='lab-assessment__step__score ql-title-small'>
+<span class='js-assessment-step-score-2'>
+</span>
+/ 10
+</p>
+</div>
+</div>
+
+</div>
+<div slot='checkpoints'>
+<div class='lab-assessment__step'>
+<p class='lab-assessment__step__title ql-title-small' id='lab-assessment-step-title'>
+Modify and update infrastructure
+</p>
+<div class='lab-assessment__step__action'>
+<ql-button aria-label='Check my progress for Modify and update infrastructure' class='js-show-run-step-button' data-analytics-action='check_progress_results' data-analytics-position='lab_assessment_panel' description='Modify and update infrastructure' step_no='3'>
+Check my progress
+</ql-button>
+<p class='lab-assessment__step__score ql-title-small'>
+<span class='js-assessment-step-score-3'>
+</span>
+/ 20
+</p>
+</div>
+</div>
+
+</div>
+<div slot='checkpoints'>
+<div class='lab-assessment__step'>
+<p class='lab-assessment__step__title ql-title-small' id='lab-assessment-step-title'>
+Destroy resources
+</p>
+<div class='lab-assessment__step__action'>
+<ql-button aria-label='Check my progress for Destroy resources' class='js-show-run-step-button' data-analytics-action='check_progress_results' data-analytics-position='lab_assessment_panel' description='Destroy resources' step_no='4'>
+Check my progress
+</ql-button>
+<p class='lab-assessment__step__score ql-title-small'>
+<span class='js-assessment-step-score-4'>
+</span>
+/ 10
+</p>
+</div>
+</div>
+
+</div>
+<div slot='checkpoints'>
+<div class='lab-assessment__step'>
+<p class='lab-assessment__step__title ql-title-small' id='lab-assessment-step-title'>
+Use a Module from the Registry
+</p>
+<div class='lab-assessment__step__action'>
+<ql-button aria-label='Check my progress for Use a Module from the Registry' class='js-show-run-step-button' data-analytics-action='check_progress_results' data-analytics-position='lab_assessment_panel' description='Use a Module from the Registry' step_no='5'>
+Check my progress
+</ql-button>
+<p class='lab-assessment__step__score ql-title-small'>
+<span class='js-assessment-step-score-5'>
+</span>
+/ 20
+</p>
+</div>
+</div>
+
+</div>
+<div slot='checkpoints'>
+<div class='lab-assessment__step'>
+<p class='lab-assessment__step__title ql-title-small' id='lab-assessment-step-title'>
+Configure a firewall
+</p>
+<div class='lab-assessment__step__action'>
+<ql-button aria-label='Check my progress for Configure a firewall' class='js-show-run-step-button' data-analytics-action='check_progress_results' data-analytics-position='lab_assessment_panel' description='Configure a firewall' step_no='6'>
+Check my progress
+</ql-button>
+<p class='lab-assessment__step__score ql-title-small'>
+<span class='js-assessment-step-score-6'>
+</span>
+/ 20
+</p>
+</div>
+</div>
+
+</div>
+</ql-lab-header>
+
+<div class='lab-preamble__ai_notice'>
+<ql-callout icon='spark' id='ai-notice-3505' severity='info'>
+<div slot='content'>
+This lab may incorporate AI tools to support your learning.
+</div>
+</ql-callout>
+</div>
+<div class='markdown-lab-instructions js-markdown-instructions' id='markdown-lab-instructions'>
+
+<h2 id="step1">GSP345</h2>
+<img alt="Google Cloud self-paced labs" src="https://cdn.qwiklabs.com/dW94pPHsWo4RxbyHDUVE7oyXDZS3QNm40RnYsQ9Mf2o%3D" width="600">
+
+<h2 id="step2">Overview</h2>
+<p>In a challenge lab you’re given a scenario and a set of tasks. Instead of following step-by-step instructions, you will use the skills learned from the labs in the course to figure out how to complete the tasks on your own! An automated scoring system (shown on this page) will provide feedback on whether you have completed your tasks correctly.</p>
+<p>When you take a challenge lab, you will not be taught new Google Cloud concepts. You are expected to extend your learned skills, like changing default values and reading and researching error messages to fix your own mistakes.</p>
+<p>To score 100% you must successfully complete all tasks within the time period!</p>
+
+<p>This lab is recommended for students who have enrolled in the <a href="https://www.skills.google/course_templates/636" target="_blank">Build Infrastructure with Terraform on Google Cloud</a> course. Are you ready for the challenge?</p>
+<h3>Topics tested:</h3>
+<ul>
+<li>Import existing infrastructure into your Terraform configuration.</li>
+<li>Build and reference your own Terraform modules.</li>
+<li>Add a remote backend to your configuration.</li>
+<li>Use and implement a module from the Terraform Registry.</li>
+<li>Re-provision, destroy, and update infrastructure.</li>
+<li>Test connectivity between the resources you've created.</li>
+</ul>
+<h2 id="step3">Setup and requirements</h2>
+<h3>Before you click the Start Lab button</h3>
+<p>Read these instructions. Labs are timed and you cannot pause them. The timer, which starts when you click <strong>Start Lab</strong>, shows how long Google Cloud resources are made available to you.</p>
+<p>This hands-on lab lets you do the lab activities in a real cloud environment, not in a simulation or demo environment. It does so by giving you new, temporary credentials you use to sign in and access Google Cloud for the duration of the lab.</p>
+<p>To complete this lab, you need:</p>
+<ul>
+<li>Access to a standard internet browser (Chrome browser recommended).</li>
+</ul>
+<ql-warningbox>
+<strong>Note:</strong> Use an Incognito (recommended) or private browser window to run this lab. This prevents conflicts between your personal account and the student account, which may cause extra charges incurred to your personal account.
+</ql-warningbox>
+<ul>
+<li>Time to complete the lab—remember, once you start, you cannot pause a lab.</li>
+</ul>
+<ql-warningbox>
+<strong>Note:</strong> Use only the student account for this lab. If you use a different Google Cloud account, you may incur charges to that account.
+</ql-warningbox>
+
+<h2 id="step4">Prerequisites</h2>
+<h3>Install Terraform</h3>
+<p>Terraform is not pre-installed in Cloud Shell. You must install the Terraform CLI and configure it to persist across your Cloud Shell sessions.</p>
+<ol>
+<li>To configure the HashiCorp repository and install Terraform, and to ensure that this installation persists across future sessions, run the following commands in the Cloud Shell terminal:</li>
+</ol>
+<ql-code-block language="bash">
+cat &lt;&lt;'EOF' &gt; ~/.customize_environment
+# Set up HashiCorp repository and install Terraform
+wget -O - https://apt.releases.hashicorp.com/gpg | sudo gpg --dearmor -o /usr/share/keyrings/hashicorp-archive-keyring.gpg
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] https://apt.releases.hashicorp.com $(grep -oP '(?&lt;=UBUNTU_CODENAME=).*' /etc/os-release || lsb_release -cs) main" | sudo tee /etc/apt/sources.list.d/hashicorp.list
+sudo apt update &amp;&amp; sudo apt install -y terraform
+EOF
+bash ~/.customize_environment
+</ql-code-block>
+<ol start="2">
+<li>To verify that Terraform has been installed correctly, run:</li>
+</ol>
+<ql-code-block language="bash">
+terraform --version
+</ql-code-block>
+<p>The output should show the installed version (v1.5.7 or later):</p>
+<ql-code-block output="">
+Terraform v1.9.0
+</ql-code-block>
+
+<h2 id="step5">Challenge scenario</h2>
+<p>You are a cloud engineer intern for a new startup. For your first project, your new boss has tasked you with creating infrastructure in a quick and efficient manner and generating a mechanism to keep track of it for future reference and changes. You have been directed to use <a href="https://www.terraform.io/" target="_blank">Terraform</a> to complete the project.</p>
+<p>For this project, you will use Terraform to create, deploy, and keep track of infrastructure on the startup's preferred provider, Google Cloud. You will also need to import some mismanaged instances into your configuration and fix them.</p>
+<p>In this lab, you will use Terraform to import and create multiple VM instances, a VPC network with two subnetworks, and a firewall rule for the VPC to allow connections between the two instances. You will also create a Cloud Storage bucket to host your remote backend.</p>
+<ql-infobox><strong>Note: </strong> At the end of every section, <code>plan</code> and <code>apply</code> your changes to allow your work to be successfully verified. Since we will be updating many terraform files in this lab make sure to use the correct file path and maintain the correct indentation. </ql-infobox>
+<h2 id="step6">Task 1. Create the configuration files</h2>
+<ol>
+<li>In Cloud Shell, create your Terraform configuration files and a directory structure that resembles the following:</li>
+</ol>
+<ql-code-block language="plaintext">
+main.tf
+variables.tf
+modules/
+└── instances
+    ├── instances.tf
+    ├── outputs.tf
+    └── variables.tf
+└── storage
+    ├── storage.tf
+    ├── outputs.tf
+    └── variables.tf
+</ql-code-block>
+<ol start="2">
+<li>Fill out the <code>variables.tf</code> files in the root directory and within the modules. Add three variables to each file: <code>region</code>, <code>zone</code>, and <code>project_id</code>. For their default values, use <ql-variable key="project_0.default_region" placeholder=""></ql-variable>, <ql-variable key="project_0.default_zone" placeholder="&lt;filled in at lab start&gt;"></ql-variable>, and your Google Cloud Project ID.</li>
+</ol>
+<ql-infobox><strong>Note: </strong> You should use these variables anywhere applicable in your resource configurations. </ql-infobox>
+<ol start="3">
+<li>
+<p>Add the Terraform block and the <a href="https://registry.terraform.io/providers/hashicorp/google/latest/docs" target="_blank">Google Provider</a> to the <code>main.tf</code> file. Verify the <strong>zone</strong> argument is added along with the <strong>project</strong> and <strong>region</strong> arguments in the Google Provider block.</p>
+</li>
+<li>
+<p>Initialize Terraform.</p>
+</li>
+</ol>
+<h2 id="step7">Task 2. Import infrastructure</h2>
+<ol>
+<li>In the Google Cloud Console, on the <strong>Navigation menu</strong>, click <strong>Compute Engine &gt; VM Instances</strong>. Two instances named <strong>tf-instance-1</strong> and <strong>tf-instance-2</strong> have already been created for you.</li>
+</ol>
+<ql-infobox>
+<strong>Note: </strong> by clicking on one of the instances, you can find its <b>Instance ID</b>, <b>boot disk image</b>, and <b>machine type</b>. These are all necessary for writing the configurations correctly and importing them into Terraform.
+</ql-infobox>
+<ol start="2">
+<li>
+<a href="https://www.terraform.io/docs/cli/commands/import.html#example-import-into-module" target="_blank">Import</a> the existing instances into the <strong>instances</strong> module. To do this, you will need to follow these steps:</li>
+</ol>
+<ul>
+<li>First, add the module reference into the <code>main.tf</code> file then re-initialize Terraform.</li>
+<li>Next, write the <a href="https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/compute_instance" target="_blank">resource configurations</a> in the <code>instances.tf</code> file to match the pre-existing instances.
+<ul>
+<li>Name your instances <code>tf-instance-1</code> and <code>tf-instance-2</code>.</li>
+<li>For the purposes of this lab, the resource configuration should be as minimal as possible. To accomplish this, you will only need to include the following additional arguments in your configuration: <code>machine_type</code>, <code>boot_disk</code>, <code>network_interface</code>, <code>metadata_startup_script</code>, and <code>allow_stopping_for_update</code>. For the last two arguments, use the following configuration as this will ensure you won't need to recreate it:</li>
+</ul>
+<ql-code-block language="plaintext">
+metadata_startup_script = &lt;&lt;-EOT
+        #!/bin/bash
+    EOT
+allow_stopping_for_update = true
+</ql-code-block>
+</li>
+<li>Once you have written the resource configurations within the module, use the <code>terraform import</code> command to import them into your <strong>instances</strong> module.</li>
+</ul>
+<ol start="3">
+<li>Apply your changes. Note that since you did not fill out all of the arguments in the entire configuration, the <code>apply</code> will <strong>update the instances in-place</strong>. This is fine for lab purposes, but in a production environment, you should make sure to fill out all of the arguments correctly before importing.</li>
+</ol>
+<p>Click <em>Check my progress</em> to verify the objective. <ql-activity-tracking step="1"> Import infrastructure. </ql-activity-tracking></p>
+<h2 id="step8">Task 3. Configure a remote backend</h2>
+<ol>
+<li>
+<p>Create a <a href="https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/storage_bucket" target="_blank">Cloud Storage bucket resource</a> inside the <code>storage</code> module. For the bucket <strong>name</strong>, use <strong><ql-variable key="project_0.startup_script.bucket_name" placeholder="Bucket Name"></ql-variable></strong>. For the rest of the arguments, you can simply use:</p>
+<ul>
+<li><code>location = "US"</code></li>
+<li><code>force_destroy = true</code></li>
+<li><code>uniform_bucket_level_access = true</code></li>
+</ul>
+</li>
+</ol>
+<ql-infobox><strong>Note: </strong> You can optionally add output values inside of the <code>outputs.tf</code> file. </ql-infobox>
+<ol start="2">
+<li>
+<p>Add the module reference to the <code>main.tf</code> file. Initialize the module and <code>apply</code> the changes to create the bucket using Terraform.</p>
+</li>
+<li>
+<p>Configure this storage bucket as the <a href="https://www.terraform.io/docs/language/settings/backends/gcs.html" target="_blank">remote backend</a> inside the <code>main.tf</code> file. Be sure to use the <strong>prefix</strong> <code>terraform/state</code> so it can be graded successfully.</p>
+</li>
+<li>
+<p>If you've written the configuration correctly, upon <code>init</code>, Terraform will ask whether you want to copy the existing state data to the new backend. Type <code>yes</code> at the prompt.</p>
+</li>
+</ol>
+<p>Click <em>Check my progress</em> to verify the objective. <ql-activity-tracking step="2"> Configure a remote backend. </ql-activity-tracking></p>
+<h2 id="step9">Task 4. Modify and update infrastructure</h2>
+<ol>
+<li>
+<p>Navigate to the <strong>instances</strong> module and modify the <strong>tf-instance-1</strong> resource to use an <code>e2-standard-2</code> machine type.</p>
+</li>
+<li>
+<p>Modify the <strong>tf-instance-2</strong> resource to use an <code>e2-standard-2</code> machine type.</p>
+</li>
+<li>
+<p>Add a third instance resource and name it <strong><ql-variable key="project_0.startup_script.instance_name" placeholder="Instance Name"></ql-variable></strong>. For this third resource, use an <code>e2-standard-2</code> machine type. Make sure to change the machine type to <code>e2-standard-2</code> <strong>to all the three instances</strong>.</p>
+</li>
+<li>
+<p>Initialize Terraform and <code>apply</code> your changes.</p>
+</li>
+</ol>
+<ql-infobox><strong>Note: </strong> Optionally, you can add output values from these resources in the <code>outputs.tf</code> file within the module. </ql-infobox>
+<p>Click <em>Check my progress</em> to verify the objective. <ql-activity-tracking step="3"> Modify and update infrastructure. </ql-activity-tracking></p>
+<h2 id="step10">Task 5. Destroy resources</h2>
+
+<ol>
+<li>Destroy the third instance <strong><ql-variable key="project_0.startup_script.instance_name" placeholder="Instance Name"></ql-variable></strong> by removing the resource from the configuration file. After removing it, initialize terraform and <code>apply</code> the changes.</li>
+</ol>
+<p>Click <em>Check my progress</em> to verify the objective. <ql-activity-tracking step="4"> Destroy resources. </ql-activity-tracking></p>
+<h2 id="step11">Task 6. Use a module from the Registry</h2>
+<ol>
+<li>
+<p>In the Terraform Registry, browse to the <a href="https://registry.terraform.io/modules/terraform-google-modules/network/google/10.0.0" target="_blank">Network Module</a>.</p>
+</li>
+<li>
+<p>Add this module to your <code>main.tf</code> file. Use the following configurations:</p>
+</li>
+</ol>
+<ul>
+<li>Use version <code>10.0.0</code> (different versions might cause compatibility errors).</li>
+<li>Name the VPC <strong><ql-variable key="project_0.startup_script.vpc_name" placeholder="VPC Name"></ql-variable></strong>, and use a <strong>global</strong> routing mode.</li>
+<li>Specify <strong>2</strong> subnets in the <ql-variable key="project_0.default_region" placeholder=""></ql-variable> region, and name them <code>subnet-01</code> and <code>subnet-02</code>. For the subnets arguments, you just need the <strong>Name</strong>, <strong>IP</strong>, and <strong>Region</strong>.</li>
+<li>Use the IP <code>10.10.10.0/24</code> for <code>subnet-01</code>, and <code>10.10.20.0/24</code> for <code>subnet-02</code>.</li>
+<li>You do <strong>not</strong> need any secondary ranges or routes associated with this VPC, so you can omit them from the configuration.</li>
+</ul>
+<ol start="3">
+<li>
+<p>Once you've written the module configuration, initialize Terraform and run an <code>apply</code> to create the networks.</p>
+</li>
+<li>
+<p>Next, navigate to the <code>instances.tf</code> file and update the configuration resources to connect <strong>tf-instance-1</strong> to <code>subnet-01</code> and <strong>tf-instance-2</strong> to <code>subnet-02</code>.</p>
+</li>
+</ol>
+<ql-infobox>
+<strong>Note: </strong> Within the instance configuration, you will need to update the <b>network</b> argument to <code><ql-variable key="project_0.startup_script.vpc_name" placeholder="VPC Name"></ql-variable></code>, and then add the <b>subnetwork</b> argument with the correct subnet for each instance.
+</ql-infobox>
+<p>Click <em>Check my progress</em> to verify the objective. <ql-activity-tracking step="5"> Use a module from the Registry. </ql-activity-tracking></p>
+<h2 id="step12">Task 7. Configure a firewall</h2>
+<ul>
+<li>Create a <a href="https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/compute_firewall" target="_blank">firewall rule</a> resource in the <code>main.tf</code> file, and name it <strong>tf-firewall</strong>.
+<ul>
+<li>This firewall rule should permit the <strong><ql-variable key="project_0.startup_script.vpc_name" placeholder="VPC Name"></ql-variable></strong> network to allow ingress connections on <em>all</em> IP ranges (<code>0.0.0.0/0</code>) on <strong>TCP port 80</strong>.</li>
+<li>Make sure you add the <code>source_ranges</code> argument with the correct IP range (<code>0.0.0.0/0</code>).</li>
+<li>Initialize Terraform and <code>apply</code> your changes.</li>
+</ul>
+</li>
+</ul>
+<ql-infobox>
+<strong>Note: </strong> To retrieve the required <code>network</code> argument, you can inspect the state and find the <strong>ID</strong> or <strong>self_link</strong> of the <code>google_compute_network</code> resource you created. It will be in the form <code>projects/PROJECT_ID/global/networks/<ql-variable key="project_0.startup_script.vpc_name" placeholder="VPC Name"></ql-variable></code>.
+</ql-infobox>
+<p>Click <em>Check my progress</em> to verify the objective. <ql-activity-tracking step="6"> Configure a firewall. </ql-activity-tracking></p>
+
+<h2 id="step13">Congratulations!</h2>
+<p>If you managed to import, create, modify, and configure the architecture within the allotted time, you've shown great competency in your Terraform skills! In this lab, you started by importing two pre-configured VMs into Terraform and creating a Cloud Storage bucket to configure your backend. You then added another instance and practiced modifying and updating the resource configurations within your modules. Lastly, you used a module from the Terraform Registry to create a VPC with two subnets, connected the instances to it, and created a firewall rule to allow connections between them.</p>
+<p><img alt="Build Infrastructure with Terraform on Google Cloud" src="https://cdn.qwiklabs.com/K2ZD0I8bLpPSeK9aVY83LdEDRNkBi2rsu3gn%2B28oIWA%3D"></p>
+<h3>Earn your next skill badge</h3>
+<p>This self-paced lab is part of the <a href="https://www.skills.google/course_templates/636" target="_blank">Build Infrastructure with Terraform on Google Cloud</a> skill badge course. Completing this skill badge course earns you the badge above, to recognize your achievement. Share your badge on your resume and social platforms, and announce your accomplishment using #GoogleCloudBadge.</p>
+<h3>Next steps</h3>
+<p>Now that you have shown competency in Terraform, you may want to register for the <a href="https://www.hashicorp.com/certification/terraform-associate" target="_blank">HashiCorp Infrastructure Automation Certification</a>. The Terraform Associate certification is for Cloud Engineers specializing in operations, IT, or development who know the basic concepts and skills associated with open source HashiCorp Terraform. Candidates will be best prepared for this exam if they have professional experience using Terraform in production, but performing the exam objectives in a personal demo environment may also be sufficient. So, if you want to take your skills to the next level and verify your infrastructure automation abilities, we recommend that you review the <a href="https://learn.hashicorp.com/tutorials/terraform/associate-study?in=terraform/certification" target="_blank">study guide</a> and the <a href="https://learn.hashicorp.com/tutorials/terraform/associate-review?in=terraform/certification" target="_blank">exam review</a>, and then <a href="https://hashicorp-certifications.zendesk.com/hc/en-us/articles/360049382552" target="_blank">register for the exam</a> when you're ready. Good luck!</p>
+<h3>Google Cloud training and certification</h3>
+<p>...helps you make the most of Google Cloud technologies. <a href="https://cloud.google.com/training" target="_blank">Our classes</a> include technical skills and best practices to help you get up to speed quickly and continue your learning journey. We offer fundamental to advanced level training, with on-demand, live, and virtual options to suit your busy schedule. <a href="https://cloud.google.com/certification/" target="_blank">Certifications</a> help you validate and prove your skill and expertise in Google Cloud technologies.</p>
+
+<p><strong>Manual Last Updated June 29, 2026</strong></p>
+<p><strong>Lab Last Tested June 29, 2026</strong></p>
+<p>Copyright 2026 Google LLC. All rights reserved. Google and the Google logo are trademarks of Google LLC. All other company and product names may be trademarks of the respective companies with which they are associated.</p>
+
+
+
+
+
+</div>
+</div>
+
+
+<div class='lab-content__end-lab-button js-end-lab-button-container hidden'>
+<ql-lab-control-button class='js-end-lab-button' running></ql-lab-control-button>
+</div>
+<div class='lab-content__renderable-instructions'>
+
+</div>
+</div>
+</ql-drawer-content>
+</ql-drawer-container>
+</ql-drawer-content>
+</ql-drawer-container>
+
+
+<ql-leaderboard-container class='js-lab-leaderboard' gameId='7313' leaderboardType='panel' maxRows='10' players='[{&quot;id&quot;:5290900,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/yInZcghwRfEwjnbRWWgtwTqyXt4i6qEEm5b0aMqkCiw%3D&quot;,&quot;username&quot;:&quot;addin&quot;,&quot;score&quot;:23904382,&quot;team&quot;:null,&quot;place&quot;:9207,&quot;currentPlayer&quot;:true},{&quot;id&quot;:5139498,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/a0NFPWJb6XG2VHM5Gr8hL3SyezesZyhohz1PylmMoCI%3D&quot;,&quot;username&quot;:&quot;QiKaiSi&quot;,&quot;score&quot;:1500000000,&quot;team&quot;:null,&quot;place&quot;:1,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5168479,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/kFOBPa7zTr6U8ExJWPUDA469%2FUl2VLCdyHSwOf9%2Bo%2FY%3D&quot;,&quot;username&quot;:&quot;TheMysteriousCoder&quot;,&quot;score&quot;:1071646009,&quot;team&quot;:null,&quot;place&quot;:2,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5276319,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/ef1Khi0c8EwnNd7nf9EgR2tqnGP%2Fd%2FU%2BPl3GaiJJSlk%3D&quot;,&quot;username&quot;:&quot;Arcive&quot;,&quot;score&quot;:1071564859,&quot;team&quot;:null,&quot;place&quot;:3,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5270066,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/BtHEpcuXFF9HwogjtdTBpCZcusq0CFGLCnySL%2B6aOn0%3D&quot;,&quot;username&quot;:&quot;SS_Creations7&quot;,&quot;score&quot;:1063865036,&quot;team&quot;:null,&quot;place&quot;:4,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5273380,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/kc4r88vGQ5UmHW8JzEQQY1YN1K7UeZEDSJokCIwNAc0%3D&quot;,&quot;username&quot;:&quot;GuessWhoIsMe&quot;,&quot;score&quot;:991088568,&quot;team&quot;:null,&quot;place&quot;:5,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5204235,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/zoEc1lG4efv5q8Y5uC5u7iZLzSsJDEyFBkKsgIqboH8%3D&quot;,&quot;username&quot;:&quot;Suveda &quot;,&quot;score&quot;:987493463,&quot;team&quot;:null,&quot;place&quot;:6,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5143530,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/6VzlX8Zm39bW%2BSElpHhz%2FjoZUUDDel0YfKjgu%2F3g7QU%3D&quot;,&quot;username&quot;:&quot;Andy&quot;,&quot;score&quot;:986742081,&quot;team&quot;:null,&quot;place&quot;:7,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5171151,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/HWW08YNfdXpZw%2FF1S8FewLLhkQb%2FkhFGyx9uUqb8xjI%3D&quot;,&quot;username&quot;:&quot;eliii.here&quot;,&quot;score&quot;:983756733,&quot;team&quot;:null,&quot;place&quot;:8,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5191010,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/TP%2FFnx1Ho%2B4cMeQ771ze9rmeqZBCG9DRFPC5q7UXJ0o%3D&quot;,&quot;username&quot;:&quot;Sumukh&quot;,&quot;score&quot;:979296619,&quot;team&quot;:null,&quot;place&quot;:9,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5153527,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/Tbfyd24bqg54OcGotbd5Y4na4bNNfiKZcELGcPGOKWI%3D&quot;,&quot;username&quot;:&quot;Noopur Bansal&quot;,&quot;score&quot;:977932360,&quot;team&quot;:null,&quot;place&quot;:10,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5172548,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/BtHEpcuXFF9HwogjtdTBpCZcusq0CFGLCnySL%2B6aOn0%3D&quot;,&quot;username&quot;:&quot;NIRAJ&quot;,&quot;score&quot;:973510480,&quot;team&quot;:null,&quot;place&quot;:11,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5218729,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/fuIGB5vcCg94rg5xzjELc0diCNxyidLO%2ByuVKVQ9QVc%3D&quot;,&quot;username&quot;:&quot;Aditya&quot;,&quot;score&quot;:969919759,&quot;team&quot;:null,&quot;place&quot;:12,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5257809,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/yInZcghwRfEwjnbRWWgtwTqyXt4i6qEEm5b0aMqkCiw%3D&quot;,&quot;username&quot;:&quot;Xuaa&quot;,&quot;score&quot;:955554338,&quot;team&quot;:null,&quot;place&quot;:13,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5139636,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/mJtXHDKUW6yUu89E7bBSKlPnewwVLU%2BgI6QsEylcff8%3D&quot;,&quot;username&quot;:&quot;Samira&quot;,&quot;score&quot;:953432170,&quot;team&quot;:null,&quot;place&quot;:14,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5189402,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/mJtXHDKUW6yUu89E7bBSKlPnewwVLU%2BgI6QsEylcff8%3D&quot;,&quot;username&quot;:&quot;Malu&quot;,&quot;score&quot;:951533282,&quot;team&quot;:null,&quot;place&quot;:15,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5269557,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/mJtXHDKUW6yUu89E7bBSKlPnewwVLU%2BgI6QsEylcff8%3D&quot;,&quot;username&quot;:&quot;SS_Creations7&quot;,&quot;score&quot;:947443878,&quot;team&quot;:null,&quot;place&quot;:16,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5276613,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/mJtXHDKUW6yUu89E7bBSKlPnewwVLU%2BgI6QsEylcff8%3D&quot;,&quot;username&quot;:&quot;Philip&quot;,&quot;score&quot;:947311013,&quot;team&quot;:null,&quot;place&quot;:17,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5140528,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/yInZcghwRfEwjnbRWWgtwTqyXt4i6qEEm5b0aMqkCiw%3D&quot;,&quot;username&quot;:&quot;Ramchandra&quot;,&quot;score&quot;:940467109,&quot;team&quot;:null,&quot;place&quot;:18,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5139177,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/J36sO%2BQSldGuzdchSznMiDjQC8CUtouoP%2Bj2Crzv8Rw%3D&quot;,&quot;username&quot;:&quot;Ayush Shaw&quot;,&quot;score&quot;:939154437,&quot;team&quot;:null,&quot;place&quot;:19,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5264991,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/BtHEpcuXFF9HwogjtdTBpCZcusq0CFGLCnySL%2B6aOn0%3D&quot;,&quot;username&quot;:&quot;Player 593969&quot;,&quot;score&quot;:937642462,&quot;team&quot;:null,&quot;place&quot;:20,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5218928,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/yInZcghwRfEwjnbRWWgtwTqyXt4i6qEEm5b0aMqkCiw%3D&quot;,&quot;username&quot;:&quot;Paras Singh&quot;,&quot;score&quot;:934624657,&quot;team&quot;:null,&quot;place&quot;:21,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5234118,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/J36sO%2BQSldGuzdchSznMiDjQC8CUtouoP%2Bj2Crzv8Rw%3D&quot;,&quot;username&quot;:&quot;Player 362947&quot;,&quot;score&quot;:934495266,&quot;team&quot;:null,&quot;place&quot;:22,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5170654,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/sI0kBs%2FttS%2BdNMYNbLnWgbNxQbadNybgPkR0sPHei4A%3D&quot;,&quot;username&quot;:&quot;Player 460376&quot;,&quot;score&quot;:931778005,&quot;team&quot;:null,&quot;place&quot;:23,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5177332,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/YXlKWOSrKM0cBJrX31cI1gTP%2FGtPPPlWSPDHT%2BTcn5s%3D&quot;,&quot;username&quot;:&quot;Darkcrocodile &quot;,&quot;score&quot;:929144027,&quot;team&quot;:null,&quot;place&quot;:24,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5160518,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/YXlKWOSrKM0cBJrX31cI1gTP%2FGtPPPlWSPDHT%2BTcn5s%3D&quot;,&quot;username&quot;:&quot;jagdish_01&quot;,&quot;score&quot;:928214172,&quot;team&quot;:null,&quot;place&quot;:25,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5251955,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/kc4r88vGQ5UmHW8JzEQQY1YN1K7UeZEDSJokCIwNAc0%3D&quot;,&quot;username&quot;:&quot;Haritha&quot;,&quot;score&quot;:24080267,&quot;team&quot;:null,&quot;place&quot;:9197,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5260653,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/Tbfyd24bqg54OcGotbd5Y4na4bNNfiKZcELGcPGOKWI%3D&quot;,&quot;username&quot;:&quot;Arman&quot;,&quot;score&quot;:24064171,&quot;team&quot;:null,&quot;place&quot;:9198,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5284504,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/mJtXHDKUW6yUu89E7bBSKlPnewwVLU%2BgI6QsEylcff8%3D&quot;,&quot;username&quot;:&quot;AshrafAli&quot;,&quot;score&quot;:24034565,&quot;team&quot;:null,&quot;place&quot;:9199,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5236931,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/BtHEpcuXFF9HwogjtdTBpCZcusq0CFGLCnySL%2B6aOn0%3D&quot;,&quot;username&quot;:&quot;kumakichi&quot;,&quot;score&quot;:24032042,&quot;team&quot;:null,&quot;place&quot;:9200,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5254091,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/yInZcghwRfEwjnbRWWgtwTqyXt4i6qEEm5b0aMqkCiw%3D&quot;,&quot;username&quot;:&quot;Player 190890&quot;,&quot;score&quot;:24014572,&quot;team&quot;:null,&quot;place&quot;:9201,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5257060,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/fuIGB5vcCg94rg5xzjELc0diCNxyidLO%2ByuVKVQ9QVc%3D&quot;,&quot;username&quot;:&quot;Santanu &quot;,&quot;score&quot;:24000000,&quot;team&quot;:null,&quot;place&quot;:9202,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5153669,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/TP%2FFnx1Ho%2B4cMeQ771ze9rmeqZBCG9DRFPC5q7UXJ0o%3D&quot;,&quot;username&quot;:&quot;Epshine.7&quot;,&quot;score&quot;:23984010,&quot;team&quot;:null,&quot;place&quot;:9203,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5255638,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/UYNib7Fon7YSv7KBsVu3e89h%2F4uHByFThX2QH7vlLk4%3D&quot;,&quot;username&quot;:&quot;espinafre&quot;,&quot;score&quot;:23952095,&quot;team&quot;:null,&quot;place&quot;:9204,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5149479,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/t7kUXVRmzlq3tOL1whhOgOy97UiHYzOXo8TnwWC9yjU%3D&quot;,&quot;username&quot;:&quot;Nikhil&quot;,&quot;score&quot;:23920265,&quot;team&quot;:null,&quot;place&quot;:9205,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5174257,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/BtHEpcuXFF9HwogjtdTBpCZcusq0CFGLCnySL%2B6aOn0%3D&quot;,&quot;username&quot;:&quot;Player 833111&quot;,&quot;score&quot;:23904382,&quot;team&quot;:null,&quot;place&quot;:9206,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5144287,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/J36sO%2BQSldGuzdchSznMiDjQC8CUtouoP%2Bj2Crzv8Rw%3D&quot;,&quot;username&quot;:&quot;Raktim&quot;,&quot;score&quot;:23888520,&quot;team&quot;:null,&quot;place&quot;:9208,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5168102,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/J36sO%2BQSldGuzdchSznMiDjQC8CUtouoP%2Bj2Crzv8Rw%3D&quot;,&quot;username&quot;:&quot;Player 93041&quot;,&quot;score&quot;:23864916,&quot;team&quot;:null,&quot;place&quot;:9209,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5235365,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/8Zax7MAP01sqfEYkKDqYoaTYkqR4fWcV1rXGd8cZit8%3D&quot;,&quot;username&quot;:&quot;Mr.magician8206&quot;,&quot;score&quot;:23841059,&quot;team&quot;:null,&quot;place&quot;:9210,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5192821,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/BtHEpcuXFF9HwogjtdTBpCZcusq0CFGLCnySL%2B6aOn0%3D&quot;,&quot;username&quot;:&quot;Player 639131&quot;,&quot;score&quot;:23809523,&quot;team&quot;:null,&quot;place&quot;:9211,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5244600,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/kc4r88vGQ5UmHW8JzEQQY1YN1K7UeZEDSJokCIwNAc0%3D&quot;,&quot;username&quot;:&quot;Player 385943&quot;,&quot;score&quot;:23767175,&quot;team&quot;:null,&quot;place&quot;:9212,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5191639,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/fuIGB5vcCg94rg5xzjELc0diCNxyidLO%2ByuVKVQ9QVc%3D&quot;,&quot;username&quot;:&quot;Player 934572&quot;,&quot;score&quot;:23762376,&quot;team&quot;:null,&quot;place&quot;:9213,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5228329,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/Tbfyd24bqg54OcGotbd5Y4na4bNNfiKZcELGcPGOKWI%3D&quot;,&quot;username&quot;:&quot;zakiramadhan&quot;,&quot;score&quot;:23746701,&quot;team&quot;:null,&quot;place&quot;:9214,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5241052,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/fuIGB5vcCg94rg5xzjELc0diCNxyidLO%2ByuVKVQ9QVc%3D&quot;,&quot;username&quot;:&quot;Manasa&quot;,&quot;score&quot;:23730489,&quot;team&quot;:null,&quot;place&quot;:9215,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5218580,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/957TSqSKkF50BraqfJ3yHcBjXYSezyMxXPK18Y4ZXSY%3D&quot;,&quot;username&quot;:&quot;darshana1303&quot;,&quot;score&quot;:23715415,&quot;team&quot;:null,&quot;place&quot;:9216,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5225931,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/W%2FE2WVcy10bJkz0%2BZU0P%2BL9BXEyYYlDrxtTkVgXJo9g%3D&quot;,&quot;username&quot;:&quot;Kapil&quot;,&quot;score&quot;:23704385,&quot;team&quot;:null,&quot;place&quot;:9217,&quot;currentPlayer&quot;:false}]'></ql-leaderboard-container>
+
+</main>
+
+</div>
+</div>
+</div>
+
+
+<span class='hidden' id='flash-sibling-before'></span>
+<ql-snackbar></ql-snackbar>
+
+<script data-glue-cookie-notification-bar-category='2A' src='https://www.gstatic.com/glue/cookienotificationbar/cookienotificationbar.min.js'></script>
+
+
+
+<ql-dialog id='connect-certmetrics-modal' noCloseIcon noDefaultAction noDefaultDismiss>
+<div class='certmetrics-modal' id='sso-modal-body'>
+<div id='sso-header-image'>
+<img alt="Authorize Header" src="https://cdn.qwiklabs.com/assets/certmetrics_modal_connect-41dccb0f7c320144dca93f8f89ac18758cec5014.svg" />
+</div>
+<h2 class='ql-headline-4' id='sso-modal-title'>
+Recertify in 3 simple steps:
+</h2>
+<ql-card class='info-card' elevation='0' padded>
+<div class='recertify-step'>
+<ql-icon icon='counter_1' size='24'></ql-icon>
+<span>Link your Google Skills and certification account profiles using the same email to get started.</span>
+</div>
+<div class='recertify-step'>
+<ql-icon icon='counter_2' size='24'></ql-icon>
+<span>Instantly see which certifications are eligible for renewal.</span>
+</div>
+<div class='recertify-step'>
+<ql-icon icon='counter_3' size='24'></ql-icon>
+<span>Complete courses and skill badges to renew your certifications automatically.</span>
+</div>
+<p class='ql-body-medium'>
+By clicking &quot;Accept&quot;, I consent to share my name, email, and course completion data with Google Skills&#39; certification partner, CM Connect, to receive continuing education credit for certification renewal.
+</p>
+</ql-card>
+</div>
+<ql-button id='sso-cancel-btn' label='Close' onclick='document.querySelector(&quot;#connect-certmetrics-modal&quot;).close();' slot='action' text></ql-button>
+<ql-button id='sso-approve-btn' label='Accept' onclick='this.loading = true; document.querySelector(&#39;#sso-cancel-btn&#39;).disabled = true; document.querySelector(&#39;#sso-consent-form&#39;).requestSubmit();' raised slot='action'></ql-button>
+<form id="sso-consent-form" data-turbo="true" action="/oidc/connect_certmetrics_account" accept-charset="UTF-8" method="post"><input type="hidden" name="authenticity_token" value="mJFVY_gCofwg-BE9-SRj2BL-_Agl5umAkPkoXtedR8oKxBw0Q9i-elybdS9YDS5DRdBs0t6fiR4E43rX8i0iBg" autocomplete="off" /></form>
+</ql-dialog>
+
+<ql-dialog carousel id='private-mode-modal' noDefaultDismiss showPaginationProgress>
+<div class='page' slot='page'>
+<div class='page-content'>
+<img src="https://cdn.qwiklabs.com/assets/labs/start_lab-f45aca49782d4033c3ff688160387ac98c66941d.png" />
+<div class='page-text'>
+<h1 class='ql-headline-small'>
+Before you begin
+</h1>
+<div class='ql-body-large'>
+<ol>
+  <li>Labs create a Google Cloud project and resources for a fixed time</li>
+  <li>Labs have a time limit and no pause feature. If you end the lab, you'll have to restart from the beginning.</li>
+  <li>On the top left of your screen, click <strong>Start lab</strong> to begin</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+<div class='page' slot='page'>
+<div class='page-content'>
+<img src="https://cdn.qwiklabs.com/assets/labs/open_incognito_window-3ab2004605e88542dd7732361c3fc0e010c7fb6e.png" />
+<div class='page-text'>
+<h1 class='ql-headline-small'>
+Use private browsing
+</h1>
+<div class='ql-body-large'>
+<ol>
+  <li>Copy the provided <strong>Username</strong> and <strong>Password</strong> for the lab</li>
+  <li>Click <strong>Open console</strong> in private mode</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+<div class='page' slot='page'>
+<div class='page-content'>
+<img src="https://cdn.qwiklabs.com/assets/labs/google_sign_in-f9eb84339d08f7db8c5fdfa7ce7726d3531dae80.png" />
+<div class='page-text'>
+<h1 class='ql-headline-small'>
+Sign in to the Console
+</h1>
+<div class='ql-body-large'>
+<ol>
+  <li><strong>Sign in</strong> using your lab credentials. Using other credentials might cause errors or incur charges.</li>
+  <li><strong>Accept</strong> the terms, and skip the recovery resource page</li>
+  <li>Don't click <strong>End lab</strong> unless you've finished the lab or want to restart it, as it will clear your work and remove the project</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+</ql-dialog>
+
+<ql-dialog headline='Score Details' icon='task_alt' id='jupyter-feedback-modal'>
+<iframe id='jupyter-feedback-frame' srcdoc='' title='Jupyter Feedback'></iframe>
+</ql-dialog>
+
+<ql-dialog id='lab-notification-dialog' noDefaultAction noDefaultDismiss>
+<img src="https://cdn.qwiklabs.com/assets/lab_enablement_notification/disable_lab-47cff1f6bc3610f58767251ff93c2f99cf4f9040.png" />
+<p class='title ql-headline-4'>This content is not currently available</p>
+<p class='description ql-body-1'>We will notify you via email when it becomes available</p>
+<ql-button href='/focuses/45038/set_up_lab_forward_url' id='lab-notification-close-button' label='No, thanks' slot='action' text></ql-button>
+<ql-button fill id='lab-notification-submit' label='Yes, notify me' slot='action' text></ql-button>
+</ql-dialog>
+<ql-dialog id='lab-notification-subscribed-dialog' noDefaultAction noDefaultDismiss>
+<img src="https://cdn.qwiklabs.com/assets/lab_enablement_notification/notifcation_subscribed-2b4f9e51439e1a107488ab58a6e13c3c62ef8855.png" />
+<p class='title ql-headline-4'>Great!</p>
+<p class='description ql-body-1'>We will contact you via email if it becomes available</p>
+<ql-button href='/focuses/45038/set_up_lab_forward_url' id='lab-notification-subscribed-close-button' label='Back to screen' slot='action' text></ql-button>
+</ql-dialog>
+
+<ql-dialog forInnovator id='lab-quota-modal' noDefaultAction>
+<img id="quota-image" class="lab-image-small" src="https://cdn.qwiklabs.com/assets/quota_management/quota_empty-2ba3ec879dea3091828ec9cfa060947292e2c554.png" />
+<p class='title quota-header'>
+<p class='description quota-body'></p>
+<ql-button id='close_button' label='Got it' primary slot='action' text></ql-button>
+</p>
+</ql-dialog>
+<ql-dialog forInnovator id='lab-quota-one-lab-modal' noDefaultAction>
+<img id="quota-image" class="lab-image-medium" src="https://cdn.qwiklabs.com/assets/quota_management/one_lab_quota-77010e9a83e0a6c7543477868b8b808d70222adb.png" />
+<p class='title quota-header'>One lab at a time</p>
+<p class='description quota-body'>Confirm to end all existing labs and start this one</p>
+<ql-button id='cancel_button' label='Cancel' onclick='ql.quotaManagementAlert.closeOneLabModal();' primary slot='action' text></ql-button>
+<ql-button id='confirm_button' label='Confirm' primary slot='action' text></ql-button>
+<script>
+  var quotaEmptyPath = "https://cdn.qwiklabs.com/assets/quota_management/quota_empty-2ba3ec879dea3091828ec9cfa060947292e2c554.png";
+  var quotaWarningOneLeftPath = "https://cdn.qwiklabs.com/assets/quota_management/quota_1_warning-d4669345281d01d38c7a13eed888f72469860ed8.png";
+  var quotaWarningFiveLeftPath = "https://cdn.qwiklabs.com/assets/quota_management/quota_5_warning-4f647be02bcbb65e2bbf18ea19d5493032524116.png";
+</script>
+</ql-dialog>
+
+<ql-dialog id='incorrect-start-lab-modal' noDefaultAction noDefaultDismiss>
+<div class='body'>
+<img src="https://cdn.qwiklabs.com/assets/labs/open_incognito_window-3ab2004605e88542dd7732361c3fc0e010c7fb6e.png" />
+<div class='page-text'>
+<h1 class='ql-headline-small'>
+Use private browsing to run the lab
+</h1>
+<div class='ql-body-large'>
+Using an Incognito or private browser window is the best way to run
+this lab. This prevents any conflicts between your personal account
+and the Student account, which may cause extra charges incurred to
+your personal account.
+</div>
+</div>
+</div>
+<div class='actions'>
+<ql-button id='incorrect-start-lab-modal-cancel' label='Cancel' onclick='document.getElementById(&#39;incorrect-start-lab-modal&#39;).close()' slot='action'></ql-button>
+</div>
+</ql-dialog>
+
+<div class='modal fade' id='lab-details-modal'>
+<div class='modal-container'>
+<div class='modal-content mdl-shadow--24dp'>
+<div class='modal-body'>
+<p class='l-mbm'>
+In this challenge lab, you will be tested on your knowledge to import, create, destroy, and update infrastructure using Terraform.
+</p>
+<p class='small-label l-mbs'>
+<strong>
+Duration:
+</strong>
+1m setup
+&middot;
+90m access
+&middot;
+30m completion
+</p>
+<p class='small-label l-mbs'>
+<strong>AWS Region:</strong>
+[] <strong></strong>
+</p>
+<p class='small-label l-mbs'>
+<span><strong>Levels: </strong>intermediate</span>
+</p>
+<p class='small-label'>
+<strong>
+Permalink:
+</strong>
+<a href="https://www.skills.google/catalog_lab/3505">https://www.skills.google/catalog_lab/3505</a>
+</p>
+</div>
+<div class='modal-actions'>
+<a class='button button--text' data-dismiss='modal'>
+Got It
+</a>
+</div>
+
+
+</div>
+</div>
+<iframe class='l-ie-iframe-fix' tabindex='-1' title='modal'></iframe>
+</div>
+<ql-dialog headline='How satisfied are you with this lab?&lt;span aria-hidden=&quot;true&quot;&gt;*&lt;/span&gt;' id='lab-review-dialog'>
+<form class="simple_form js-lab-review-form" id="new_lab_review" action="/lab_reviews" accept-charset="UTF-8" data-remote="true" method="post"><div aria-labelledby='lab-review-dialog' aria-required='true' aria-valuemax='5' aria-valuemin='0' aria-valuenow='0' class='rateit js-rateit' data-rateit-max='5' data-rateit-min='0' data-rateit-resetable='false' data-rateit-step='1' data-rateit-value='0' id='lab-review-rateit' role='slider' tabindex='0'></div>
+<div class='l-mtm'>
+
+<div class="control-group hidden lab_review_user_id"><div class="controls"><input class="hidden" autocomplete="off" type="hidden" value="141028695" name="lab_review[user_id]" id="lab_review_user_id" /></div></div>
+<div class="control-group hidden lab_review_classroom_id"><div class="controls"><input class="hidden" autocomplete="off" type="hidden" name="lab_review[classroom_id]" id="lab_review_classroom_id" /></div></div>
+<div class="control-group hidden lab_review_lab_id"><div class="controls"><input class="hidden" autocomplete="off" type="hidden" value="3505" name="lab_review[lab_id]" id="lab_review_lab_id" /></div></div>
+<div class="control-group hidden lab_review_focus_id"><div class="controls"><input class="hidden" autocomplete="off" type="hidden" name="lab_review[focus_id]" id="lab_review_focus_id" /></div></div>
+<div class="control-group hidden lab_review_rating"><div class="controls"><input class="hidden js-rating-input" autocomplete="off" type="hidden" name="lab_review[rating]" id="lab_review_rating" /></div></div>
+<div class="control-group text optional lab_review_comment lab-review-comment"><label class="text optional control-label" for="lab_review_comment">Additional Comments</label><div class="controls"><textarea no_monkey_patch="true" class="text optional" label="Additional Comments" name="lab_review[comment]" id="lab_review_comment">
+</textarea></div></div>
+</div>
+</form><ql-button disabled id='submit' label='Submit' slot='action' text></ql-button>
+</ql-dialog>
+
+<ql-dialog headline='Are you sure? You may not be able to restart the lab, and you&#39;ll need to start from the beginning if you do.' icon='error_outline' id='js-lab-are-you-sure-dialog'>
+<ql-button id='js-are-you-sure-button' label='End Lab' slot='action' text></ql-button>
+</ql-dialog>
+<ql-dialog headline='Verify you&#39;re human' id='recaptcha-v2-dialog' noDefaultAction noDefaultDismiss>
+<p>Complete this quick step to start your lab.</p>
+<div class='recaptcha-v2-container'>
+<div data-sitekey='6LeOI8IUAAAAAPkHlMAE9NReCD_1WD81iYlBlCnV' id='recaptcha-v2-widget'></div>
+</div>
+</ql-dialog>
+
+
+<script>
+  document.addEventListener("turbo:load", function () {
+    ql.initMaterialInputs();
+    ql.tomSelect.init();
+    initTabs();
+    ql.list.init();
+    ql.favoriting.init();
+    ql.header.myAccount.init();
+    initTooltips();
+    ql.autocomplete.init();
+    ql.modals.init();
+    ql.toggleButtons.init();
+    Turbo.session.drive = false;
+    ql.labControlPanel.addRecaptchaErrorHandler();
+  initLabContent();
+  ql.labRedesign.setupRedesignStickyHeader();
+  ql.labRedesign.initRedesignToc();
+  ql.incorrectStartLabModal.init();
+  initLabReviewModal();
+  initLabReviewTranslations( {"star_amount_1":"1 of 5 stars","star_amount_2":"2 of 5 stars","star_amount_3":"3 of 5 stars","star_amount_4":"4 of 5 stars","star_amount_5":"5 of 5 stars"} )
+  ql.labAssessment.init({ openPanelAutomatically: false });
+  ql.labData.init();
+  initLabTranslations( {"are_you_sure":"Are you sure? You may not be able to restart the lab, and you'll need to start from the beginning if you do.","in_progress":"*In Progress*","ending":"*Ending*","starting":"*Starting, please wait*","end_concurrent_labs":"Sorry, you can only run one lab at a time. To start this lab, please confirm that you want all of your existing labs to end.","copied":"Copied","no_resource":"Error retrieving resource.","no_support":"No Support","mac_press":"Press ⌘-C to copy","thanks_review":"Thanks for reviewing this lab.","windows_press":"Press Ctrl-C to copy","days":"days"} );
+  ql.labRun.init();
+  ql.messages.init();
+  
+  }, {once: true});
+</script>
+<script>
+  document.addEventListener("turbo:load", () => ql.analyticsV2.init());
+  document.addEventListener("turbo:frame-load", () => ql.analyticsV2.init());
+</script>
+<script>
+  document.addEventListener("turbo:load", function () {
+    ql.celebrations.init({"course_complete":"COURSE COMPLETED","document_complete":"DOCUMENT COMPLETED","experience_label":"Experience points","lab_complete":"LAB COMPLETED","learning_plan_complete":"PATH COMPLETED","lesson_complete":"LESSON COMPLETED","quiz_complete":"QUIZ COMPLETED","video_complete":"VIDEO COMPLETED"});
+    ql.achievements.init();
+  }, {once: true});
+</script>
+
+</body>
+</html>
+

@@ -1,0 +1,1627 @@
+
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+<title>Manage Terraform State | Google Skills</title>
+<link crossorigin href='https://cdn.qwiklabs.com' rel='preconnect'>
+<link crossorigin href='https://fonts.gstatic.com' rel='preconnect'>
+<link crossorigin href='https://fonts.googleapis.com' rel='preconnect'>
+<link as='font' crossorigin='anonymous' href='https://cdn.qwiklabs.com/fonts/google-symbols.woff2' rel='preload' type='font/woff2'>
+<link as='font' crossorigin='anonymous' href='https://cdn.qwiklabs.com/fonts/material-icons.woff2' rel='preload' type='font/woff2'>
+<link as='font' crossorigin='anonymous' href='https://cdn.qwiklabs.com/fonts/google-material-icons.woff2' rel='preload' type='font/woff2'>
+<style>
+  @mixin font_face_props {
+    font-style: normal;
+    font-weight: 400;
+    font-display: block;
+  }
+  
+  @font-face {
+    @include font_face_props;
+  
+    font-family: 'Google Material Icons';
+    src: url('https://cdn.qwiklabs.com/fonts/google-material-icons.woff2') format('woff2');
+  }
+  
+  @font-face {
+    @include font_face_props;
+  
+    font-family: 'Material Icons';
+    src: url('https://cdn.qwiklabs.com/fonts/material-icons.woff2') format('woff2');
+  }
+  
+  @font-face {
+    @include font_face_props;
+  
+    font-family: 'Google Symbols';
+    src: url('https://cdn.qwiklabs.com/fonts/google-symbols.woff2') format('woff2');
+  }
+  
+  .material-icons {
+    font-family: 'Material Icons';
+  }
+  
+  .google-symbols {
+    font-family: 'Google Symbols';
+  }
+  
+  .google-material-icons {
+    font-family: 'Google Material Icons';
+  }
+  
+  .material-icons,
+  .google-symbols,
+  .google-material-icons {
+    font-weight: normal;
+    font-style: normal;
+    font-size: 24px;
+    line-height: 1;
+    letter-spacing: normal;
+    text-transform: none;
+    display: inline-block;
+    white-space: nowrap;
+    word-wrap: normal;
+    direction: ltr;
+    -webkit-font-feature-settings: 'liga';
+    -webkit-font-smoothing: antialiased;
+  }
+</style>
+
+<meta name="action-cable-url" content="/cable" />
+<script>
+//<![CDATA[
+window.gon={};gon.deployment="google-run";
+//]]>
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  const properties = JSON.parse(atob('eyJsb2NhbGUiOiJlbiIsInVzZXJfcm9sZXMiOiJzdHVkZW50IiwiZmVhdHVyZV9yZXJvdXRlX25ld19pbnRlcnZpZXdfd2FybXVwIjp0cnVlLCJmZWF0dXJlX3JlY2VydF9xdWVyeV9hbGxfdXNlZF9jZXJ0X2FjdGl2aXRpZXMiOnRydWUsImZlYXR1cmVfcmVwb3J0X3BhcmVudHMiOmZhbHNlLCJmZWF0dXJlX2xhbmRpbmdfcGFnZSI6dHJ1ZSwiZmVhdHVyZV9sZWFybmluZ19wbGFuX3NsdWciOnRydWUsImZlYXR1cmVfcGF0aGZpbmRlcl9qb3VybmV5X3ZpZXciOmZhbHNlLCJmZWF0dXJlX2RpYWxvZ19xdWV1ZSI6dHJ1ZSwiZmVhdHVyZV9jYXRhbG9nX2ZpbHRlcl9jaGlwcyI6dHJ1ZSwiZmVhdHVyZV9uZXh0XzIwMjZfY29sbGVjdGlvbnMiOnRydWUsImZlYXR1cmVfdXNlX21vc2FpYyI6dHJ1ZSwiZmVhdHVyZV96ZW5kZXNrX3RvX2Nhc2VzIjp0cnVlLCJmZWF0dXJlX2d3Z19wYWlkX2NoaXAiOnRydWUsImZlYXR1cmVfbm9fbHRpX3Nlc3Npb25fcmVkaXJlY3QiOmZhbHNlLCJmZWF0dXJlX2NoYWxsZW5nZV9sYWJfZmFzdF90cmFjayI6dHJ1ZSwiZmVhdHVyZV9zZWFyY2hfYXN5bmMiOnRydWUsImZlYXR1cmVfcmVsYXVuY2hfY3JlZGVudGlhbHMiOmZhbHNlLCJmZWF0dXJlX2NyZWRseV9tYW5hZ2VtZW50IjpmYWxzZSwiZmVhdHVyZV9nYW1pZmljYXRpb25fbGVhZGVyYm9hcmRzIjp0cnVlLCJmZWF0dXJlX29uZV9zdG9wX2h1YiI6dHJ1ZSwiZmVhdHVyZV9uZXh0XzIwMjZfZW5hYmxlZCI6ZmFsc2UsImZlYXR1cmVfcmVsYXVuY2hfY29sbGVjdGlvbl9haSI6dHJ1ZSwiZmVhdHVyZV9hbGV4YW5kcmlhX3N1YnNjcmlwdGlvbnNfcGFnaW5hdGlvbiI6dHJ1ZSwiZmVhdHVyZV9jYW5vbmljYWxfZG9tYWluX3JlZGlyZWN0Ijp0cnVlLCJmZWF0dXJlX29mZmJvYXJkX2d3Z19qdW5lIjpmYWxzZSwiZmVhdHVyZV9pbHRfY29udGVudF9wcm9ncmFtIjpmYWxzZSwiZmVhdHVyZV9hbmFseXRpY3NfdjIiOnRydWUsImZlYXR1cmVfZGFzaGJvYXJkX2pvYnMiOnRydWUsImZlYXR1cmVfbGFiX3BhZ2VfcmVkZXNpZ24iOnRydWUsImZlYXR1cmVfdXNlX2RvY2Vib19mZWF0dXJlcyI6dHJ1ZSwiZmVhdHVyZV90dXJibyI6ZmFsc2UsImZlYXR1cmVfd2lwZW91dF9oYXJkX2RlbGV0ZSI6dHJ1ZSwiZmVhdHVyZV9zaXRlbWFwX3BvYyI6dHJ1ZSwiZmVhdHVyZV9nYW1pZmljYXRpb25fbGVhZ3VlcyI6dHJ1ZSwiZmVhdHVyZV9yZWxhdW5jaF9ncmlkX2xpc3QiOnRydWUsImZlYXR1cmVfb25yYW1wIjp0cnVlLCJmZWF0dXJlX2dhbWlmaWNhdGlvbl9hY2hpZXZlbWVudHMiOnRydWUsImZlYXR1cmVfc3Vic2NyaXB0aW9uX3V4Ijp0cnVlLCJmZWF0dXJlX2luX2NvbnRleHRfYWxsX2xhYnMiOnRydWUsImZlYXR1cmVfZ29vZ2xlX2Rldl9wYXltZW50Ijp0cnVlLCJmZWF0dXJlX2NyZWRseV9pbnRlZ3JhdGlvbl9hbm5vdW5jZW1lbnRfbW9kYWwiOnRydWUsImZlYXR1cmVfbGVhcm5pbmdfcGxhbl9zZWFyY2giOnRydWUsImZlYXR1cmVfcmVsYXVuY2hfZXh0cmEiOnRydWUsImZlYXR1cmVfc2hvd19uZXdfY291cnNlX2V4YW1zIjp0cnVlLCJmZWF0dXJlX3NlYXJjaF9zb3J0X2J5Ijp0cnVlLCJmZWF0dXJlX3Nzb19yZWRpcmVjdCI6dHJ1ZSwiZmVhdHVyZV9tb3NhaWNfc2tpbGxzX2xhYl9yZWNvbW1lbmRhdGlvbiI6ZmFsc2UsImZlYXR1cmVfc3dpdGNoX3BhdGhfYW5kX2V4cGxvcmVfaGVhZGVycyI6dHJ1ZSwiZmVhdHVyZV9pbm5vdmF0b3Jfc2lnbl9pbiI6dHJ1ZSwiZmVhdHVyZV9xdW90YV9zZXJ2aWNlX3VzZV9sdWEiOnRydWUsImZlYXR1cmVfcGF0aGZpbmRlcl9vbmJvYXJkaW5nIjpmYWxzZSwiZmVhdHVyZV9kb2NlYm9fdXgiOnRydWUsImZlYXR1cmVfZnJvbnRfZG9vcl9sYW5kaW5nX3BhZ2UiOnRydWUsImZlYXR1cmVfZG9jZWJvX3N5bmMiOnRydWUsImZlYXR1cmVfY2FjaGVfZXhwbG9yZV9wYWdlX3Jlc3VsdCI6dHJ1ZSwiZmVhdHVyZV9uZXdfc2lkZW5hdiI6dHJ1ZSwiZmVhdHVyZV9yZWxhdW5jaF9mb3Jfc3NvIjp0cnVlLCJmZWF0dXJlX2lubm92YXRvcl9nZWFyX3NpZ25faW4iOnRydWUsImZlYXR1cmVfY2RuX2ZvbnRzIjp0cnVlLCJmZWF0dXJlX2FpX3NlYXJjaF9zdW1tYXJ5IjpmYWxzZSwiZmVhdHVyZV9sYWJfYWlfaGludHMiOmZhbHNlLCJmZWF0dXJlX2xlYXJuX3dpdGhfYWkiOnRydWUsImZlYXR1cmVfZ2NzYm9fZG9tYWluX3JlZGlyZWN0IjpmYWxzZSwiZmVhdHVyZV9uZXdfb3JnX2Rhc2hib2FyZCI6dHJ1ZSwiZmVhdHVyZV9nYW1pZmljYXRpb24iOnRydWUsImZlYXR1cmVfcGF0aGZpbmRlcl9vcmdfb25ib2FyZGluZyI6ZmFsc2UsImZlYXR1cmVfZ2FtaWZpY2F0aW9uX3VpX2RhdGEiOnRydWUsImZlYXR1cmVfcmVsYXVuY2giOnRydWUsImZlYXR1cmVfaGlkZV91bnBvcHVsYXJfZmlsdGVycyI6dHJ1ZSwiZmVhdHVyZV9leHBlcmltZW50YXRpb24iOnRydWUsImZlYXR1cmVfcmVtb3ZlX2dkcF9zdWJzY3JpcHRpb24iOnRydWUsImZlYXR1cmVfb2F1dGhfcmlzY19zaHV0b2ZmIjp0cnVlLCJmZWF0dXJlX2FnZV9nYXRlX3Jlc2V0IjpmYWxzZSwiZmVhdHVyZV9sYWJfZXhwYW5kZWRfaGludCI6ZmFsc2UsImZlYXR1cmVfbmV3X29yZ19kYXNoYm9hcmRfYW5ub3VuY2VtZW50Ijp0cnVlLCJmZWF0dXJlX2NvdXJzZV9idWlsZGVyIjpmYWxzZSwiZmVhdHVyZV9ndWVzdF91c2VyIjpmYWxzZSwiZmVhdHVyZV9pbnRlcnZpZXdfd2FybXVwX3R1cm5kb3duIjp0cnVlLCJmZWF0dXJlX2VudGl0eV9hcGlfa2V5cyI6dHJ1ZSwiZmVhdHVyZV9yZWNhbGN1bGF0ZV9hY3Rpdml0aWVzIjp0cnVlLCJmZWF0dXJlX2NvdXJzZV9leGFtcyI6dHJ1ZSwiZmVhdHVyZV9mZWVkYmFjayI6dHJ1ZSwiZmVhdHVyZV9nYW1pZmljYXRpb25fc3RyZWFrcyI6dHJ1ZSwiZmVhdHVyZV9yZWxhdW5jaF9zdWJzY3JpcHRpb25zIjp0cnVlLCJmZWF0dXJlX2d3Z19jYXRhbG9nIjp0cnVlLCJmZWF0dXJlX2xlYXJuZXJfZ3JhY2VfcGVyaW9kX3VwZ3JhZGUiOnRydWUsImZlYXR1cmVfcmVsYXVuY2hfZW1lcmdlbmN5X2J1dHRvbiI6ZmFsc2UsImZlYXR1cmVfYWxleGFuZHJpYV9zaG93X2J1bmRsZV9lcnJvcnMiOmZhbHNlLCJmZWF0dXJlX2NhdGFsb2dfZmlsdGVyc19idXR0b24iOnRydWUsImZlYXR1cmVfY3JlZGx5Ijp0cnVlLCJmZWF0dXJlX2RvY2Vib19zeW5jX29yZ19zdXBwb3J0Ijp0cnVlLCJmZWF0dXJlX2dhbWlmaWNhdGlvbl91aSI6dHJ1ZSwiZmVhdHVyZV9zZWFyY2hfYXV0b2NvbXBsZXRlIjp0cnVlLCJmZWF0dXJlX29uZV90YXAiOnRydWUsImZlYXR1cmVfc2hvd19vcmdfY2F0YWxvZ19idXR0b24iOnRydWUsImZlYXR1cmVfb3JnX2ludml0ZV9saW5rIjp0cnVlLCJmZWF0dXJlX3NlYXJjaF9zdWdnZXN0aW9ucyI6dHJ1ZSwiZmVhdHVyZV9nb2xkZW5fbGFiX2F1dG9fbG9jYXRpb25zX3BpbG90IjpmYWxzZSwiZmVhdHVyZV9hYm5fc3VydmV5X2ZlZWRiYWNrIjp0cnVlLCJmZWF0dXJlX3Nzb19pbnRlZ3JhdGlvbl9hY2Nlc3NfYWxsb3dsaXN0IjpmYWxzZSwiZmVhdHVyZV9nYW1pZmljYXRpb25feHAiOnRydWUsImZlYXR1cmVfcmVjZXJ0Ijp0cnVlLCJmZWF0dXJlX2F1dG9fdXBncmFkZV9nYW1lX2xhYnMiOnRydWUsImZlYXR1cmVfaW5fY29udGV4dF92aWV3Ijp0cnVlLCJmZWF0dXJlX2NoaW1lX3VzZV9hYnVzZV9kZXRhaWxzIjp0cnVlLCJmZWF0dXJlX2Jhbm5lcl9icmVhZGNydW1icyI6dHJ1ZSwiZmVhdHVyZV9ua19yb2xsYmFja192ZXJzaW9uIjpmYWxzZSwiZmVhdHVyZV9hdXRvX2NvdXJzZV91cGdyYWRlIjpmYWxzZSwiZmVhdHVyZV9uZXdfcHJvZ3JhbV9kYXNoYm9hcmQiOnRydWUsImZlYXR1cmVfZGlzY292ZXJ5X2xhYl9kdXJhdGlvbl9lc3RpbWF0ZSI6dHJ1ZSwiZ3JvdXBfc3VhZG1pbnMiOmZhbHNlLCJncm91cF9ub25fc3VhZG1pbnMiOnRydWUsImdyb3VwX2FkbWlucyI6ZmFsc2UsImdyb3VwX3RyYWluZXJzIjpmYWxzZSwiZ3JvdXBfY29vcmRpbmF0b3JzIjpmYWxzZSwiZ3JvdXBfY3JlYXRvcnMiOmZhbHNlLCJncm91cF9zdHVkZW50cyI6dHJ1ZSwiZ3JvdXBfbm9uX29yZ2FuaXphdGlvbiI6dHJ1ZSwiZ3JvdXBfb3JnYW5pemF0aW9uX21lbWJlcnMiOmZhbHNlLCJncm91cF9ub25fcHJvZ3JhbSI6dHJ1ZSwiZ3JvdXBfZ29vZ2xlcnMiOmZhbHNlLCJncm91cF9DTFMiOmZhbHNlLCJncm91cF9lbmdfcHJvZHVjdCI6ZmFsc2UsImdyb3VwX2dhbWlmaWNhdGlvbl9iZXRhX3Rlc3RlcnMiOmZhbHNlfQ=='));
+  properties.event = 'user_properties';
+  dataLayer.push(properties);
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() {
+    if (arguments[0] === 'event') {
+      dataLayer.push({ event: arguments[1], eventParams: arguments[2] }, { eventParams: undefined });
+    } else {
+      dataLayer.push(arguments);
+    }
+  }
+  let gtmLoaded = false;
+  function glueCookieNotificationBarLoaded() {
+    if (!gtmLoaded) {
+      dataLayerInit(
+        true,
+        false,
+        false,
+        false,
+        'google-run'
+      );
+      (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+      new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+      j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+      'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+      })(window,document,'script','dataLayer',"GTM-MBRHNDG7");
+      pushPageEvent();
+      if (typeof sessEvent !== 'undefined') {
+        pushSessionEvent(sessEvent, sessLoginStatus, sessPreviousPath);
+      }
+      gtmLoaded = true;
+    }
+  }
+</script>
+<script src="https://cdn.qwiklabs.com/assets/hallofmirrors/polyfills/webcomponents-loader-2e147cb1679d97581f981243bfc2d1c03dc34a58.js"></script>
+<script src="https://cdn.qwiklabs.com/assets/head_scripts-78121e337319c81329ed63eb61196ea57f74a57d.js"></script>
+<script src="https://cdn.qwiklabs.com/assets/vendor-1c75122c864db561eb016ef97dbd4eb4a740856f.js"></script>
+<script src="https://cdn.qwiklabs.com/assets/application-ffbfc79ffe851dba3318c15bd0c77e32d8a7d74b.js"></script>
+<script src="https://cdn.qwiklabs.com/assets/hallofmirrors/hallofmirrors-68d51175ca63b655844f7a3961d21529b80de712.js"></script>
+<script src="https://cdn.qwiklabs.com/nk_components/1.1.43/index.js"></script>
+<script src="https://support.google.com/inapp/api.js"></script>
+
+
+<meta name="csrf-param" content="authenticity_token" />
+<meta name="csrf-token" content="kaiK3yD63UOvHqhgWmwilmkCUCAulcTU4aE76iFyrKbnJL-bpFIQ10CRR70pRzNO6lImoV7QgqxXR3mP5etOWg" />
+<meta content='width=device-width, initial-scale=1.0, user-scalable=yes' name='viewport'>
+<meta content='1rRsY0INj8RvwB5EF5pwdxt2A2P9aDgAlsICaJ0d5w0' name='google-site-verification'>
+<meta content='#3681E4' property='msapplication-TileColor'>
+<meta content='/super_G_optimized.png' property='msapplication-TileImage'>
+<meta content='{&quot;userId&quot;:141028695,&quot;experimentIds&quot;:[&quot;reroute_new_interview_warmup&quot;,&quot;recert_query_all_used_cert_activities&quot;,&quot;landing_page&quot;,&quot;learning_plan_slug&quot;,&quot;dialog_queue&quot;,&quot;catalog_filter_chips&quot;,&quot;next_2026_collections&quot;,&quot;use_mosaic&quot;,&quot;zendesk_to_cases&quot;,&quot;gwg_paid_chip&quot;,&quot;challenge_lab_fast_track&quot;,&quot;search_async&quot;,&quot;gamification_leaderboards&quot;,&quot;one_stop_hub&quot;,&quot;relaunch_collection_ai&quot;,&quot;alexandria_subscriptions_pagination&quot;,&quot;canonical_domain_redirect&quot;,&quot;analytics_v2&quot;,&quot;dashboard_jobs&quot;,&quot;lab_page_redesign&quot;,&quot;use_docebo_features&quot;,&quot;wipeout_hard_delete&quot;,&quot;sitemap_poc&quot;,&quot;gamification_leagues&quot;,&quot;relaunch_grid_list&quot;,&quot;onramp&quot;,&quot;gamification_achievements&quot;,&quot;subscription_ux&quot;,&quot;in_context_all_labs&quot;,&quot;google_dev_payment&quot;,&quot;credly_integration_announcement_modal&quot;,&quot;learning_plan_search&quot;,&quot;relaunch_extra&quot;,&quot;show_new_course_exams&quot;,&quot;search_sort_by&quot;,&quot;sso_redirect&quot;,&quot;switch_path_and_explore_headers&quot;,&quot;innovator_sign_in&quot;,&quot;quota_service_use_lua&quot;,&quot;docebo_ux&quot;,&quot;front_door_landing_page&quot;,&quot;docebo_sync&quot;,&quot;cache_explore_page_result&quot;,&quot;new_sidenav&quot;,&quot;relaunch_for_sso&quot;,&quot;innovator_gear_sign_in&quot;,&quot;cdn_fonts&quot;,&quot;learn_with_ai&quot;,&quot;new_org_dashboard&quot;,&quot;gamification&quot;,&quot;gamification_ui_data&quot;,&quot;relaunch&quot;,&quot;hide_unpopular_filters&quot;,&quot;experimentation&quot;,&quot;remove_gdp_subscription&quot;,&quot;oauth_risc_shutoff&quot;,&quot;new_org_dashboard_announcement&quot;,&quot;interview_warmup_turndown&quot;,&quot;entity_api_keys&quot;,&quot;recalculate_activities&quot;,&quot;course_exams&quot;,&quot;feedback&quot;,&quot;gamification_streaks&quot;,&quot;relaunch_subscriptions&quot;,&quot;gwg_catalog&quot;,&quot;learner_grace_period_upgrade&quot;,&quot;catalog_filters_button&quot;,&quot;credly&quot;,&quot;docebo_sync_org_support&quot;,&quot;gamification_ui&quot;,&quot;search_autocomplete&quot;,&quot;one_tap&quot;,&quot;show_org_catalog_button&quot;,&quot;org_invite_link&quot;,&quot;search_suggestions&quot;,&quot;abn_survey_feedback&quot;,&quot;gamification_xp&quot;,&quot;recert&quot;,&quot;auto_upgrade_game_labs&quot;,&quot;in_context_view&quot;,&quot;chime_use_abuse_details&quot;,&quot;banner_breadcrumbs&quot;,&quot;new_program_dashboard&quot;,&quot;discovery_lab_duration_estimate&quot;]}' name='help-api-product-data'>
+<meta content='{&quot;groupIds&quot;:[&quot;non_suadmins&quot;,&quot;students&quot;,&quot;non_organization&quot;,&quot;non_program&quot;]}' name='help-api-custom-data'>
+<meta content='This hands-on lab explores how to import existing infrastructure, write Terraform configuration that matches that infrastructure, and manipulate state storage with Terraform.' name='description'>
+<meta content='Google Skills' name='author'>
+<meta content='https://www.skills.google/games/7313/labs/45037' property='og:url'>
+<meta content='Manage Terraform State | Google Skills' property='og:title'>
+<meta content='website' property='og:type'>
+<meta content='/super_G_optimized.png' property='og:image'>
+<meta content='1200' property='og:image:width'>
+<meta content='630' property='og:image:height'>
+<meta content='image/png' property='og:image:type'>
+<meta content='Google Skills' property='og:site_name'>
+<meta content='This hands-on lab explores how to import existing infrastructure, write Terraform configuration that matches that infrastructure, and manipulate state storage with Terraform.' property='og:description'>
+
+
+<link href='https://cdn.qwiklabs.com/X46FrQX4iLxHW5MxL8jICvgZM0evMEKscCeQO%2BazGdo%3D' rel='icon' type='image/x-icon'>
+<link href='https://www.skills.google/games/7313/labs/45037' rel='canonical'>
+
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Oswald:400|Roboto+Mono:400,700|Roboto:300,400,500,700|Google+Sans:300,400,500,700|Google+Sans+Display:400|Google+Sans+Text:400,500,700" />
+
+<link rel="stylesheet" href="https://cdn.qwiklabs.com/assets/application-7414ba08ba6d7c768895d898f4c428074f38cb4b.css" media="all" />
+<link rel="stylesheet" href="https://www.gstatic.com/glue/cookienotificationbar/cookienotificationbar.min.css" />
+
+
+<style>
+  :root {
+    --primary-text-on-surface-color: #355d9c;
+    --primary-text-on-surface-color-dark: #2f538b;
+    --primary-text-on-surface-color-darker: #29497a;
+    --primary-text-on-surface-color-darkest: #243e69;
+    --primary-surface-color: #586d8d;
+    --primary-surface-color-rgb: 88,109,141;
+    --primary-surface-color-light: #e0e4eb;
+    --primary-surface-color-lightest: #eff2f5;
+    --text-on-primary-color: #ffffff;
+    --accent-text-on-surface-color: #f000e8;
+    --accent-surface-color: #f9ab00;
+    --accent-surface-color-rgb: 249,171,0;
+    --accent-surface-color-light: #ffefcc;
+    --text-on-accent-color: #000000;
+  }
+</style>
+
+
+
+</head>
+<body class='lab-show l-full relaunch lab-page-redesign'>
+<div class='body-container' newsidenav relaunch>
+<div class='body-header'>
+<ql-toolbar class='app-toolbar' jumpEnabled role='banner'>
+<div class='toolbar-navigation' slot='navigation'>
+<ql-toggle-button animatedToggle="true" expandable="true" for="app-nav" onIcon="menu_open" offIcon="menu" label="Menu" class="always-show" data-tooltip-text="Menu"></ql-toggle-button>
+</div>
+<div class='toolbar-title gs-logo' slot='title'>
+Manage Terraform State
+</div>
+<div class='search-bar tablet-hide' slot='search'></div>
+<div class='toolbar-actions' slot='action'>
+<ql-icon-button class='mobile-hide' data-tooltip-text='Share' icon='share' id='share_3363' label='Share on social media'></ql-icon-button>
+<ql-menu class='social-share-menu' for='share_3363'>
+<ql-menu-item data-analytics-action='Shared to LinkedIn Feed.' data-analytics-category='Lab' data-analytics-label='Manage Terraform State' href='https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fwww.skills.google%2Fcatalog_lab%2F3363%3Futm_medium%3Dsocial%26utm_source%3Dlinkedin%26utm_campaign%3Dql-social-share' iconSrc='https://cdn.qwiklabs.com/assets/logo_linkedin-a277effb6f261f5d3b8ad0fc692fb0025ff82eaf.png' label='Share on LinkedIn Feed' role='link' target='_blank'>
+<span class='label'>Share on LinkedIn Feed</span>
+</ql-menu-item>
+
+<ql-menu-item data-analytics-action='Shared to X.' data-analytics-category='Lab' data-analytics-label='Manage Terraform State' href='https://x.com/intent/tweet?text=Learn%20cloud%20tech%20through%20hands-on%20training%20on%20%23GoogleSkills%21&amp;url=https%3A%2F%2Fwww.skills.google%2Fcatalog_lab%2F3363%3Futm_medium%3Dsocial%26utm_source%3Dx%26utm_campaign%3Dql-social-share&amp;hashtags=' iconSrc='https://cdn.qwiklabs.com/assets/logo_x-2abcf45e0673a8f244a6b686ea7f0189457d4fe3.png' label='X' role='link' target='_blank'>
+<span class='label'>X</span>
+</ql-menu-item>
+
+<ql-menu-item data-analytics-action='Shared to Facebook.' data-analytics-category='Lab' data-analytics-label='Manage Terraform State' href='https://facebook.com/sharer.php?display=popup&amp;u=https%3A%2F%2Fwww.skills.google%2Fcatalog_lab%2F3363%3Futm_medium%3Dsocial%26utm_source%3Dfacebook%26utm_campaign%3Dql-social-share' iconSrc='https://cdn.qwiklabs.com/assets/logo_facebook-5ccdec05e255be16449f837fff607b6d33ae9b87.png' label='Facebook' role='link' target='_blank'>
+<span class='label'>Facebook</span>
+</ql-menu-item>
+
+<ql-copyable-input label='Share Link' value='https://www.skills.google/catalog_lab/3363'></ql-copyable-input>
+
+</ql-menu>
+
+<ql-icon-button id='control-panel-target' style='display: none;'>
+dashboard
+</ql-icon-button>
+<ql-menu for='control-panel-target' id='control-panel-menu'></ql-menu>
+
+<ql-button href='/' icon='home' label='Home' outlined></ql-button>
+
+<ql-icon-button class='mobile-hide' data-tooltip-text='Help' icon='help_outline' id='help-menu-button' label='Help options'></ql-icon-button>
+<ql-menu for='help-menu-button' id='help-menu'>
+<ql-menu-item data-analytics-action='opened_help' data-analytics-label='lab' label='Help Center' onclick='hallofmirrors.helpService.startHelp({&quot;productData&quot;:{&quot;userId&quot;:141028695},&quot;context&quot;:&quot;lab&quot;})'></ql-menu-item>
+<ql-menu-item href='https://support.google.com/qwiklabs/contact/Google_Skills' label='Contact Us' target='_blank'></ql-menu-item>
+<ql-menu-item label='Send feedback' onclick='userfeedback.api.startFeedback(
+{
+&#39;productId&#39;: &#39;5080217&#39;,
+&#39;enableAnonymousFeedback&#39;: true,
+&#39;authuser&#39;: &#39;undefined&#39;,
+&#39;locale&#39;: &#39;en&#39;
+},
+{
+&#39;user_id&#39;: &#39;141028695&#39;,
+&#39;current_organization&#39;: &#39;&#39;
+})'></ql-menu-item>
+<ql-menu-item href='https://reportingwidget.google.com/widget/54?cid=1&amp;url=https://www.skills.google/games/7313/labs/45037?' label='Report Illegal Content'></ql-menu-item>
+</ql-menu>
+
+<ql-icon-button aria-expanded='false' aria-haspopup aria-label='More options' class='mobile-show' data-toggle='tooltip' icon='more_vert' id='mobile-more-menu-button' title='More options'></ql-icon-button>
+<ql-menu for='mobile-more-menu-button' id='mobile-more-menu'>
+<ql-menu-item aria-controls='share-submenu' aria-expanded='false' aria-haspopup='true' id='share_mobile_3363' label='Share' role='button' tabindex='0'></ql-menu-item>
+
+
+<ql-menu-item aria-controls='help-submenu' aria-expanded='false' aria-haspopup='true' id='help-submenu-button' label='Help' role='button' tabindex='0'></ql-menu-item>
+<ql-menu-item aria-controls='language-submenu' aria-expanded='false' aria-haspopup='true' id='language-submenu-button' label='Language' role='button' tabindex='0'></ql-menu-item>
+</ql-menu>
+<ql-menu class='submenu' for='share_mobile_3363' id='share-submenu'>
+<ql-menu-item data-analytics-action='Shared to LinkedIn Feed.' data-analytics-category='Lab' data-analytics-label='Manage Terraform State' href='https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fwww.skills.google%2Fcatalog_lab%2F3363%3Futm_medium%3Dsocial%26utm_source%3Dlinkedin%26utm_campaign%3Dql-social-share' iconSrc='https://cdn.qwiklabs.com/assets/logo_linkedin-a277effb6f261f5d3b8ad0fc692fb0025ff82eaf.png' label='Share on LinkedIn Feed' role='link' target='_blank'>
+<span class='label'>Share on LinkedIn Feed</span>
+</ql-menu-item>
+
+<ql-menu-item data-analytics-action='Shared to X.' data-analytics-category='Lab' data-analytics-label='Manage Terraform State' href='https://x.com/intent/tweet?text=Learn%20cloud%20tech%20through%20hands-on%20training%20on%20%23GoogleSkills%21&amp;url=https%3A%2F%2Fwww.skills.google%2Fcatalog_lab%2F3363%3Futm_medium%3Dsocial%26utm_source%3Dx%26utm_campaign%3Dql-social-share&amp;hashtags=' iconSrc='https://cdn.qwiklabs.com/assets/logo_x-2abcf45e0673a8f244a6b686ea7f0189457d4fe3.png' label='X' role='link' target='_blank'>
+<span class='label'>X</span>
+</ql-menu-item>
+
+<ql-menu-item data-analytics-action='Shared to Facebook.' data-analytics-category='Lab' data-analytics-label='Manage Terraform State' href='https://facebook.com/sharer.php?display=popup&amp;u=https%3A%2F%2Fwww.skills.google%2Fcatalog_lab%2F3363%3Futm_medium%3Dsocial%26utm_source%3Dfacebook%26utm_campaign%3Dql-social-share' iconSrc='https://cdn.qwiklabs.com/assets/logo_facebook-5ccdec05e255be16449f837fff607b6d33ae9b87.png' label='Facebook' role='link' target='_blank'>
+<span class='label'>Facebook</span>
+</ql-menu-item>
+
+<ql-copyable-input label='Share Link' value='https://www.skills.google/catalog_lab/3363'></ql-copyable-input>
+
+</ql-menu>
+
+<ql-menu class='submenu' for='help-submenu-button' id='help-submenu'>
+<ql-menu-item data-analytics-action='opened_help' data-analytics-label='lab' label='Help Center' onclick='hallofmirrors.helpService.startHelp({&quot;productData&quot;:{&quot;userId&quot;:141028695},&quot;context&quot;:&quot;lab&quot;})'></ql-menu-item>
+<ql-menu-item href='https://support.google.com/qwiklabs/contact/Google_Skills' label='Contact Us' target='_blank'></ql-menu-item>
+<ql-menu-item label='Send feedback' onclick='userfeedback.api.startFeedback(
+{
+&#39;productId&#39;: &#39;5080217&#39;,
+&#39;enableAnonymousFeedback&#39;: true,
+&#39;authuser&#39;: &#39;undefined&#39;,
+&#39;locale&#39;: &#39;en&#39;
+},
+{
+&#39;user_id&#39;: &#39;141028695&#39;,
+&#39;current_organization&#39;: &#39;&#39;
+})'></ql-menu-item>
+<ql-menu-item href='https://reportingwidget.google.com/widget/54?cid=1&amp;url=https%3A%2F%2Fwww.skills.google%2Fgames%2F7313%2Flabs%2F45037%3F' label='Report Illegal Content'></ql-menu-item>
+</ql-menu>
+<ql-menu class='submenu' for='language-submenu-button' id='language-submenu'>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='ar' href='/games/7313/labs/45037?locale=ar' label='العربية‬‎' lang='ar' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='de' href='/games/7313/labs/45037?locale=de' label='Deutsch' lang='de' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='en' href='/games/7313/labs/45037?locale=en' label='English' lang='en' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='es' href='/games/7313/labs/45037?locale=es' label='español (Latinoamérica)' lang='es' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='fr' href='/games/7313/labs/45037?locale=fr' label='français' lang='fr' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='fr_CA' href='/games/7313/labs/45037?locale=fr_CA' label='français (Canada)' lang='fr-CA' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='he' href='/games/7313/labs/45037?locale=he' label='עברית' lang='he' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='id' href='/games/7313/labs/45037?locale=id' label='bahasa Indonesia' lang='id' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='it' href='/games/7313/labs/45037?locale=it' label='italiano' lang='it' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='ja' href='/games/7313/labs/45037?locale=ja' label='日本語' lang='ja' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='ko' href='/games/7313/labs/45037?locale=ko' label='한국어' lang='ko' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='pl' href='/games/7313/labs/45037?locale=pl' label='polski' lang='pl' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='pt_BR' href='/games/7313/labs/45037?locale=pt_BR' label='português (Brasil)' lang='pt-BR' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='pt_PT' href='/games/7313/labs/45037?locale=pt_PT' label='português (Portugal)' lang='pt-PT' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='ru' href='/games/7313/labs/45037?locale=ru' label='русский' lang='ru' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='tr' href='/games/7313/labs/45037?locale=tr' label='Türkçe' lang='tr' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='uk' href='/games/7313/labs/45037?locale=uk' label='українська' lang='uk' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='zh' href='/games/7313/labs/45037?locale=zh' label='简体中文' lang='zh' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='zh_TW' href='/games/7313/labs/45037?locale=zh_TW' label='繁體中文' lang='zh-TW' role='menuitem'></ql-menu-item>
+</ql-menu>
+
+<ql-icon-button data-tooltip-text='My account' id='my_account' label='My account'>
+<ql-avatar src='https://lh3.googleusercontent.com/a/ACg8ocKaLa4XIBlCmp85koKyXZsj8Xs49Jsh0e8RIuaPDuYCf-4gLeeb=s320-c'></ql-avatar>
+</ql-icon-button>
+<ql-menu for='my_account' id='my_account_menu'>
+<div class='learner-profile-account-menu my-account-menu'>
+<div class='learner-profile-account-menu__notifications'>
+</div>
+<div class='learner-profile-account-menu__profile'>
+<ql-avatar size='88' src='https://lh3.googleusercontent.com/a/ACg8ocKaLa4XIBlCmp85koKyXZsj8Xs49Jsh0e8RIuaPDuYCf-4gLeeb=s320-c'></ql-avatar>
+<div class='learner-profile-account-menu__metadata'>
+<h4 class='ql-title-large'>akhul syaifudin</h4>
+<p class='ql-body-medium text--light'>
+</p>
+<div class='ql-body-medium l-mbs'>Member since 2026</div>
+<a class="ql-title-small" style="text-decoration:none" href="/my_account/payments"><ql-chip class='relaunch' icon='deployed_code'>
+Starter
+</ql-chip>
+</a><div class='learner-profile-account-menu__credits'>
+<ql-button href='/subscriptions' label='Buy subscription' text></ql-button>
+</div>
+</div>
+</div>
+<div class='learner-profile-account-menu__options'>
+<ql-button href='/' icon='dashboard' label='Dashboard' text></ql-button>
+<ql-button href='/profile/activity' icon='lists' label='Progress' text></ql-button>
+<ql-button href='/my_account/profile' icon='settings' label='Settings' text></ql-button>
+<ql-button data-analytics-action='clicked_sign_out' href='/users/sign_out' icon='logout' label='Sign Out' method='delete' text></ql-button>
+</div>
+<div class='learner-profile-account-menu__footer'>
+<ql-button href='/privacy_policy' label='Privacy' target='_blank' text></ql-button>
+<ql-button href='/terms_of_service' label='Terms' text></ql-button>
+</div>
+</div>
+</ql-menu>
+
+
+
+</div>
+</ql-toolbar>
+</div>
+<div class='body-container__inner'>
+<ql-sidenav id='app-nav' items='[{&quot;type&quot;:&quot;item&quot;,&quot;label&quot;:&quot;Dashboard&quot;,&quot;icon&quot;:&quot;dashboard&quot;,&quot;active&quot;:false,&quot;href&quot;:&quot;/&quot;},{&quot;type&quot;:&quot;item&quot;,&quot;label&quot;:&quot;Catalog&quot;,&quot;icon&quot;:&quot;book_2&quot;,&quot;active&quot;:false,&quot;href&quot;:&quot;/catalog&quot;},{&quot;type&quot;:&quot;item&quot;,&quot;label&quot;:&quot;Paths&quot;,&quot;icon&quot;:&quot;conversion_path&quot;,&quot;active&quot;:false,&quot;href&quot;:&quot;/paths&quot;},{&quot;type&quot;:&quot;dropdown&quot;,&quot;label&quot;:&quot;Collections&quot;,&quot;icon&quot;:&quot;category&quot;,&quot;active&quot;:false,&quot;children&quot;:[{&quot;type&quot;:&quot;item&quot;,&quot;label&quot;:&quot;AI Boost Bites&quot;,&quot;icon&quot;:null,&quot;active&quot;:false,&quot;href&quot;:&quot;/collections/ai-boost-bites&quot;},{&quot;type&quot;:&quot;item&quot;,&quot;label&quot;:&quot;Career Certificates&quot;,&quot;icon&quot;:null,&quot;active&quot;:false,&quot;href&quot;:&quot;/collections/career-certificates&quot;},{&quot;type&quot;:&quot;item&quot;,&quot;label&quot;:&quot;Cloud&quot;,&quot;icon&quot;:null,&quot;active&quot;:false,&quot;href&quot;:&quot;/collections/cloud&quot;},{&quot;type&quot;:&quot;item&quot;,&quot;label&quot;:&quot;DeepMind&quot;,&quot;icon&quot;:null,&quot;active&quot;:false,&quot;href&quot;:&quot;/collections/deepmind&quot;}]},{&quot;type&quot;:&quot;item&quot;,&quot;label&quot;:&quot;Subscriptions&quot;,&quot;icon&quot;:&quot;subscriptions&quot;,&quot;active&quot;:false,&quot;href&quot;:&quot;/subscriptions&quot;},{&quot;type&quot;:&quot;item&quot;,&quot;label&quot;:&quot;Organizations&quot;,&quot;icon&quot;:&quot;corporate_fare&quot;,&quot;active&quot;:false,&quot;href&quot;:&quot;/learningcenter&quot;},{&quot;type&quot;:&quot;item&quot;,&quot;label&quot;:&quot;Programs&quot;,&quot;icon&quot;:&quot;groups&quot;,&quot;active&quot;:false,&quot;href&quot;:&quot;/my_account/programs&quot;}]'>
+<ql-fab class='navrail-search-button' expandable icon='search' label='Search' slot='start'></ql-fab>
+</ql-sidenav>
+
+<div class='body-content'>
+<div class='banner'>
+<div id='callout-container'>
+</div>
+
+</div>
+<div class='page-header'>
+<div class='page-main-banner'>
+<div class='page-main-banner-breadcrumbs'>
+
+</div>
+<aside aria-label='Free trial' class='page-main-banner-console-free-trial'>
+<div class='console-free-trial'>
+<p class='console-free-trial-content ql-body-medium'>
+Apply your skills in Google Cloud console
+</p>
+<div class='console-free-trial-actions'>
+<ql-button data-analytics-action='gcp_cta' data-analytics-position='free trial banner' data-analytics-type='eventParams' elevated href='https://console.cloud.google.com/freetrial' label='Get started' target='_blank'></ql-button>
+</div>
+</div>
+</aside>
+</div>
+
+</div>
+<main id='jump-content' tabindex='-1'>
+
+
+
+
+
+
+<div class='lab-assessment__tab js-open-lab-assessment-panel'>
+<button class='js-lab-assessment-total-score'>
+—/100
+</button>
+</div>
+<div aria-labelledby='lab-assessment-checkpoint' class='lab-assessment__panel js-lab-assessment-panel' role='dialog'>
+<div class='lab-assessment__panel__header'>
+<h4 id='lab-assessment-checkpoint'>Checkpoints</h4>
+<ql-icon-button class='js-close-lab-assessment-panel' icon='arrow_forward' label='Close dialog'></ql-icon-button>
+</div>
+<div class='lab-assessment__step'>
+<p class='lab-assessment__step__title ql-title-small' id='lab-assessment-step-title'>
+Work with backends
+</p>
+<div class='lab-assessment__step__action'>
+<ql-button aria-label='Check my progress for Work with backends' class='js-show-run-step-button' data-analytics-action='check_progress_results' data-analytics-position='lab_assessment_panel' description='Work with backends' step_no='1'>
+Check my progress
+</ql-button>
+<p class='lab-assessment__step__score ql-title-small'>
+<span class='js-assessment-step-score-1'>
+</span>
+/ 100
+</p>
+</div>
+</div>
+
+</div>
+<ql-drawer-container class='js-lab-state' data-analytics-payload='{&quot;label&quot;:&quot;Manage Terraform State&quot;,&quot;lab_name&quot;:&quot;Manage Terraform State&quot;,&quot;classroom_name&quot;:null,&quot;deployment&quot;:&quot;google-run&quot;}' data-credits='794.0' data-focus-id='45037' data-lab-duration='3600' data-parent='game' data-recaptcha-enabled id='lab-container'>
+<script src="https://www.recaptcha.net/recaptcha/api.js?render=6LeVI8IUAAAAAJNdox5eTkYrw9SbvhZ1TFyv3iHr"   ></script>
+        <script>
+          // Define function so that we can call it again later if we need to reset it
+          // This executes reCAPTCHA and then calls our callback.
+          function executeRecaptchaForStartLab() {
+            grecaptcha.ready(function() {
+              grecaptcha.execute('6LeVI8IUAAAAAJNdox5eTkYrw9SbvhZ1TFyv3iHr', {action: 'start_lab'}).then(function(token) {
+                setInputWithRecaptchaResponseTokenForStartLab('g-recaptcha-response-data-start-lab', token)
+              });
+            });
+          };
+          // Invoke immediately
+          executeRecaptchaForStartLab()
+
+          // Async variant so you can await this function from another async function (no need for
+          // an explicit callback function then!)
+          // Returns a Promise that resolves with the response token.
+          async function executeRecaptchaForStartLabAsync() {
+            return new Promise((resolve, reject) => {
+             grecaptcha.ready(async function() {
+                resolve(await grecaptcha.execute('6LeVI8IUAAAAAJNdox5eTkYrw9SbvhZ1TFyv3iHr', {action: 'start_lab'}))
+              });
+            })
+          };
+
+                  var setInputWithRecaptchaResponseTokenForStartLab = function(id, token) {
+          var element = document.getElementById(id);
+          if (element !== null) element.value = token;
+        }
+
+        </script>
+<input type="hidden" name="g-recaptcha-response-data[start_lab]" id="g-recaptcha-response-data-start-lab" data-sitekey="6LeVI8IUAAAAAJNdox5eTkYrw9SbvhZ1TFyv3iHr" class="g-recaptcha g-recaptcha-response "/>
+
+<ql-drawer id='terminal-drawer' slot='drawer'>
+<iframe allow='clipboard-read' class='terminal' id='embedded-resource'></iframe>
+</ql-drawer>
+<ql-drawer-content class='js-lab-wrapper' id='lab-content' slot='drawer-content'>
+<ql-drawer-container id='lab-content-container'>
+<ql-drawer-content id='lab-instructions' slot='drawer-content'>
+<div class='lab-content-container'>
+<div class='alert alert--fake js-alert'>
+<p class='alert__message js-alert-message' role='alert'></p>
+<ql-icon-button class='alert__close js-alert-close' icon='clear'></ql-icon-button>
+<iframe class='l-ie-iframe-fix' tabindex='-1'></iframe>
+</div>
+<div class='lab-content__renderable-instructions js-lab-content'>
+<ql-lab-header chips='[&quot;No cost&quot;,&quot;15 minutes&quot;,&quot;Intermediate&quot;,&quot;Updated 10 days ago&quot;,&quot;ID: GSP752&quot;]' class='js-lab-control-panel' connectionFiles='[]' currentPoints='0' labContentItems='[{&quot;id&quot;:&quot;step1&quot;,&quot;title&quot;:&quot;GSP752&quot;},{&quot;id&quot;:&quot;step2&quot;,&quot;title&quot;:&quot;Overview&quot;},{&quot;id&quot;:&quot;step3&quot;,&quot;title&quot;:&quot;Setup and requirements&quot;},{&quot;id&quot;:&quot;step4&quot;,&quot;title&quot;:&quot;Purpose of Terraform state&quot;},{&quot;id&quot;:&quot;step5&quot;,&quot;title&quot;:&quot;Task 1. Work with backends&quot;},{&quot;id&quot;:&quot;step6&quot;,&quot;title&quot;:&quot;Task 2. Import a Terraform configuration&quot;},{&quot;id&quot;:&quot;step7&quot;,&quot;title&quot;:&quot;Limitations and other considerations&quot;},{&quot;id&quot;:&quot;step8&quot;,&quot;title&quot;:&quot;Congratulations!&quot;}]' labControlButton='{&quot;disabled&quot;:false,&quot;pending&quot;:false,&quot;running&quot;:false}' labDetails='[]' labTimer='{&quot;ticking&quot;:false,&quot;secondsRemaining&quot;:3600,&quot;totalDurationSeconds&quot;:3600}' labTitle='Manage Terraform State' provisioning='false' provisioningSecondsRemaining='null' studentResources='[]' totalPoints='100'>
+<div slot='checkpoints'>
+<div class='lab-assessment__step'>
+<p class='lab-assessment__step__title ql-title-small' id='lab-assessment-step-title'>
+Work with backends
+</p>
+<div class='lab-assessment__step__action'>
+<ql-button aria-label='Check my progress for Work with backends' class='js-show-run-step-button' data-analytics-action='check_progress_results' data-analytics-position='lab_assessment_panel' description='Work with backends' step_no='1'>
+Check my progress
+</ql-button>
+<p class='lab-assessment__step__score ql-title-small'>
+<span class='js-assessment-step-score-1'>
+</span>
+/ 100
+</p>
+</div>
+</div>
+
+</div>
+</ql-lab-header>
+
+<div class='lab-preamble__ai_notice'>
+<ql-callout icon='spark' id='ai-notice-3363' severity='info'>
+<div slot='content'>
+This lab may incorporate AI tools to support your learning.
+</div>
+</ql-callout>
+</div>
+<div class='markdown-lab-instructions js-markdown-instructions' id='markdown-lab-instructions'>
+
+<p><em>This lab was developed with our partner, <a href="https://hashicorp.com/" target="_blank">Hashicorp</a>. Your personal information may be shared with Hashicorp, the lab sponsor, if you have opted-in to receive product updates, announcements, and offers in your Account Profile.</em></p>
+<h2 id="step1">GSP752</h2>
+<img alt="Google Cloud self-paced labs" src="https://cdn.qwiklabs.com/dW94pPHsWo4RxbyHDUVE7oyXDZS3QNm40RnYsQ9Mf2o%3D" width="600">
+
+<h2 id="step2">Overview</h2>
+<p>Terraform must store the state about your managed infrastructure and configuration. This state is used by Terraform to map real-world resources to your configuration, keep track of metadata, and improve performance for large infrastructures.</p>
+<p>This state is stored by default in a local file named <code>terraform.tfstate</code>, but it can also be stored remotely, which works better in a team environment.</p>
+<p>Terraform uses this local state to create plans and make changes to your infrastructure. Before any operation, Terraform does a <a href="https://www.terraform.io/docs/commands/refresh.html" target="_blank">refresh</a> to update the state with the real infrastructure.</p>
+<p>The primary purpose of Terraform state is to store bindings between objects in a remote system and resource instances declared in your configuration. When Terraform creates a remote object in response to a change of configuration, it will record the identity of that remote object against a particular resource instance and then potentially update or delete that object in response to future configuration changes.</p>
+<h3>Objectives</h3>
+<p>In this lab, you learn how to perform the following tasks:</p>
+<ul>
+<li>Create a local backend.</li>
+<li>Create a Cloud Storage backend.</li>
+<li>Refresh your Terraform state.</li>
+<li>Import a Terraform configuration.</li>
+<li>Manage the imported configuration with Terraform.</li>
+</ul>
+<h2 id="step3">Setup and requirements</h2>
+<h3>Before you click the Start Lab button</h3>
+<p>Read these instructions. Labs are timed and you cannot pause them. The timer, which starts when you click <strong>Start Lab</strong>, shows how long Google Cloud resources are made available to you.</p>
+<p>This hands-on lab lets you do the lab activities in a real cloud environment, not in a simulation or demo environment. It does so by giving you new, temporary credentials you use to sign in and access Google Cloud for the duration of the lab.</p>
+<p>To complete this lab, you need:</p>
+<ul>
+<li>Access to a standard internet browser (Chrome browser recommended).</li>
+</ul>
+<ql-warningbox>
+<strong>Note:</strong> Use an Incognito (recommended) or private browser window to run this lab. This prevents conflicts between your personal account and the student account, which may cause extra charges incurred to your personal account.
+</ql-warningbox>
+<ul>
+<li>Time to complete the lab—remember, once you start, you cannot pause a lab.</li>
+</ul>
+<ql-warningbox>
+<strong>Note:</strong> Use only the student account for this lab. If you use a different Google Cloud account, you may incur charges to that account.
+</ql-warningbox>
+
+<h3>How to start your lab and sign in to the Google Cloud console</h3>
+<ol>
+<li>
+<p>Click the <strong>Start Lab</strong> button. If you need to pay for the lab, a dialog opens for you to select your payment method.
+On the right is the <strong>Lab setup and access</strong> panel with the following:</p>
+<ul>
+<li>The <strong>Open Google Cloud console</strong> button</li>
+<li>The temporary credentials (username and password) that you must use for this lab</li>
+<li>Other information, if needed, to step through this lab</li>
+</ul>
+<p>Note that the lab timer is located near the top of the page, showing the remaining time.</p>
+</li>
+<li>
+<p>Click <strong>Open Google Cloud console</strong> (or right-click and select <strong>Open Link in Incognito Window</strong> if you are running the Chrome browser).</p>
+<p>The lab spins up resources, and then opens another tab that shows the Sign in page.</p>
+<p><strong><em>Tip:</em></strong> Arrange the tabs in separate windows, side-by-side.</p>
+<ql-infobox>
+<strong>Note: </strong>If you see the <strong>Choose an account</strong> dialog, click <strong>Use Another Account</strong>.        
+ </ql-infobox>
+</li>
+<li>
+<p>If necessary, copy the <strong>Username</strong> below and paste it into the <strong>Sign in</strong> dialog.</p>
+<ql-code-block nowrap templated="">
+ {{{user_0.username | "Username"}}}
+ </ql-code-block>
+<p>You can also find the Username in the <strong>Lab setup and access</strong> panel.</p>
+</li>
+<li>
+<p>Click <strong>Next</strong>.</p>
+</li>
+<li>
+<p>Copy the <strong>Password</strong> below and paste it into the <strong>Welcome</strong> dialog.</p>
+<ql-code-block nowrap templated="">
+ {{{user_0.password | "Password"}}}
+ </ql-code-block>
+<p>You can also find the Password in the <strong>Lab setup and access</strong> panel.</p>
+</li>
+<li>
+<p>Click <strong>Next</strong>.</p>
+<ql-infobox>
+<strong>Important: </strong>You must use the credentials the lab provides you. Do not use your Google Cloud account credentials. 
+ </ql-infobox>
+<ql-warningbox>
+<strong>Note: </strong>Using your own Google Cloud account for this lab may incur extra charges.
+ </ql-warningbox>
+</li>
+<li>
+<p>Click through the subsequent pages:</p>
+<ul>
+<li>Accept the terms and conditions.</li>
+<li>Do not add recovery options or two-factor authentication (because this is a temporary account).</li>
+<li>Do not sign up for free trials.</li>
+</ul>
+</li>
+</ol>
+<p>After a few moments, the Google Cloud console opens in this tab.</p>
+<ql-infobox>
+<strong>Note:</strong> To access Google Cloud products and services, click the <strong>Navigation menu</strong> or type the service or product name in the <strong>Search</strong> field.
+<img alt="Navigation menu icon and Search field" src="https://cdn.qwiklabs.com/9Fk8NYFp3quE9mF%2FilWF6%2FlXY9OUBi3UWtb2Ne4uXNU%3D">
+</ql-infobox>
+
+<h3>Activate Cloud Shell</h3>
+<p>Cloud Shell is a virtual machine that is loaded with development tools. It offers a persistent 5GB home directory and runs on the Google Cloud. Cloud Shell provides command-line access to your Google Cloud resources.</p>
+<ol>
+<li>
+<p>Click <strong>Activate Cloud Shell</strong> <img alt="Activate Cloud Shell icon" src="https://cdn.qwiklabs.com/ep8HmqYGdD%2FkUncAAYpV47OYoHwC8%2Bg0WK%2F8sidHquE%3D"> at the top of the Google Cloud console.</p>
+</li>
+<li>
+<p>Click through the following windows:</p>
+<ul>
+<li>Continue through the Cloud Shell information window.</li>
+<li>Authorize Cloud Shell to use your credentials to make Google Cloud API calls.</li>
+</ul>
+</li>
+</ol>
+<p>When you are connected, you are already authenticated, and the project is set to your <strong>Project_ID</strong>, <ql-variable key="project_0.project_id" placeholder="PROJECT_ID"></ql-variable>. The output contains a line that declares the <strong>Project_ID</strong> for this session:</p>
+<ql-code-block nowrap output="" templated="">
+Your Cloud Platform project in this session is set to {{{project_0.project_id | "PROJECT_ID"}}}
+</ql-code-block>
+<p><code>gcloud</code> is the command-line tool for Google Cloud. It comes pre-installed on Cloud Shell and supports tab-completion.</p>
+<ol start="3">
+<li>(Optional) You can list the active account name with this command:</li>
+</ol>
+<ql-code-block nowrap templated="">
+gcloud auth list
+</ql-code-block>
+<ol start="4">
+<li>Click <strong>Authorize</strong>.</li>
+</ol>
+<p><strong>Output:</strong></p>
+<ql-code-block nowrap output="" templated="">
+ACTIVE: *
+ACCOUNT: {{{user_0.username | "ACCOUNT"}}}
+
+To set the active account, run:
+    $ gcloud config set account `ACCOUNT`
+</ql-code-block>
+<ol start="5">
+<li>(Optional) You can list the project ID with this command:</li>
+</ol>
+<ql-code-block language="plaintext">
+gcloud config list project
+</ql-code-block>
+<p><strong>Output:</strong></p>
+<ql-code-block nowrap output="" templated="">
+[core]
+project = {{{project_0.project_id | "PROJECT_ID"}}}
+</ql-code-block>
+<ql-infobox>
+<strong>Note: </strong>For full documentation of <code>gcloud</code>, in Google Cloud, refer to <a href="https://cloud.google.com/sdk/gcloud" target="_blank">the gcloud CLI overview guide</a>.
+</ql-infobox>
+
+<h2 id="step4">Purpose of Terraform state</h2>
+<p>State is a necessary requirement for Terraform to function. People sometimes ask whether Terraform can work without state or not use state and just inspect cloud resources on every run. In the scenarios where Terraform may be able to get away without state, doing so would require shifting massive amounts of complexity from one place (state) to another place (the replacement concept). This section explains why Terraform state is required.</p>
+<h3>Mapping to the real world</h3>
+<p>Terraform requires some sort of database to map Terraform config to the real world. When your configuration contains a <code>resource resource "google_compute_instance" "foo"</code>, Terraform uses this map to know that instance <code>i-abcd1234</code> is represented by that resource.</p>
+<p>Terraform expects that each remote object is bound to only one resource instance, which is normally guaranteed because Terraform is responsible for creating the objects and recording their identities in the state. If you instead import objects that were created outside of Terraform, you must verify that each distinct object is imported to only one resource instance.</p>
+<p>If one remote object is bound to two or more resource instances, Terraform may take unexpected actions against those objects because the mapping from configuration to the remote object state has become ambiguous.</p>
+<h3>Metadata</h3>
+<p>In addition to tracking the mappings between resources and remote objects, Terraform must also track metadata such as resource dependencies.</p>
+<p>Terraform typically uses the configuration to determine dependency order. However, when you remove a resource from a Terraform configuration, Terraform must know how to delete that resource. Terraform can see that a mapping exists for a resource that is not in your configuration file and plan to destroy. However, because the resource no longer exists, the order cannot be determined from the configuration alone.</p>
+<p>To ensure correct operation, Terraform retains a copy of the most recent set of dependencies within the state. Now Terraform can still determine the correct order for destruction from the state when you delete one or more items from the configuration.</p>
+<p>This could be avoided if Terraform knew a required ordering between resource types. For example, Terraform could know that servers must be deleted before the subnets they are a part of. The complexity for this approach quickly becomes unmanageable, however: in addition to understanding the ordering semantics of every resource for every cloud, Terraform must also understand the ordering across providers.</p>
+<p>Terraform also stores other metadata for similar reasons, such as a pointer to the provider configuration that was most recently used with the resource in situations where multiple aliased providers are present.</p>
+<h3>Performance</h3>
+<p>In addition to basic mapping, Terraform stores a cache of the attribute values for all resources in the state. This is an optional feature of Terraform state and is used only as a performance improvement.</p>
+<p>When running a <code>terraform plan</code>, Terraform must know the current state of resources in order to effectively determine the changes needed to reach your desired configuration.</p>
+<p>For small infrastructures, Terraform can query your providers and sync the latest attributes from all your resources. This is the default behavior of Terraform: for every <code>plan</code> and <code>apply</code>, Terraform syncs all resources in your state.</p>
+<p>For larger infrastructures, querying every resource is too slow. Many cloud providers do not provide APIs to query multiple resources at the same time, and the round trip time for each resource is hundreds of milliseconds. In addition, cloud providers almost always have API rate limiting, so Terraform can only request a limited number of resources in a period of time. Larger users of Terraform frequently use both the <code>-refresh=false</code> flag and the <code>-target</code> flag in order to work around this. In these scenarios, the cached state is treated as the record of truth.</p>
+<h3>Synchronization</h3>
+<p>In the default configuration, Terraform stores the state in a file in the current working directory where Terraform was run. This works when you are getting started, but when Terraform is used in a team, it is important for everyone to be working with the same state so that operations will be applied to the same remote objects.</p>
+<p><a href="https://www.terraform.io/docs/state/remote.html" target="_blank">Remote state</a> is the recommended solution to this problem. With a fully featured state backend, Terraform can use remote locking as a measure to avoid multiple different users accidentally running Terraform at the same time; this ensures that each Terraform run begins with the most recent updated state.</p>
+<h3>State locking</h3>
+<p>If supported by your <a href="https://www.terraform.io/docs/backends/" target="_blank">backend</a>, Terraform will lock your state for all operations that could write state. This prevents others from acquiring the lock and potentially corrupting your state.</p>
+<p>State locking happens automatically on all operations that could write state. You won't see any message that it is happening. If state locking fails, Terraform will not continue. You can disable state locking for most commands with the <code>-lock</code> flag, but it is not recommended.</p>
+<p>If acquiring the lock is taking longer than expected, Terraform will output a status message. If Terraform doesn't output a message, state locking is still occurring.</p>
+<p>Not all backends support locking. View the list of <a href="https://www.terraform.io/language/settings/backends/configuration#backend-types" target="_blank">backend types</a> for details on whether a backend supports locking.</p>
+<h3>Workspaces</h3>
+<p>Each Terraform configuration has an associated <a href="https://www.terraform.io/docs/backends/index.html" target="_blank">backend</a> that defines how operations are executed and where persistent data such as the Terraform state is stored.</p>
+<p>The persistent data stored in the backend belongs to a <em>workspace</em>. Initially the backend has only one workspace, called <em>default</em>, and thus only one Terraform state is associated with that configuration.</p>
+<p>Certain backends support <em>multiple</em> named workspaces, which allows multiple states to be associated with a single configuration. The configuration still has only one backend, but multiple distinct instances of that configuration can be deployed without configuring a new backend or changing authentication credentials</p>
+<h3>Prerequisite</h3>
+<h3>Install Terraform</h3>
+<p>Terraform is not pre-installed in Cloud Shell. You must install the Terraform CLI and configure it to persist across your Cloud Shell sessions.</p>
+<ol>
+<li>To configure the HashiCorp repository and install Terraform, and to ensure that this installation persists across future sessions, run the following commands in the Cloud Shell terminal:</li>
+</ol>
+<ql-code-block language="bash">
+cat &lt;&lt;'EOF' &gt; ~/.customize_environment
+# Set up HashiCorp repository and install Terraform
+wget -O - https://apt.releases.hashicorp.com/gpg | sudo gpg --dearmor -o /usr/share/keyrings/hashicorp-archive-keyring.gpg
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] https://apt.releases.hashicorp.com $(grep -oP '(?&lt;=UBUNTU_CODENAME=).*' /etc/os-release || lsb_release -cs) main" | sudo tee /etc/apt/sources.list.d/hashicorp.list
+sudo apt update &amp;&amp; sudo apt install -y terraform
+EOF
+bash ~/.customize_environment
+</ql-code-block>
+<ol start="2">
+<li>To verify that Terraform has been installed correctly, run:</li>
+</ol>
+<ql-code-block language="bash">
+terraform --version
+</ql-code-block>
+<p>The output should show the installed version (v1.5.7 or later):</p>
+<ql-code-block output="">
+Terraform v1.9.0
+</ql-code-block>
+
+<h2 id="step5">Task 1. Work with backends</h2>
+<p>A <em>backend</em> in Terraform determines how state is loaded and how an operation such as <code>apply</code> is executed. This abstraction enables non-local file state storage, remote execution, etc.</p>
+<p>By default, Terraform uses the "local" backend, which is the normal behavior of Terraform you're used to. This is the backend that was being invoked throughout the previous labs.</p>
+<p>Here are some of the benefits of backends:</p>
+<ul>
+<li>
+<strong>Working in a team:</strong> Backends can store their state remotely and protect that state with locks to prevent corruption. Some backends, such as Terraform Cloud, even automatically store a history of all state revisions.</li>
+<li>
+<strong>Keeping sensitive information off disk:</strong> State is retrieved from backends on demand and only stored in memory.</li>
+<li>
+<strong>Performing remote operations:</strong> For larger infrastructures or certain changes, <code>terraform apply</code> can take a long time. Some backends support remote operations, which enable the operation to execute remotely. You can then turn off your computer, and your operation will still complete. Combined with remote state storage and locking (described above), this also helps in team environments.</li>
+</ul>
+<p><strong>Backends are completely optional:</strong> You can successfully use Terraform without ever having to learn or use backends. However, they do solve pain points that afflict teams at a certain scale. If you're working as an individual, you can probably succeed without ever using backends.</p>
+<p>Even if you only intend to use the "local" backend, it may be useful to learn about backends because you can also change the behavior of the local backend.</p>
+<h3>Enable Gemini Code Assist in the Cloud Shell IDE</h3>
+<p>You can use Gemini Code Assist in an integrated development environment (IDE) such as Cloud Shell to receive guidance on code or solve problems with your code. Before you can start using Gemini Code Assist, you need to enable it.</p>
+<ol>
+<li>In Cloud Shell, enable the <strong>Gemini for Google Cloud</strong> API with the following command:</li>
+</ol>
+<ql-code-block templated="">
+gcloud services enable cloudaicompanion.googleapis.com
+</ql-code-block>
+<ol start="2">
+<li>Click <strong>Open Editor</strong> on the Cloud Shell toolbar.</li>
+</ol>
+<ql-infobox><strong>Note: </strong>To open the Cloud Shell Editor, click <b>Open Editor</b> on the Cloud Shell toolbar. You can switch between Cloud Shell and the code Editor by clicking <b>Open Editor</b> or <b>Open Terminal</b>, as required.</ql-infobox>
+<ol start="3">
+<li>
+<p>Click <strong>Cloud Code - No Project</strong> in the status bar at the bottom of the screen.</p>
+</li>
+<li>
+<p>Authorize the plugin if necessary. If a project is not automatically selected, click <strong>Select a Google Cloud Project</strong>, and choose <ql-variable key="project_0.project_id" placeholder="Project ID"></ql-variable>.</p>
+</li>
+<li>
+<p>Verify that your Google Cloud project (<ql-variable key="project_0.project_id" placeholder="Project ID"></ql-variable>) displays in the Cloud Code status message in the status bar.</p>
+</li>
+</ol>
+
+<h3>Add a local backend</h3>
+<p>In this section, you explore how to configure a local backend.</p>
+<p>When configuring a backend for the first time (moving from no defined backend to explicitly configuring one), Terraform gives you the option to migrate your state to the new backend. This lets you adopt backends without losing any existing state.</p>
+<p>To be extra careful, it is always recommended that you also manually back up your state. You can do this by simply copying your <code>terraform.tfstate</code> file to another location. The initialization process should also create a backup, but it never hurts to be safe!</p>
+<p>Configuring a backend for the first time is no different from changing a configuration in the future: create the new configuration and run <code>terraform init</code>. Terraform guides you the rest of the way.</p>
+
+<ol>
+<li>In the Cloud Shell terminal, create your <code>main.tf</code> configuration file:</li>
+</ol>
+<ql-code-block nowrap templated="">
+touch main.tf
+</ql-code-block>
+<ol start="2">
+<li>
+<p>On the Cloud Shell toolbar, click <strong>Open Editor</strong>.</p>
+</li>
+<li>
+<p>Copy the following Cloud Storage bucket resource code into your <code>main.tf</code> configuration file.</p>
+</li>
+</ol>
+<ql-code-block nowrap templated="">
+provider "google" {
+  project     = "# REPLACE WITH YOUR PROJECT ID"
+  region      = "{{{project_0.default_region | REGION}}}"
+}
+
+resource "google_storage_bucket" "test-bucket-for-state" {
+  name        = "# REPLACE WITH YOUR PROJECT ID"
+  location    = "US"
+  uniform_bucket_level_access = true
+}
+</ql-code-block>
+<ol start="4">
+<li>Click <strong>File</strong> &gt; <strong>Save</strong> but do not close the file.</li>
+</ol>
+<p>You can learn more about Cloud Storage resources from the <a href="https://www.terraform.io/docs/providers/google/r/storage_bucket" target="_blank">Terraform documentation</a>.</p>
+<ol start="5">
+<li>
+<p>With the <code>main.tf</code> file open and Gemini Code Assist enabled in the IDE, notice the presence of the <img alt="Gemini Code Assist: Smart Actions" src="https://cdn.qwiklabs.com/gOZl64uNZDcpgv888NgM95e8hoizE%2B8%2BMczF%2FmWfw3Y%3D"> icon in the upper-right corner of the editor.</p>
+</li>
+<li>
+<p>Click the <strong>Gemini Code Assist: Smart Actions</strong> <img alt="Gemini Code Assist" src="https://cdn.qwiklabs.com/gOZl64uNZDcpgv888NgM95e8hoizE%2B8%2BMczF%2FmWfw3Y%3D"> icon on the toolbar.</p>
+</li>
+</ol>
+<p>You can use the AI-powered features of Gemini Code Assist to make changes to your code directly in your code editor. In this instance, you decide to let Gemini Code Assist help you edit the contents of the <code>main.tf</code> configuration file.</p>
+<ol start="7">
+<li>To ask Gemini Code Assist to help you edit the <code>main.tf</code> configuration file, paste the following prompt into the Gemini Code Assist inline text field that opens from the toolbar.</li>
+</ol>
+<ql-code-block language="text" templated="">
+Update the main.tf configuration file with the following changes:
+
+* In the Google provider block, set the project to {{{project_0.project_id | PROJECT_ID}}}.
+* In the "test-bucket-for-state" resource block, update the name of the bucket to {{{project_0.project_id | BUCKET_NAME}}}.
+</ql-code-block>
+<ol start="8">
+<li>
+<p>To prompt Gemini Code Assist to modify the code accordingly, press ENTER.</p>
+</li>
+<li>
+<p>When prompted in the <strong>Gemini Diff</strong> view, click <strong>Accept</strong>.</p>
+</li>
+</ol>
+<p>The contents of the <code>main.tf</code> configuration file should now resemble the following.</p>
+<ql-code-block language="tf" nowrap output="" templated="">
+provider "google" {
+  project     = "{{{project_0.project_id | PROJECT_ID}}}"
+  region      = "{{{project_0.default_region | REGION}}}"
+}
+
+resource "google_storage_bucket" "test-bucket-for-state" {
+  name        = "{{{project_0.project_id | BUCKET_NAME}}}"
+  location    = "US"
+  uniform_bucket_level_access = true
+}
+</ql-code-block>
+<ol start="10">
+<li>Add a local backend to your <code>main.tf</code> file:</li>
+</ol>
+<ql-code-block nowrap templated="">
+terraform {
+  backend "local" {
+    path = "terraform/state/terraform.tfstate"
+  }
+}
+</ql-code-block>
+<p>This references a <code>terraform.tfstate</code> file in the <code>terraform/state</code> directory. To specify a different file path, change the <code>path</code> variable.</p>
+<p>The local backend stores state on the local filesystem, locks that state using system APIs, and performs operations locally.</p>
+<p>Terraform must initialize any configured backend before use. To do this, you must run <code>terraform init</code>. The <code>terraform init</code> command should be run by any member of your team on any Terraform configuration as a first step. It is safe to execute multiple times and performs all the setup actions required for a Terraform environment, including initializing the backend.</p>
+<p>The <code>init</code> command must be called:</p>
+<ul>
+<li>On any new environment that configures a backend</li>
+<li>On any change of the backend configuration (including type of backend)</li>
+<li>On removing backend configuration completely</li>
+</ul>
+<p>You don't need to remember these exact cases. Terraform will detect when initialization is required and present an error message in that situation. Terraform doesn't auto-initialize because it might require additional information from the user or perform state migrations, etc.</p>
+<ol start="11">
+<li>On the Cloud Shell toolbar, click <strong>Open Terminal</strong>, then run the following command to initialize Terraform:</li>
+</ol>
+
+<ql-code-block nowrap templated="">
+terraform init
+</ql-code-block>
+<ol start="12">
+<li>Run the following command to apply the changes and enter <strong>yes</strong> at the prompt to confirm:</li>
+</ol>
+<ql-code-block nowrap templated="">
+terraform apply
+</ql-code-block>
+<p>The Cloud Shell Editor should now display the state file called <code>terraform.tfstate</code> in the <code>terraform/state</code> directory.</p>
+<ol start="13">
+<li>Run the following command to examine your state file:</li>
+</ol>
+<ql-code-block nowrap templated="">
+terraform show
+</ql-code-block>
+<p>Your <code>google_storage_bucket.test-bucket-for-state</code> resource should display.</p>
+<h3>Add a Cloud Storage backend</h3>
+<p>A Cloud Storage backend stores the state as an object in a configurable prefix in a given bucket on Cloud Storage. This backend also supports <a href="https://www.terraform.io/docs/state/locking.html" target="_blank">state locking</a>. This locks your state for all operations that could write state. This prevents others from acquiring the lock and potentially corrupting your state.</p>
+<p>State locking happens automatically on all operations that could write state. You won't see any message that it is happening. If state locking fails, Terraform does not continue. You can disable state locking for most commands with the <code>-lock</code> flag, but this is not recommended.</p>
+<ol>
+<li>
+<p>Navigate back to your <code>main.tf</code> file in the Editor. You will now replace the current local backend with a <code>gcs</code> backend.</p>
+</li>
+<li>
+<p>To change the existing local backend configuration, copy the following configuration into your file, replacing the <code>local</code> backend:</p>
+</li>
+</ol>
+<ql-code-block nowrap templated="">
+terraform {
+  backend "gcs" {
+    bucket  = "{{{project_0.project_id | BUCKET_NAME}}}"
+    prefix  = "terraform/state"
+  }
+}
+</ql-code-block>
+<ql-infobox>
+<strong>Note:</strong> Be sure to update the variable definition of the <code>bucket</code>. If you didn't change the configuration, it is the <code>name</code> from the <code>google_storage_bucket</code> resource. This bucket is used to host the state file.
+</ql-infobox>
+<ol start="3">
+<li>Run the following command to initialize your backend again, this time to automatically migrate the state:</li>
+</ol>
+<ql-code-block nowrap templated="">
+terraform init -migrate-state
+</ql-code-block>
+<p>Enter <strong>yes</strong> at the prompt to confirm.</p>
+<ol start="4">
+<li>
+<p>In the Cloud Console, in the <strong>Navigation menu</strong>, click <strong>Cloud Storage &gt; Buckets</strong>.</p>
+</li>
+<li>
+<p>Click on your bucket and navigate to the file <code>terraform/state/default.tfstate</code>. Your state file now exists in a Cloud Storage bucket!</p>
+</li>
+</ol>
+<ql-infobox><strong>Note: </strong>
+If you no longer want to use any backend, you can simply remove the configuration from the file. Terraform detects this like any other change and prompts you to reinitialize.
+<p></p>
+As part of the reinitialization, Terraform asks whether you want to migrate your state back down to normal local state. When this is complete, Terraform returns to behaving as it does by default.
+</ql-infobox>
+<h3>Refresh the state</h3>
+<p>The <code>terraform refresh</code> command is used to reconcile the state Terraform knows about (via its state file) with the real-world infrastructure. This can be used to detect any drift from the last-known state and to update the state file.</p>
+<p>This does not modify infrastructure, but does modify the state file. If the state is changed, this may cause changes to occur during the next plan or apply.</p>
+<ol>
+<li>
+<p>Return to your Cloud Storage bucket in the Cloud console. Select the checkbox next to the bucket name.</p>
+</li>
+<li>
+<p>Click the <strong>Labels</strong> tab.</p>
+</li>
+<li>
+<p>Click <strong>Add Label</strong>. Set the <strong>Key 2</strong> = <code>key</code> and <strong>Value 2</strong> = <code>value</code>.</p>
+</li>
+<li>
+<p>Click <strong>Save</strong>.</p>
+</li>
+<li>
+<p>Return to Cloud Shell and run the following command to update the state file:</p>
+</li>
+</ol>
+<ql-code-block nowrap templated="">
+terraform refresh
+</ql-code-block>
+<ol start="6">
+<li>Run the following command to examine the updates:</li>
+</ol>
+<ql-code-block nowrap templated="">
+terraform show
+</ql-code-block>
+<p>The <code>"key" = "value"</code> key-value pair should be displayed in the labels attribute of the configuration.</p>
+<p>Click <em>Check my progress</em> to verify the objective.
+<ql-activity-tracking step="1">
+Work with backends
+</ql-activity-tracking></p>
+<h3>Clean up your workspace</h3>
+<p>Before continuing to the next task, you need to destroy your provisioned infrastructure.</p>
+<ol>
+<li>First, revert your backend to <code>local</code> so you can delete the storage bucket. Copy and replace the <code>gcs</code> configuration with the following:</li>
+</ol>
+<ql-code-block nowrap templated="">
+terraform {
+  backend "local" {
+    path = "terraform/state/terraform.tfstate"
+  }
+}
+</ql-code-block>
+<ol start="2">
+<li>Run the following command to initialize the <code>local</code> backend again:</li>
+</ol>
+<ql-code-block nowrap templated="">
+terraform init -migrate-state
+</ql-code-block>
+<p>Enter <strong>yes</strong> at the prompt to confirm.</p>
+<ol start="3">
+<li>With the <code>main.tf</code> file open, notice the presence of the <img alt="Gemini Code Assist: Smart Actions" src="https://cdn.qwiklabs.com/gOZl64uNZDcpgv888NgM95e8hoizE%2B8%2BMczF%2FmWfw3Y%3D"> icon in the upper-right corner of the editor.</li>
+</ol>
+<p>Next, you decide to use Gemini Code Assist to help you modify the Terraform configuration—add an argument to the code used for destroying a Cloud Storage bucket resource.</p>
+<ol start="4">
+<li>
+<p>Click the <strong>Gemini Code Assist: Smart Actions</strong> <img alt="Gemini Code Assist" src="https://cdn.qwiklabs.com/gOZl64uNZDcpgv888NgM95e8hoizE%2B8%2BMczF%2FmWfw3Y%3D"> icon on the toolbar.</p>
+</li>
+<li>
+<p>To let Gemini Code Assist help you modify the <code>main.tf</code> configuration file, paste the following prompt into the Gemini Code Assist inline text field that opens from the toolbar.</p>
+</li>
+</ol>
+<ql-code-block language="text" templated="">
+Update the google_storage_bucket resource named "test-bucket-for-state" in the main.tf file. Add the force_destroy = true argument to its configuration.
+</ql-code-block>
+<p>When you delete a bucket, this boolean option is used to <a href="https://www.terraform.io/docs/providers/google/r/storage_bucket#force_destroy" target="_blank">delete all contained objects</a>. If you try to delete a bucket that contains objects, Terraform fails that run.</p>
+<ol start="6">
+<li>
+<p>To prompt Gemini Code Assist to modify the code accordingly, press ENTER.</p>
+</li>
+<li>
+<p>When prompted in the <strong>Gemini Diff</strong> view, click <strong>Accept</strong>.</p>
+</li>
+</ol>
+<p>The contents of the <code>main.tf</code> configuration file should now resemble the following.</p>
+<ql-code-block language="tf" nowrap output="" templated="">
+resource "google_storage_bucket" "test-bucket-for-state" {
+  name        = "{{{project_0.project_id | BUCKET_NAME}}}"
+  location    = "US"
+  uniform_bucket_level_access = true
+  force_destroy = true
+}
+</ql-code-block>
+<ol start="8">
+<li>Run the following command to apply the changes:</li>
+</ol>
+<ql-code-block nowrap templated="">
+terraform apply
+</ql-code-block>
+<p>Enter <strong>yes</strong> at the prompt to confirm.</p>
+<ol start="9">
+<li>You can now successfully destroy your infrastructure. Run the following command:</li>
+</ol>
+<ql-code-block nowrap templated="">
+terraform destroy
+</ql-code-block>
+<p>Enter <strong>yes</strong> at the prompt to confirm.</p>
+<h2 id="step6">Task 2. Import a Terraform configuration</h2>
+<p>In this section, you import an existing Docker container and image into an empty Terraform workspace. By doing so, you learn strategies and considerations for importing real-world infrastructure into Terraform.</p>
+<p>The default Terraform workflow involves creating and managing infrastructure entirely with Terraform.</p>
+<ul>
+<li>
+<p>Write a Terraform configuration that defines the infrastructure you want to create.</p>
+</li>
+<li>
+<p>Review the Terraform plan to ensure that the configuration will result in the expected state and infrastructure.</p>
+</li>
+<li>
+<p>Apply the configuration to create your Terraform state and infrastructure.</p>
+</li>
+</ul>
+<p><img alt="Terraform workflow diagram" src="https://cdn.qwiklabs.com/aRZeb32%2B2mvoQlsw8BFZO%2BalSG9fMx9mElFoMGB6mc0%3D"></p>
+<p>After you create infrastructure with Terraform, you can update the configuration and plan and apply those changes. Eventually you will use Terraform to destroy the infrastructure when it is no longer needed. This workflow assumes that Terraform will create an entirely new infrastructure.</p>
+<p>However, you may need to manage infrastructure that wasn’t created by Terraform. Terraform import solves this problem by loading supported resources into your Terraform workspace’s state.</p>
+<p>The import command doesn’t automatically generate the configuration to manage the infrastructure, though. Because of this, importing existing infrastructure into Terraform is a multi-step process.</p>
+<p>Bringing existing infrastructure under Terraform’s control involves five main steps:</p>
+<ul>
+<li>Identify the existing infrastructure to be imported.</li>
+<li>Import the infrastructure into your Terraform state.</li>
+<li>Write a Terraform configuration that matches that infrastructure.</li>
+<li>Review the Terraform plan to ensure that the configuration matches the expected state and infrastructure.</li>
+<li>Apply the configuration to update your Terraform state.</li>
+</ul>
+<p><img alt="Terraform import workflow diagram" src="https://cdn.qwiklabs.com/feQ3c7%2Fby0X%2FS1RV9%2FMzQCVzbg30%2FYCHQairKWXjHF4%3D"></p>
+<p>In this section, first you will create a Docker container with the Docker CLI. Next, you will import it into a new Terraform workspace. Then you will update the container’s configuration using Terraform before finally destroying it when you are done.</p>
+<ql-warningbox>
+<b>Warning</b>: Importing infrastructure manipulates Terraform state in ways that could leave existing Terraform projects in an invalid state. Make a backup of your <code>terraform.tfstate</code> file and <code>.terraform</code> directory before using Terraform import on a real Terraform project, and store them securely.
+</ql-warningbox>
+<h3>Create a Docker container</h3>
+<ol>
+<li>Run the following command to create a container named <code>hashicorp-learn</code> using the latest NGINX image from Docker Hub, and preview the container on the Cloud Shell virtual machine over port 80 (HTTP):</li>
+</ol>
+<ql-code-block nowrap templated="">
+docker run --name hashicorp-learn --detach --publish 8080:80 nginx:latest
+</ql-code-block>
+<ol start="2">
+<li>Run the following command to verify that the container is running:</li>
+</ol>
+<ql-code-block nowrap templated="">
+docker ps
+</ql-code-block>
+<ol start="3">
+<li>In the Cloud Shell pane, click <strong>Web Preview</strong>, and then click <strong>Preview on port 8080</strong>.</li>
+</ol>
+<p><img alt=" Web Preview options" src="https://cdn.qwiklabs.com/U3JuQ7kIog9oK2LV3y0kSIMOY3WMMCRzc5yN%2FoU4jw4%3D"></p>
+<p>Cloud Shell opens the preview URL on its proxy service in a new browser window and displays the NGINX default index page. Now you have a Docker image and container to import into your workspace and manage with Terraform.</p>
+<h3>Import the container into Terraform</h3>
+<ol>
+<li>Run the following command to clone the example repository:</li>
+</ol>
+<ql-code-block nowrap templated="">
+git clone https://github.com/hashicorp/learn-terraform-import.git
+</ql-code-block>
+<ol start="2">
+<li>Run the following command to change into that directory:</li>
+</ol>
+<ql-code-block nowrap templated="">
+cd learn-terraform-import
+</ql-code-block>
+<ol start="3">
+<li>Update the provider version in the <code>terraform.tf</code> file:</li>
+</ol>
+<ql-code-block nowrap templated="">
+sed -i 's/version = "~&gt; 3.0.2"/version = "&gt;= 3.5"/' terraform.tf
+</ql-code-block>
+<p>This directory contains two Terraform configuration files that make up the configuration you use later in this guide:</p>
+<ul>
+<li>
+<code>main.tf</code> file configures the Docker provider.</li>
+<li>
+<code>docker.tf</code> file contains the configuration necessary to manage the Docker container you created in an earlier step.</li>
+</ul>
+<ol start="4">
+<li>Run the following command to initialize your Terraform workspace:</li>
+</ol>
+<ql-code-block nowrap templated="">
+terraform init --upgrade
+</ql-code-block>
+<ql-infobox>
+<b>Note:</b> If you are getting an error like <b>Error: Failed to query available provider packages</b> then run this command: <code>terraform init -upgrade</code>
+</ql-infobox>
+<ol start="5">
+<li>
+<p>In the Cloud Shell Editor, navigate to <code>learn-terraform-import/main.tf</code>.</p>
+</li>
+<li>
+<p>Find the <code>provider: docker</code> resource and <strong>comment out or delete</strong> the <code>host</code> argument:</p>
+</li>
+</ol>
+<ql-code-block nowrap templated="">
+provider "docker" {
+#   host    = "npipe:////.//pipe//docker_engine"
+}
+</ql-code-block>
+<ql-infobox><strong>Note: </strong>
+This is a current workaround for a known issue with a Docker initialization error.
+</ql-infobox>
+<ol start="7">
+<li>
+<p>Next, navigate to <code>learn-terraform-import/docker.tf</code>.</p>
+</li>
+<li>
+<p>Under the commented-out code, define an empty <code>docker_container</code> resource in your <code>docker.tf</code> file, which represents a Docker container with the Terraform resource ID <code>docker_container.web</code>:</p>
+</li>
+</ol>
+<ql-code-block nowrap templated="">
+resource "docker_container" "web" {}
+</ql-code-block>
+<ol start="9">
+<li>Find the name of the container you want to import—in this case, the container you created in the previous step:</li>
+</ol>
+<ql-code-block nowrap templated="">
+docker ps
+</ql-code-block>
+<ol start="10">
+<li>Run the following <code>terraform import</code> command to attach the existing Docker container to the <code>docker_container.web</code> resource you just created. Terraform import requires this Terraform resource ID and the full Docker container ID. The command <code>docker inspect -f {{.ID}} hashicorp-learn</code> returns the full SHA256 container ID:</li>
+</ol>
+<ql-code-block nowrap templated="">
+terraform import docker_container.web $(docker inspect -f {{.ID}} hashicorp-learn)
+</ql-code-block>
+<ql-infobox>
+<strong>Note:</strong> The ID accepted by <code>terraform import</code> varies by resource type and is documented in the provider documentation for any resource that can be imported to Terraform. For this example, consult the <a href="https://www.terraform.io/docs/providers/docker/r/container#import" target="_blank">Docker provider documentation</a>
+</ql-infobox>
+<ol start="11">
+<li>Run the following command to verify that the container has been imported into your Terraform state:</li>
+</ol>
+<ql-code-block nowrap templated="">
+terraform show
+</ql-code-block>
+<p>This state contains everything that Terraform knows about the Docker container you just imported. However, Terraform import does <strong>not</strong> create the configuration for the resource.</p>
+<h3>Create the configuration</h3>
+<p>You’ll need to create the Terraform configuration before you can use Terraform to manage this container.</p>
+<ol>
+<li>Run the following code:</li>
+</ol>
+<ql-code-block nowrap templated="">
+terraform plan
+</ql-code-block>
+<ql-warningbox><strong>Note: </strong>
+<b>Terraform shows errors</b> for the missing required arguments <code>image</code> and <code>name</code>. Terraform cannot generate a plan for a resource that is missing required arguments.
+</ql-warningbox>
+<p>There are two approaches to update the configuration in <code>docker.tf</code> to match the state you imported. You can either accept the entire current state of the resource into your configuration as-is or select the required attributes into your configuration individually. Each of these approaches can be useful in different circumstances.</p>
+<ul>
+<li>
+<p>Using the current state is often faster, but can result in an overly verbose configuration because every attribute is included in the state, whether it is necessary to include in your configuration or not.</p>
+</li>
+<li>
+<p>Individually selecting the required attributes can lead to more manageable configuration, but requires you to understand which attributes need to be set in the configuration.</p>
+</li>
+</ul>
+<p>For this lab's purposes, you use the current state as the resource.</p>
+<ol start="2">
+<li>Copy your Terraform state into your <code>docker.tf</code> file:</li>
+</ol>
+<ql-code-block nowrap templated="">
+terraform show -no-color &gt; docker.tf
+</ql-code-block>
+<ql-infobox>
+<b>Note:</b> The <code>&gt;</code> symbol will replace the entire contents of docker.tf with the output of the <code>terraform show</code> command. Although this works for this example, importing a resource into a configuration that already manages resources will require you to edit the output of <code>terraform show</code> to remove existing resources whose configuration you do not want to replace completely and merge the new resources into your existing configuration.
+</ql-infobox>
+<ol start="3">
+<li>
+<p>Inspect the <code>docker.tf</code> file to see that its contents have been replaced with the output of the terraform show command you just ran.</p>
+</li>
+<li>
+<p>Run the following code:</p>
+</li>
+</ol>
+<ql-code-block nowrap templated="">
+terraform plan
+</ql-code-block>
+<p>Terraform shows warnings and errors about a deprecated argument ('links'), and several read-only arguments (<code>ip_address</code>, <code>network_data</code>, <code>gateway</code>, <code>ip_prefix_length</code>, <code>id</code>).</p>
+<p>These read-only arguments are values that Terraform stores in its state for Docker containers but that it cannot set via configuration because they are managed internally by Docker. Terraform can set the links argument with configuration, but still displays a warning because it is deprecated and might not be supported by future versions of the Docker provider.</p>
+<p>Because the approach shown here loads all of the attributes represented in Terraform state, your configuration includes optional attributes whose values are the same as their defaults. Which attributes are optional, and their default values, will vary from provider to provider, and are listed in the <a href="https://www.terraform.io/docs/providers/docker/r/container" target="_blank">provider documentation</a>.</p>
+<ol start="5">
+<li>You can now selectively remove these optional attributes. <strong>Remove</strong> all of these attributes, <em>keeping only the required attributes</em>: <code>image</code>, <code>name</code>, and <code>ports</code>. After removing these optional attributes, your configuration should match the following.</li>
+</ol>
+<p><strong>Output:</strong></p>
+<ql-code-block nowrap output="" templated="">
+resource "docker_container" "web" {
+    image = "nginx:latest"
+    name  = "hashicorp-learn"
+    ports {
+        external = 8080
+        internal = 80
+        ip       = "0.0.0.0"
+        protocol = "tcp"
+    }
+}
+</ql-code-block>
+<p>When importing real infrastructure, consult the provider documentation to learn what each argument does. This will help you to determine how to handle any errors or warnings from the plan step. For instance, the documentation for the <code>links</code> argument is in the <a href="https://www.terraform.io/docs/providers/docker/r/container#links" target="_blank">Docker provider documentation</a>.</p>
+<ol start="6">
+<li>Run the following to verify that the errors have been resolved:</li>
+</ol>
+<ql-code-block nowrap templated="">
+terraform plan
+</ql-code-block>
+<p>The plan should now execute successfully. Notice that the plan indicates that Terraform will update the container to add the <code>attach</code>, <code>logs</code>, <code>must_run</code>, and <code>start</code> attributes.</p>
+<p>Terraform uses these attributes to create Docker containers, but Docker doesn’t store them. As a result, <code>terraform import</code> didn’t load their values into state. When you plan and apply your configuration, the Docker provider will assign the default values for these attributes and save them in state, but they won’t affect the running container.</p>
+<ol start="7">
+<li>Run the following command to apply the changes and finish the process of syncing your updated Terraform configuration and state with the Docker container they represent. Enter <strong>yes</strong> at the prompt to confirm.</li>
+</ol>
+<ql-code-block nowrap templated="">
+terraform apply
+</ql-code-block>
+<p>Now your configuration file, Terraform state, and the container are all in sync, and you can use Terraform to manage the Terraform container as you normally would.</p>
+<h3>Create an image resource</h3>
+<p>In some cases, you can bring resources under Terraform's control without using the <code>terraform import</code> command. This is often the case for resources that are defined by a single unique ID or tag, such as Docker images.</p>
+<p>In your <code>docker.tf</code> file, the <code>docker_container.web</code> resource specifies the SHA256 hash ID of the image used to create the container. This is how docker stores the image ID internally, and so <code>terraform import</code> loaded the image ID directly into your state. However the image ID is not as human readable as the image tag or name, and it may not match your intent. For example, you might want to use the latest version of the "nginx" image.</p>
+<ol>
+<li>To retrieve the image's tag name, run the following command, replacing <code>&lt;IMAGE-ID&gt;</code> with the image ID from <code>docker.tf</code>:</li>
+</ol>
+<ql-code-block nowrap templated="">
+docker image inspect &lt;IMAGE-ID&gt; -f {{.RepoTags}}
+</ql-code-block>
+<ol start="2">
+<li>Add the following configuration to your <code>docker.tf</code> file to represent this image as a resource:</li>
+</ol>
+<ql-code-block nowrap templated="">
+resource "docker_image" "nginx" {
+  name         = "nginx:latest"
+}
+</ql-code-block>
+<ql-infobox>
+<strong>Note:</strong> Do not replace the image value in the <code>docker_container.web</code> resource yet, or Terraform will destroy and recreate your container. Because Terraform hasn’t loaded the <code>docker_image.nginx</code> resource into state yet, it does not have an image ID to compare with the hardcoded one, which will cause Terraform to assume the container must be replaced. To work around this situation, create the image first, and then update the container to use it, as shown in this lab.
+</ql-infobox>
+<ol start="3">
+<li>Run the following command to create an image resource in state. Enter <strong>yes</strong> at the prompt to confirm.</li>
+</ol>
+<ql-code-block nowrap templated="">
+terraform apply
+</ql-code-block>
+<p>Now that Terraform has created a resource for the image, you can reference it in your container’s configuration. You decide to ask Gemini Code Assist to help you do this.</p>
+<ol start="4">
+<li>
+<p>With the <code>docker.tf</code> file open, notice the presence of the <img alt="Gemini Code Assist: Smart Actions" src="https://cdn.qwiklabs.com/gOZl64uNZDcpgv888NgM95e8hoizE%2B8%2BMczF%2FmWfw3Y%3D"> icon in the upper-right corner of the editor.</p>
+</li>
+<li>
+<p>Click the <strong>Gemini Code Assist: Smart Actions</strong> <img alt="Gemini Code Assist" src="https://cdn.qwiklabs.com/gOZl64uNZDcpgv888NgM95e8hoizE%2B8%2BMczF%2FmWfw3Y%3D"> icon on the toolbar.</p>
+</li>
+<li>
+<p>To change the image value for <code>docker_container.web</code> to reference the new image resource in the <code>docker.tf</code> file, paste the following prompt into the Gemini Code Assist inline text field that opens from the toolbar.</p>
+</li>
+</ol>
+<ql-code-block language="text" templated="">
+Update the image argument in the docker_container resource named web within the docker.tf file. Set its value to docker_image.nginx.image_id.
+</ql-code-block>
+<ol start="7">
+<li>
+<p>To prompt Gemini Code Assist to modify the code accordingly, press ENTER.</p>
+</li>
+<li>
+<p>When prompted in the <strong>Gemini Diff</strong> view, click <strong>Accept</strong>.</p>
+</li>
+</ol>
+<p>The contents of the <code>docker.tf</code> configuration file should now resemble the following.</p>
+<ql-code-block language="tf" nowrap output="" templated="">
+resource "docker_container" "web" {
+    image             = docker_image.nginx.image_id
+    name              = "hashicorp-learn"
+    ports {
+        external = 8080
+        internal = 80
+        ip       = "0.0.0.0"
+        protocol = "tcp"
+    }
+}
+</ql-code-block>
+<ol start="9">
+<li>Run the following command to look for changes. Enter <strong>yes</strong> at the prompt to confirm.</li>
+</ol>
+<ql-code-block nowrap templated="">
+terraform apply
+</ql-code-block>
+<p>Because <code>docker_image.nginx.latest</code> matches the hardcoded image ID you replaced, running <code>terraform apply</code> at this point shows no changes.</p>
+<ql-infobox>
+<strong>Note:</strong> If the image ID for the tag "nginx:latest" changed between the time you first created the Docker container and when you run this command, the container will be destroyed and recreated with the new image.
+</ql-infobox>
+<h3>Manage the container with Terraform</h3>
+<p>Now that Terraform manages the Docker container, you can use Terraform to change the configuration.</p>
+<ol>
+<li>In your <code>docker.tf</code> file, change the container's external port from <code>8080</code> to <code>8081</code>:</li>
+</ol>
+<ql-code-block nowrap templated="">
+resource "docker_container" "web" {
+  name  = "hashicorp-learn"
+  image = docker_image.nginx.image_id
+
+  ports {
+    external = 8081
+    internal = 80
+    ip       = "0.0.0.0"
+    protocol = "tcp"
+  }
+}
+</ql-code-block>
+<ol start="2">
+<li>Run the following to apply the change:</li>
+</ol>
+<ql-code-block nowrap templated="">
+terraform apply
+</ql-code-block>
+<p>Enter <strong>yes</strong> at the prompt to confirm.</p>
+<p>This causes Terraform to destroy and recreate the container with the new port configuration.</p>
+<ol start="3">
+<li>Run the following command to verify that the container has been replaced with a new one that has the new configuration:</li>
+</ol>
+<ql-code-block nowrap templated="">
+docker ps
+</ql-code-block>
+<p>Notice that the container ID has changed. Because changing the port configuration required destroying and recreating it, this is a completely new container.</p>
+<h3>Destroy the infrastructure</h3>
+<p>You have now imported your Docker container and the image used to create it into Terraform.</p>
+<ol>
+<li>Run the following command to destroy the container and image:</li>
+</ol>
+<ql-code-block nowrap templated="">
+terraform destroy
+</ql-code-block>
+<p>Enter <strong>yes</strong> at the prompt to confirm.</p>
+<ol start="2">
+<li>Run the following to validate that the container was destroyed:</li>
+</ol>
+<ql-code-block nowrap templated="">
+docker ps --filter "name=hashicorp-learn"
+</ql-code-block>
+<ql-infobox>
+<strong>Note: </strong>Because you added the image to both your Terraform configuration and the container, the image will be removed from both Docker and the container. If  another container was using the same image, the destroy step would fail. Remember that importing a resource into Terraform means that Terraform will manage the entire lifecycle of the resource, including destruction.
+</ql-infobox>
+<h2 id="step7">Limitations and other considerations</h2>
+<p>There are several important things to consider when importing resources into Terraform.</p>
+<p>Terraform import can only know the current state of infrastructure as reported by the Terraform provider. It does not know:</p>
+<ul>
+<li>Whether the infrastructure is working correctly.</li>
+<li>The intent of the infrastructure.</li>
+<li>Changes you've made to the infrastructure that aren't controlled by Terraform; for example, the state of a Docker container's filesystem.</li>
+</ul>
+<p>Importing involves manual steps which can be error-prone, especially if the person importing resources lacks the context of how and why those resources were created originally.</p>
+<p>Importing manipulates the Terraform state file; you may want to create a backup before importing new infrastructure.</p>
+<p>Terraform import doesn’t detect or generate relationships between infrastructure.</p>
+<p>Terraform doesn’t detect default attributes that don’t need to be set in your configuration.</p>
+<p>Not all providers and resources support Terraform import.</p>
+<p>Importing infrastructure into Terraform does not mean that it can be destroyed and recreated by Terraform. For example, the imported infrastructure could rely on other unmanaged infrastructure or configuration.</p>
+<p>Following infrastructure as code (IaC) best practices such as <a href="https://www.hashicorp.com/resources/what-is-mutable-vs-immutable-infrastructure" target="_blank">immutable infrastructure</a> can help prevent many of these problems, but infrastructure created manually is unlikely to follow IaC best practices.</p>
+<p>Tools such as <a href="https://github.com/GoogleCloudPlatform/terraformer" target="_blank">Terraformer</a> can automate some manual steps associated with importing infrastructure. However, these tools are not part of Terraform itself and are not endorsed or supported by HashiCorp.</p>
+<h2 id="step8">Congratulations!</h2>
+<p>In this lab, you learned how to manage backends and state with Terraform and the assistance of Gemini Code Assist. You created local and Cloud Storage backends to manage your state file, refreshed your state, and imported configuration into Terraform. You then updated the configuration and manually edited to fully manage the Docker container with Terraform.</p>
+<h3>Next steps / Learn more</h3>
+<p>Be sure to check out the following to receive more hands-on practice with Terraform:</p>
+<ul>
+<li>
+<a href="https://console.cloud.google.com/marketplace/browse?q=Hashicorp&amp;utm_source=Hashicorp&amp;utm_medium=qwiklabs&amp;utm_campaign=Qwiklabs+to+Marketplace" target="_blank">Hashicorp</a> on the Google Cloud Marketplace!</li>
+<li><a href="https://learn.hashicorp.com/terraform" target="_blank">Hashicorp Learn</a></li>
+<li><a href="https://www.terraform.io/community.html" target="_blank">Terraform Community</a></li>
+<li><a href="https://github.com/GoogleCloudPlatform/terraform-google-examples" target="_blank">Terraform Google Examples</a></li>
+</ul>
+<h3>Google Cloud training and certification</h3>
+<p>...helps you make the most of Google Cloud technologies. <a href="https://cloud.google.com/training" target="_blank">Our classes</a> include technical skills and best practices to help you get up to speed quickly and continue your learning journey. We offer fundamental to advanced level training, with on-demand, live, and virtual options to suit your busy schedule. <a href="https://cloud.google.com/certification/" target="_blank">Certifications</a> help you validate and prove your skill and expertise in Google Cloud technologies.</p>
+
+<p><strong>Manual Last Updated June 24, 2026</strong></p>
+<p><strong>Lab Last Tested June 24, 2026</strong></p>
+<p>Copyright 2026 Google LLC. All rights reserved. Google and the Google logo are trademarks of Google LLC. All other company and product names may be trademarks of the respective companies with which they are associated.</p>
+
+
+
+
+
+</div>
+</div>
+
+
+<div class='lab-content__end-lab-button js-end-lab-button-container hidden'>
+<ql-lab-control-button class='js-end-lab-button' running></ql-lab-control-button>
+</div>
+<div class='lab-content__renderable-instructions'>
+
+</div>
+</div>
+</ql-drawer-content>
+</ql-drawer-container>
+</ql-drawer-content>
+</ql-drawer-container>
+
+
+<ql-leaderboard-container class='js-lab-leaderboard' gameId='7313' leaderboardType='panel' maxRows='10' players='[{&quot;id&quot;:5290900,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/yInZcghwRfEwjnbRWWgtwTqyXt4i6qEEm5b0aMqkCiw%3D&quot;,&quot;username&quot;:&quot;addin&quot;,&quot;score&quot;:23904382,&quot;team&quot;:null,&quot;place&quot;:9207,&quot;currentPlayer&quot;:true},{&quot;id&quot;:5139498,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/a0NFPWJb6XG2VHM5Gr8hL3SyezesZyhohz1PylmMoCI%3D&quot;,&quot;username&quot;:&quot;QiKaiSi&quot;,&quot;score&quot;:1500000000,&quot;team&quot;:null,&quot;place&quot;:1,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5168479,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/kFOBPa7zTr6U8ExJWPUDA469%2FUl2VLCdyHSwOf9%2Bo%2FY%3D&quot;,&quot;username&quot;:&quot;TheMysteriousCoder&quot;,&quot;score&quot;:1071646009,&quot;team&quot;:null,&quot;place&quot;:2,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5276319,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/ef1Khi0c8EwnNd7nf9EgR2tqnGP%2Fd%2FU%2BPl3GaiJJSlk%3D&quot;,&quot;username&quot;:&quot;Arcive&quot;,&quot;score&quot;:1071564859,&quot;team&quot;:null,&quot;place&quot;:3,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5270066,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/BtHEpcuXFF9HwogjtdTBpCZcusq0CFGLCnySL%2B6aOn0%3D&quot;,&quot;username&quot;:&quot;SS_Creations7&quot;,&quot;score&quot;:1063865036,&quot;team&quot;:null,&quot;place&quot;:4,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5273380,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/kc4r88vGQ5UmHW8JzEQQY1YN1K7UeZEDSJokCIwNAc0%3D&quot;,&quot;username&quot;:&quot;GuessWhoIsMe&quot;,&quot;score&quot;:991088568,&quot;team&quot;:null,&quot;place&quot;:5,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5204235,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/zoEc1lG4efv5q8Y5uC5u7iZLzSsJDEyFBkKsgIqboH8%3D&quot;,&quot;username&quot;:&quot;Suveda &quot;,&quot;score&quot;:987493463,&quot;team&quot;:null,&quot;place&quot;:6,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5143530,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/6VzlX8Zm39bW%2BSElpHhz%2FjoZUUDDel0YfKjgu%2F3g7QU%3D&quot;,&quot;username&quot;:&quot;Andy&quot;,&quot;score&quot;:986742081,&quot;team&quot;:null,&quot;place&quot;:7,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5171151,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/HWW08YNfdXpZw%2FF1S8FewLLhkQb%2FkhFGyx9uUqb8xjI%3D&quot;,&quot;username&quot;:&quot;eliii.here&quot;,&quot;score&quot;:983756733,&quot;team&quot;:null,&quot;place&quot;:8,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5191010,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/TP%2FFnx1Ho%2B4cMeQ771ze9rmeqZBCG9DRFPC5q7UXJ0o%3D&quot;,&quot;username&quot;:&quot;Sumukh&quot;,&quot;score&quot;:979296619,&quot;team&quot;:null,&quot;place&quot;:9,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5153527,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/Tbfyd24bqg54OcGotbd5Y4na4bNNfiKZcELGcPGOKWI%3D&quot;,&quot;username&quot;:&quot;Noopur Bansal&quot;,&quot;score&quot;:977932360,&quot;team&quot;:null,&quot;place&quot;:10,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5172548,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/BtHEpcuXFF9HwogjtdTBpCZcusq0CFGLCnySL%2B6aOn0%3D&quot;,&quot;username&quot;:&quot;NIRAJ&quot;,&quot;score&quot;:973510480,&quot;team&quot;:null,&quot;place&quot;:11,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5218729,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/fuIGB5vcCg94rg5xzjELc0diCNxyidLO%2ByuVKVQ9QVc%3D&quot;,&quot;username&quot;:&quot;Aditya&quot;,&quot;score&quot;:969919759,&quot;team&quot;:null,&quot;place&quot;:12,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5257809,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/yInZcghwRfEwjnbRWWgtwTqyXt4i6qEEm5b0aMqkCiw%3D&quot;,&quot;username&quot;:&quot;Xuaa&quot;,&quot;score&quot;:955554338,&quot;team&quot;:null,&quot;place&quot;:13,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5139636,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/mJtXHDKUW6yUu89E7bBSKlPnewwVLU%2BgI6QsEylcff8%3D&quot;,&quot;username&quot;:&quot;Samira&quot;,&quot;score&quot;:953432170,&quot;team&quot;:null,&quot;place&quot;:14,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5189402,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/mJtXHDKUW6yUu89E7bBSKlPnewwVLU%2BgI6QsEylcff8%3D&quot;,&quot;username&quot;:&quot;Malu&quot;,&quot;score&quot;:951533282,&quot;team&quot;:null,&quot;place&quot;:15,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5269557,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/mJtXHDKUW6yUu89E7bBSKlPnewwVLU%2BgI6QsEylcff8%3D&quot;,&quot;username&quot;:&quot;SS_Creations7&quot;,&quot;score&quot;:947443878,&quot;team&quot;:null,&quot;place&quot;:16,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5276613,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/mJtXHDKUW6yUu89E7bBSKlPnewwVLU%2BgI6QsEylcff8%3D&quot;,&quot;username&quot;:&quot;Philip&quot;,&quot;score&quot;:947311013,&quot;team&quot;:null,&quot;place&quot;:17,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5140528,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/yInZcghwRfEwjnbRWWgtwTqyXt4i6qEEm5b0aMqkCiw%3D&quot;,&quot;username&quot;:&quot;Ramchandra&quot;,&quot;score&quot;:940467109,&quot;team&quot;:null,&quot;place&quot;:18,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5139177,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/J36sO%2BQSldGuzdchSznMiDjQC8CUtouoP%2Bj2Crzv8Rw%3D&quot;,&quot;username&quot;:&quot;Ayush Shaw&quot;,&quot;score&quot;:939154437,&quot;team&quot;:null,&quot;place&quot;:19,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5264991,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/BtHEpcuXFF9HwogjtdTBpCZcusq0CFGLCnySL%2B6aOn0%3D&quot;,&quot;username&quot;:&quot;Player 593969&quot;,&quot;score&quot;:937642462,&quot;team&quot;:null,&quot;place&quot;:20,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5218928,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/yInZcghwRfEwjnbRWWgtwTqyXt4i6qEEm5b0aMqkCiw%3D&quot;,&quot;username&quot;:&quot;Paras Singh&quot;,&quot;score&quot;:934624657,&quot;team&quot;:null,&quot;place&quot;:21,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5234118,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/J36sO%2BQSldGuzdchSznMiDjQC8CUtouoP%2Bj2Crzv8Rw%3D&quot;,&quot;username&quot;:&quot;Player 362947&quot;,&quot;score&quot;:934495266,&quot;team&quot;:null,&quot;place&quot;:22,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5170654,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/sI0kBs%2FttS%2BdNMYNbLnWgbNxQbadNybgPkR0sPHei4A%3D&quot;,&quot;username&quot;:&quot;Player 460376&quot;,&quot;score&quot;:931778005,&quot;team&quot;:null,&quot;place&quot;:23,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5177332,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/YXlKWOSrKM0cBJrX31cI1gTP%2FGtPPPlWSPDHT%2BTcn5s%3D&quot;,&quot;username&quot;:&quot;Darkcrocodile &quot;,&quot;score&quot;:929144027,&quot;team&quot;:null,&quot;place&quot;:24,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5160518,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/YXlKWOSrKM0cBJrX31cI1gTP%2FGtPPPlWSPDHT%2BTcn5s%3D&quot;,&quot;username&quot;:&quot;jagdish_01&quot;,&quot;score&quot;:928214172,&quot;team&quot;:null,&quot;place&quot;:25,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5251955,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/kc4r88vGQ5UmHW8JzEQQY1YN1K7UeZEDSJokCIwNAc0%3D&quot;,&quot;username&quot;:&quot;Haritha&quot;,&quot;score&quot;:24080267,&quot;team&quot;:null,&quot;place&quot;:9197,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5260653,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/Tbfyd24bqg54OcGotbd5Y4na4bNNfiKZcELGcPGOKWI%3D&quot;,&quot;username&quot;:&quot;Arman&quot;,&quot;score&quot;:24064171,&quot;team&quot;:null,&quot;place&quot;:9198,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5284504,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/mJtXHDKUW6yUu89E7bBSKlPnewwVLU%2BgI6QsEylcff8%3D&quot;,&quot;username&quot;:&quot;AshrafAli&quot;,&quot;score&quot;:24034565,&quot;team&quot;:null,&quot;place&quot;:9199,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5236931,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/BtHEpcuXFF9HwogjtdTBpCZcusq0CFGLCnySL%2B6aOn0%3D&quot;,&quot;username&quot;:&quot;kumakichi&quot;,&quot;score&quot;:24032042,&quot;team&quot;:null,&quot;place&quot;:9200,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5254091,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/yInZcghwRfEwjnbRWWgtwTqyXt4i6qEEm5b0aMqkCiw%3D&quot;,&quot;username&quot;:&quot;Player 190890&quot;,&quot;score&quot;:24014572,&quot;team&quot;:null,&quot;place&quot;:9201,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5257060,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/fuIGB5vcCg94rg5xzjELc0diCNxyidLO%2ByuVKVQ9QVc%3D&quot;,&quot;username&quot;:&quot;Santanu &quot;,&quot;score&quot;:24000000,&quot;team&quot;:null,&quot;place&quot;:9202,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5153669,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/TP%2FFnx1Ho%2B4cMeQ771ze9rmeqZBCG9DRFPC5q7UXJ0o%3D&quot;,&quot;username&quot;:&quot;Epshine.7&quot;,&quot;score&quot;:23984010,&quot;team&quot;:null,&quot;place&quot;:9203,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5255638,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/UYNib7Fon7YSv7KBsVu3e89h%2F4uHByFThX2QH7vlLk4%3D&quot;,&quot;username&quot;:&quot;espinafre&quot;,&quot;score&quot;:23952095,&quot;team&quot;:null,&quot;place&quot;:9204,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5149479,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/t7kUXVRmzlq3tOL1whhOgOy97UiHYzOXo8TnwWC9yjU%3D&quot;,&quot;username&quot;:&quot;Nikhil&quot;,&quot;score&quot;:23920265,&quot;team&quot;:null,&quot;place&quot;:9205,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5174257,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/BtHEpcuXFF9HwogjtdTBpCZcusq0CFGLCnySL%2B6aOn0%3D&quot;,&quot;username&quot;:&quot;Player 833111&quot;,&quot;score&quot;:23904382,&quot;team&quot;:null,&quot;place&quot;:9206,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5144287,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/J36sO%2BQSldGuzdchSznMiDjQC8CUtouoP%2Bj2Crzv8Rw%3D&quot;,&quot;username&quot;:&quot;Raktim&quot;,&quot;score&quot;:23888520,&quot;team&quot;:null,&quot;place&quot;:9208,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5168102,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/J36sO%2BQSldGuzdchSznMiDjQC8CUtouoP%2Bj2Crzv8Rw%3D&quot;,&quot;username&quot;:&quot;Player 93041&quot;,&quot;score&quot;:23864916,&quot;team&quot;:null,&quot;place&quot;:9209,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5235365,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/8Zax7MAP01sqfEYkKDqYoaTYkqR4fWcV1rXGd8cZit8%3D&quot;,&quot;username&quot;:&quot;Mr.magician8206&quot;,&quot;score&quot;:23841059,&quot;team&quot;:null,&quot;place&quot;:9210,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5192821,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/BtHEpcuXFF9HwogjtdTBpCZcusq0CFGLCnySL%2B6aOn0%3D&quot;,&quot;username&quot;:&quot;Player 639131&quot;,&quot;score&quot;:23809523,&quot;team&quot;:null,&quot;place&quot;:9211,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5244600,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/kc4r88vGQ5UmHW8JzEQQY1YN1K7UeZEDSJokCIwNAc0%3D&quot;,&quot;username&quot;:&quot;Player 385943&quot;,&quot;score&quot;:23767175,&quot;team&quot;:null,&quot;place&quot;:9212,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5191639,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/fuIGB5vcCg94rg5xzjELc0diCNxyidLO%2ByuVKVQ9QVc%3D&quot;,&quot;username&quot;:&quot;Player 934572&quot;,&quot;score&quot;:23762376,&quot;team&quot;:null,&quot;place&quot;:9213,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5228329,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/Tbfyd24bqg54OcGotbd5Y4na4bNNfiKZcELGcPGOKWI%3D&quot;,&quot;username&quot;:&quot;zakiramadhan&quot;,&quot;score&quot;:23746701,&quot;team&quot;:null,&quot;place&quot;:9214,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5241052,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/fuIGB5vcCg94rg5xzjELc0diCNxyidLO%2ByuVKVQ9QVc%3D&quot;,&quot;username&quot;:&quot;Manasa&quot;,&quot;score&quot;:23730489,&quot;team&quot;:null,&quot;place&quot;:9215,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5218580,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/957TSqSKkF50BraqfJ3yHcBjXYSezyMxXPK18Y4ZXSY%3D&quot;,&quot;username&quot;:&quot;darshana1303&quot;,&quot;score&quot;:23715415,&quot;team&quot;:null,&quot;place&quot;:9216,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5225931,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/W%2FE2WVcy10bJkz0%2BZU0P%2BL9BXEyYYlDrxtTkVgXJo9g%3D&quot;,&quot;username&quot;:&quot;Kapil&quot;,&quot;score&quot;:23704385,&quot;team&quot;:null,&quot;place&quot;:9217,&quot;currentPlayer&quot;:false}]'></ql-leaderboard-container>
+
+</main>
+
+</div>
+</div>
+</div>
+
+
+<span class='hidden' id='flash-sibling-before'></span>
+<ql-snackbar></ql-snackbar>
+
+<script data-glue-cookie-notification-bar-category='2A' src='https://www.gstatic.com/glue/cookienotificationbar/cookienotificationbar.min.js'></script>
+
+
+
+<ql-dialog id='connect-certmetrics-modal' noCloseIcon noDefaultAction noDefaultDismiss>
+<div class='certmetrics-modal' id='sso-modal-body'>
+<div id='sso-header-image'>
+<img alt="Authorize Header" src="https://cdn.qwiklabs.com/assets/certmetrics_modal_connect-41dccb0f7c320144dca93f8f89ac18758cec5014.svg" />
+</div>
+<h2 class='ql-headline-4' id='sso-modal-title'>
+Recertify in 3 simple steps:
+</h2>
+<ql-card class='info-card' elevation='0' padded>
+<div class='recertify-step'>
+<ql-icon icon='counter_1' size='24'></ql-icon>
+<span>Link your Google Skills and certification account profiles using the same email to get started.</span>
+</div>
+<div class='recertify-step'>
+<ql-icon icon='counter_2' size='24'></ql-icon>
+<span>Instantly see which certifications are eligible for renewal.</span>
+</div>
+<div class='recertify-step'>
+<ql-icon icon='counter_3' size='24'></ql-icon>
+<span>Complete courses and skill badges to renew your certifications automatically.</span>
+</div>
+<p class='ql-body-medium'>
+By clicking &quot;Accept&quot;, I consent to share my name, email, and course completion data with Google Skills&#39; certification partner, CM Connect, to receive continuing education credit for certification renewal.
+</p>
+</ql-card>
+</div>
+<ql-button id='sso-cancel-btn' label='Close' onclick='document.querySelector(&quot;#connect-certmetrics-modal&quot;).close();' slot='action' text></ql-button>
+<ql-button id='sso-approve-btn' label='Accept' onclick='this.loading = true; document.querySelector(&#39;#sso-cancel-btn&#39;).disabled = true; document.querySelector(&#39;#sso-consent-form&#39;).requestSubmit();' raised slot='action'></ql-button>
+<form id="sso-consent-form" data-turbo="true" action="/oidc/connect_certmetrics_account" accept-charset="UTF-8" method="post"><input type="hidden" name="authenticity_token" value="pN8epOd-Te2Mt5oWWvVJm0jsk6lRccCu7F-uGexlYC82ilfzXKRSa_DU_gT73AQAH8IDc6oIoDB4RfyQydUF4w" autocomplete="off" /></form>
+</ql-dialog>
+
+<ql-dialog carousel id='private-mode-modal' noDefaultDismiss showPaginationProgress>
+<div class='page' slot='page'>
+<div class='page-content'>
+<img src="https://cdn.qwiklabs.com/assets/labs/start_lab-f45aca49782d4033c3ff688160387ac98c66941d.png" />
+<div class='page-text'>
+<h1 class='ql-headline-small'>
+Before you begin
+</h1>
+<div class='ql-body-large'>
+<ol>
+  <li>Labs create a Google Cloud project and resources for a fixed time</li>
+  <li>Labs have a time limit and no pause feature. If you end the lab, you'll have to restart from the beginning.</li>
+  <li>On the top left of your screen, click <strong>Start lab</strong> to begin</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+<div class='page' slot='page'>
+<div class='page-content'>
+<img src="https://cdn.qwiklabs.com/assets/labs/open_incognito_window-3ab2004605e88542dd7732361c3fc0e010c7fb6e.png" />
+<div class='page-text'>
+<h1 class='ql-headline-small'>
+Use private browsing
+</h1>
+<div class='ql-body-large'>
+<ol>
+  <li>Copy the provided <strong>Username</strong> and <strong>Password</strong> for the lab</li>
+  <li>Click <strong>Open console</strong> in private mode</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+<div class='page' slot='page'>
+<div class='page-content'>
+<img src="https://cdn.qwiklabs.com/assets/labs/google_sign_in-f9eb84339d08f7db8c5fdfa7ce7726d3531dae80.png" />
+<div class='page-text'>
+<h1 class='ql-headline-small'>
+Sign in to the Console
+</h1>
+<div class='ql-body-large'>
+<ol>
+  <li><strong>Sign in</strong> using your lab credentials. Using other credentials might cause errors or incur charges.</li>
+  <li><strong>Accept</strong> the terms, and skip the recovery resource page</li>
+  <li>Don't click <strong>End lab</strong> unless you've finished the lab or want to restart it, as it will clear your work and remove the project</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+</ql-dialog>
+
+<ql-dialog headline='Score Details' icon='task_alt' id='jupyter-feedback-modal'>
+<iframe id='jupyter-feedback-frame' srcdoc='' title='Jupyter Feedback'></iframe>
+</ql-dialog>
+
+<ql-dialog id='lab-notification-dialog' noDefaultAction noDefaultDismiss>
+<img src="https://cdn.qwiklabs.com/assets/lab_enablement_notification/disable_lab-47cff1f6bc3610f58767251ff93c2f99cf4f9040.png" />
+<p class='title ql-headline-4'>This content is not currently available</p>
+<p class='description ql-body-1'>We will notify you via email when it becomes available</p>
+<ql-button href='/focuses/45037/set_up_lab_forward_url' id='lab-notification-close-button' label='No, thanks' slot='action' text></ql-button>
+<ql-button fill id='lab-notification-submit' label='Yes, notify me' slot='action' text></ql-button>
+</ql-dialog>
+<ql-dialog id='lab-notification-subscribed-dialog' noDefaultAction noDefaultDismiss>
+<img src="https://cdn.qwiklabs.com/assets/lab_enablement_notification/notifcation_subscribed-2b4f9e51439e1a107488ab58a6e13c3c62ef8855.png" />
+<p class='title ql-headline-4'>Great!</p>
+<p class='description ql-body-1'>We will contact you via email if it becomes available</p>
+<ql-button href='/focuses/45037/set_up_lab_forward_url' id='lab-notification-subscribed-close-button' label='Back to screen' slot='action' text></ql-button>
+</ql-dialog>
+
+<ql-dialog forInnovator id='lab-quota-modal' noDefaultAction>
+<img id="quota-image" class="lab-image-small" src="https://cdn.qwiklabs.com/assets/quota_management/quota_empty-2ba3ec879dea3091828ec9cfa060947292e2c554.png" />
+<p class='title quota-header'>
+<p class='description quota-body'></p>
+<ql-button id='close_button' label='Got it' primary slot='action' text></ql-button>
+</p>
+</ql-dialog>
+<ql-dialog forInnovator id='lab-quota-one-lab-modal' noDefaultAction>
+<img id="quota-image" class="lab-image-medium" src="https://cdn.qwiklabs.com/assets/quota_management/one_lab_quota-77010e9a83e0a6c7543477868b8b808d70222adb.png" />
+<p class='title quota-header'>One lab at a time</p>
+<p class='description quota-body'>Confirm to end all existing labs and start this one</p>
+<ql-button id='cancel_button' label='Cancel' onclick='ql.quotaManagementAlert.closeOneLabModal();' primary slot='action' text></ql-button>
+<ql-button id='confirm_button' label='Confirm' primary slot='action' text></ql-button>
+<script>
+  var quotaEmptyPath = "https://cdn.qwiklabs.com/assets/quota_management/quota_empty-2ba3ec879dea3091828ec9cfa060947292e2c554.png";
+  var quotaWarningOneLeftPath = "https://cdn.qwiklabs.com/assets/quota_management/quota_1_warning-d4669345281d01d38c7a13eed888f72469860ed8.png";
+  var quotaWarningFiveLeftPath = "https://cdn.qwiklabs.com/assets/quota_management/quota_5_warning-4f647be02bcbb65e2bbf18ea19d5493032524116.png";
+</script>
+</ql-dialog>
+
+<ql-dialog id='incorrect-start-lab-modal' noDefaultAction noDefaultDismiss>
+<div class='body'>
+<img src="https://cdn.qwiklabs.com/assets/labs/open_incognito_window-3ab2004605e88542dd7732361c3fc0e010c7fb6e.png" />
+<div class='page-text'>
+<h1 class='ql-headline-small'>
+Use private browsing to run the lab
+</h1>
+<div class='ql-body-large'>
+Using an Incognito or private browser window is the best way to run
+this lab. This prevents any conflicts between your personal account
+and the Student account, which may cause extra charges incurred to
+your personal account.
+</div>
+</div>
+</div>
+<div class='actions'>
+<ql-button id='incorrect-start-lab-modal-cancel' label='Cancel' onclick='document.getElementById(&#39;incorrect-start-lab-modal&#39;).close()' slot='action'></ql-button>
+</div>
+</ql-dialog>
+
+<div class='modal fade' id='lab-details-modal'>
+<div class='modal-container'>
+<div class='modal-content mdl-shadow--24dp'>
+<div class='modal-body'>
+<p class='l-mbm'>
+This hands-on lab explores how to import existing infrastructure, write Terraform configuration that matches that infrastructure, and manipulate state storage with Terraform.
+</p>
+<p class='small-label l-mbs'>
+<strong>
+Duration:
+</strong>
+0m setup
+&middot;
+60m access
+&middot;
+15m completion
+</p>
+<p class='small-label l-mbs'>
+<strong>AWS Region:</strong>
+[] <strong></strong>
+</p>
+<p class='small-label l-mbs'>
+<span><strong>Levels: </strong>intermediate</span>
+</p>
+<p class='small-label'>
+<strong>
+Permalink:
+</strong>
+<a href="https://www.skills.google/catalog_lab/3363">https://www.skills.google/catalog_lab/3363</a>
+</p>
+</div>
+<div class='modal-actions'>
+<a class='button button--text' data-dismiss='modal'>
+Got It
+</a>
+</div>
+
+
+</div>
+</div>
+<iframe class='l-ie-iframe-fix' tabindex='-1' title='modal'></iframe>
+</div>
+<ql-dialog headline='How satisfied are you with this lab?&lt;span aria-hidden=&quot;true&quot;&gt;*&lt;/span&gt;' id='lab-review-dialog'>
+<form class="simple_form js-lab-review-form" id="new_lab_review" action="/lab_reviews" accept-charset="UTF-8" data-remote="true" method="post"><div aria-labelledby='lab-review-dialog' aria-required='true' aria-valuemax='5' aria-valuemin='0' aria-valuenow='0' class='rateit js-rateit' data-rateit-max='5' data-rateit-min='0' data-rateit-resetable='false' data-rateit-step='1' data-rateit-value='0' id='lab-review-rateit' role='slider' tabindex='0'></div>
+<div class='l-mtm'>
+
+<div class="control-group hidden lab_review_user_id"><div class="controls"><input class="hidden" autocomplete="off" type="hidden" value="141028695" name="lab_review[user_id]" id="lab_review_user_id" /></div></div>
+<div class="control-group hidden lab_review_classroom_id"><div class="controls"><input class="hidden" autocomplete="off" type="hidden" name="lab_review[classroom_id]" id="lab_review_classroom_id" /></div></div>
+<div class="control-group hidden lab_review_lab_id"><div class="controls"><input class="hidden" autocomplete="off" type="hidden" value="3363" name="lab_review[lab_id]" id="lab_review_lab_id" /></div></div>
+<div class="control-group hidden lab_review_focus_id"><div class="controls"><input class="hidden" autocomplete="off" type="hidden" name="lab_review[focus_id]" id="lab_review_focus_id" /></div></div>
+<div class="control-group hidden lab_review_rating"><div class="controls"><input class="hidden js-rating-input" autocomplete="off" type="hidden" name="lab_review[rating]" id="lab_review_rating" /></div></div>
+<div class="control-group text optional lab_review_comment lab-review-comment"><label class="text optional control-label" for="lab_review_comment">Additional Comments</label><div class="controls"><textarea no_monkey_patch="true" class="text optional" label="Additional Comments" name="lab_review[comment]" id="lab_review_comment">
+</textarea></div></div>
+</div>
+</form><ql-button disabled id='submit' label='Submit' slot='action' text></ql-button>
+</ql-dialog>
+
+<ql-dialog headline='Are you sure? You may not be able to restart the lab, and you&#39;ll need to start from the beginning if you do.' icon='error_outline' id='js-lab-are-you-sure-dialog'>
+<ql-button id='js-are-you-sure-button' label='End Lab' slot='action' text></ql-button>
+</ql-dialog>
+<ql-dialog headline='Verify you&#39;re human' id='recaptcha-v2-dialog' noDefaultAction noDefaultDismiss>
+<p>Complete this quick step to start your lab.</p>
+<div class='recaptcha-v2-container'>
+<div data-sitekey='6LeOI8IUAAAAAPkHlMAE9NReCD_1WD81iYlBlCnV' id='recaptcha-v2-widget'></div>
+</div>
+</ql-dialog>
+
+
+<script>
+  document.addEventListener("turbo:load", function () {
+    ql.initMaterialInputs();
+    ql.tomSelect.init();
+    initTabs();
+    ql.list.init();
+    ql.favoriting.init();
+    ql.header.myAccount.init();
+    initTooltips();
+    ql.autocomplete.init();
+    ql.modals.init();
+    ql.toggleButtons.init();
+    Turbo.session.drive = false;
+    ql.labControlPanel.addRecaptchaErrorHandler();
+  initLabContent();
+  ql.labRedesign.setupRedesignStickyHeader();
+  ql.labRedesign.initRedesignToc();
+  ql.incorrectStartLabModal.init();
+  initLabReviewModal();
+  initLabReviewTranslations( {"star_amount_1":"1 of 5 stars","star_amount_2":"2 of 5 stars","star_amount_3":"3 of 5 stars","star_amount_4":"4 of 5 stars","star_amount_5":"5 of 5 stars"} )
+  ql.labAssessment.init({ openPanelAutomatically: true });
+  ql.labData.init();
+  initLabTranslations( {"are_you_sure":"Are you sure? You may not be able to restart the lab, and you'll need to start from the beginning if you do.","in_progress":"*In Progress*","ending":"*Ending*","starting":"*Starting, please wait*","end_concurrent_labs":"Sorry, you can only run one lab at a time. To start this lab, please confirm that you want all of your existing labs to end.","copied":"Copied","no_resource":"Error retrieving resource.","no_support":"No Support","mac_press":"Press ⌘-C to copy","thanks_review":"Thanks for reviewing this lab.","windows_press":"Press Ctrl-C to copy","days":"days"} );
+  ql.labRun.init();
+  ql.messages.init();
+  
+  }, {once: true});
+</script>
+<script>
+  document.addEventListener("turbo:load", () => ql.analyticsV2.init());
+  document.addEventListener("turbo:frame-load", () => ql.analyticsV2.init());
+</script>
+<script>
+  document.addEventListener("turbo:load", function () {
+    ql.celebrations.init({"course_complete":"COURSE COMPLETED","document_complete":"DOCUMENT COMPLETED","experience_label":"Experience points","lab_complete":"LAB COMPLETED","learning_plan_complete":"PATH COMPLETED","lesson_complete":"LESSON COMPLETED","quiz_complete":"QUIZ COMPLETED","video_complete":"VIDEO COMPLETED"});
+    ql.achievements.init();
+  }, {once: true});
+</script>
+
+</body>
+</html>
+
