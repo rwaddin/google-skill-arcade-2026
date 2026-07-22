@@ -1,0 +1,1868 @@
+
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+<title>Cloud Run Functions: Qwik Start | Google Skills</title>
+<link crossorigin href='https://cdn.qwiklabs.com' rel='preconnect'>
+<link crossorigin href='https://fonts.gstatic.com' rel='preconnect'>
+<link crossorigin href='https://fonts.googleapis.com' rel='preconnect'>
+<link as='font' crossorigin='anonymous' href='https://cdn.qwiklabs.com/fonts/google-symbols.woff2' rel='preload' type='font/woff2'>
+<link as='font' crossorigin='anonymous' href='https://cdn.qwiklabs.com/fonts/material-icons.woff2' rel='preload' type='font/woff2'>
+<link as='font' crossorigin='anonymous' href='https://cdn.qwiklabs.com/fonts/google-material-icons.woff2' rel='preload' type='font/woff2'>
+<style>
+  @mixin font_face_props {
+    font-style: normal;
+    font-weight: 400;
+    font-display: block;
+  }
+  
+  @font-face {
+    @include font_face_props;
+  
+    font-family: 'Google Material Icons';
+    src: url('https://cdn.qwiklabs.com/fonts/google-material-icons.woff2') format('woff2');
+  }
+  
+  @font-face {
+    @include font_face_props;
+  
+    font-family: 'Material Icons';
+    src: url('https://cdn.qwiklabs.com/fonts/material-icons.woff2') format('woff2');
+  }
+  
+  @font-face {
+    @include font_face_props;
+  
+    font-family: 'Google Symbols';
+    src: url('https://cdn.qwiklabs.com/fonts/google-symbols.woff2') format('woff2');
+  }
+  
+  .material-icons {
+    font-family: 'Material Icons';
+  }
+  
+  .google-symbols {
+    font-family: 'Google Symbols';
+  }
+  
+  .google-material-icons {
+    font-family: 'Google Material Icons';
+  }
+  
+  .material-icons,
+  .google-symbols,
+  .google-material-icons {
+    font-weight: normal;
+    font-style: normal;
+    font-size: 24px;
+    line-height: 1;
+    letter-spacing: normal;
+    text-transform: none;
+    display: inline-block;
+    white-space: nowrap;
+    word-wrap: normal;
+    direction: ltr;
+    -webkit-font-feature-settings: 'liga';
+    -webkit-font-smoothing: antialiased;
+  }
+</style>
+
+<meta name="action-cable-url" content="/cable" />
+<script>
+//<![CDATA[
+window.gon={};gon.deployment="google-run";
+//]]>
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  const properties = JSON.parse(atob('eyJsb2NhbGUiOiJlbiIsInVzZXJfcm9sZXMiOiJzdHVkZW50IiwiZmVhdHVyZV9yZXJvdXRlX25ld19pbnRlcnZpZXdfd2FybXVwIjp0cnVlLCJmZWF0dXJlX3JlY2VydF9xdWVyeV9hbGxfdXNlZF9jZXJ0X2FjdGl2aXRpZXMiOnRydWUsImZlYXR1cmVfcmVwb3J0X3BhcmVudHMiOmZhbHNlLCJmZWF0dXJlX2xhbmRpbmdfcGFnZSI6dHJ1ZSwiZmVhdHVyZV9sZWFybmluZ19wbGFuX3NsdWciOnRydWUsImZlYXR1cmVfcGF0aGZpbmRlcl9qb3VybmV5X3ZpZXciOmZhbHNlLCJmZWF0dXJlX2RpYWxvZ19xdWV1ZSI6dHJ1ZSwiZmVhdHVyZV9jYXRhbG9nX2ZpbHRlcl9jaGlwcyI6dHJ1ZSwiZmVhdHVyZV9uZXh0XzIwMjZfY29sbGVjdGlvbnMiOnRydWUsImZlYXR1cmVfdXNlX21vc2FpYyI6dHJ1ZSwiZmVhdHVyZV96ZW5kZXNrX3RvX2Nhc2VzIjp0cnVlLCJmZWF0dXJlX2d3Z19wYWlkX2NoaXAiOnRydWUsImZlYXR1cmVfbm9fbHRpX3Nlc3Npb25fcmVkaXJlY3QiOmZhbHNlLCJmZWF0dXJlX2NoYWxsZW5nZV9sYWJfZmFzdF90cmFjayI6dHJ1ZSwiZmVhdHVyZV9zZWFyY2hfYXN5bmMiOnRydWUsImZlYXR1cmVfcmVsYXVuY2hfY3JlZGVudGlhbHMiOmZhbHNlLCJmZWF0dXJlX2NyZWRseV9tYW5hZ2VtZW50IjpmYWxzZSwiZmVhdHVyZV9nYW1pZmljYXRpb25fbGVhZGVyYm9hcmRzIjp0cnVlLCJmZWF0dXJlX29uZV9zdG9wX2h1YiI6dHJ1ZSwiZmVhdHVyZV9uZXh0XzIwMjZfZW5hYmxlZCI6ZmFsc2UsImZlYXR1cmVfcmVsYXVuY2hfY29sbGVjdGlvbl9haSI6dHJ1ZSwiZmVhdHVyZV9hbGV4YW5kcmlhX3N1YnNjcmlwdGlvbnNfcGFnaW5hdGlvbiI6dHJ1ZSwiZmVhdHVyZV9jYW5vbmljYWxfZG9tYWluX3JlZGlyZWN0Ijp0cnVlLCJmZWF0dXJlX29mZmJvYXJkX2d3Z19qdW5lIjpmYWxzZSwiZmVhdHVyZV9pbHRfY29udGVudF9wcm9ncmFtIjpmYWxzZSwiZmVhdHVyZV9hbmFseXRpY3NfdjIiOnRydWUsImZlYXR1cmVfZGFzaGJvYXJkX2pvYnMiOnRydWUsImZlYXR1cmVfbGFiX3BhZ2VfcmVkZXNpZ24iOnRydWUsImZlYXR1cmVfdXNlX2RvY2Vib19mZWF0dXJlcyI6dHJ1ZSwiZmVhdHVyZV90dXJibyI6ZmFsc2UsImZlYXR1cmVfd2lwZW91dF9oYXJkX2RlbGV0ZSI6dHJ1ZSwiZmVhdHVyZV9zaXRlbWFwX3BvYyI6dHJ1ZSwiZmVhdHVyZV9nYW1pZmljYXRpb25fbGVhZ3VlcyI6dHJ1ZSwiZmVhdHVyZV9yZWxhdW5jaF9ncmlkX2xpc3QiOnRydWUsImZlYXR1cmVfb25yYW1wIjp0cnVlLCJmZWF0dXJlX2dhbWlmaWNhdGlvbl9hY2hpZXZlbWVudHMiOnRydWUsImZlYXR1cmVfc3Vic2NyaXB0aW9uX3V4Ijp0cnVlLCJmZWF0dXJlX2luX2NvbnRleHRfYWxsX2xhYnMiOnRydWUsImZlYXR1cmVfZ29vZ2xlX2Rldl9wYXltZW50Ijp0cnVlLCJmZWF0dXJlX2NyZWRseV9pbnRlZ3JhdGlvbl9hbm5vdW5jZW1lbnRfbW9kYWwiOnRydWUsImZlYXR1cmVfbGVhcm5pbmdfcGxhbl9zZWFyY2giOnRydWUsImZlYXR1cmVfcmVsYXVuY2hfZXh0cmEiOnRydWUsImZlYXR1cmVfc2hvd19uZXdfY291cnNlX2V4YW1zIjp0cnVlLCJmZWF0dXJlX3NlYXJjaF9zb3J0X2J5Ijp0cnVlLCJmZWF0dXJlX3Nzb19yZWRpcmVjdCI6dHJ1ZSwiZmVhdHVyZV9tb3NhaWNfc2tpbGxzX2xhYl9yZWNvbW1lbmRhdGlvbiI6ZmFsc2UsImZlYXR1cmVfc3dpdGNoX3BhdGhfYW5kX2V4cGxvcmVfaGVhZGVycyI6dHJ1ZSwiZmVhdHVyZV9pbm5vdmF0b3Jfc2lnbl9pbiI6dHJ1ZSwiZmVhdHVyZV9xdW90YV9zZXJ2aWNlX3VzZV9sdWEiOnRydWUsImZlYXR1cmVfcGF0aGZpbmRlcl9vbmJvYXJkaW5nIjpmYWxzZSwiZmVhdHVyZV9kb2NlYm9fdXgiOnRydWUsImZlYXR1cmVfZnJvbnRfZG9vcl9sYW5kaW5nX3BhZ2UiOnRydWUsImZlYXR1cmVfZG9jZWJvX3N5bmMiOnRydWUsImZlYXR1cmVfY2FjaGVfZXhwbG9yZV9wYWdlX3Jlc3VsdCI6dHJ1ZSwiZmVhdHVyZV9uZXdfc2lkZW5hdiI6dHJ1ZSwiZmVhdHVyZV9yZWxhdW5jaF9mb3Jfc3NvIjp0cnVlLCJmZWF0dXJlX2lubm92YXRvcl9nZWFyX3NpZ25faW4iOnRydWUsImZlYXR1cmVfY2RuX2ZvbnRzIjp0cnVlLCJmZWF0dXJlX2FpX3NlYXJjaF9zdW1tYXJ5IjpmYWxzZSwiZmVhdHVyZV9sYWJfYWlfaGludHMiOmZhbHNlLCJmZWF0dXJlX2xlYXJuX3dpdGhfYWkiOnRydWUsImZlYXR1cmVfZ2NzYm9fZG9tYWluX3JlZGlyZWN0IjpmYWxzZSwiZmVhdHVyZV9uZXdfb3JnX2Rhc2hib2FyZCI6dHJ1ZSwiZmVhdHVyZV9nYW1pZmljYXRpb24iOnRydWUsImZlYXR1cmVfcGF0aGZpbmRlcl9vcmdfb25ib2FyZGluZyI6ZmFsc2UsImZlYXR1cmVfZ2FtaWZpY2F0aW9uX3VpX2RhdGEiOnRydWUsImZlYXR1cmVfcmVsYXVuY2giOnRydWUsImZlYXR1cmVfaGlkZV91bnBvcHVsYXJfZmlsdGVycyI6dHJ1ZSwiZmVhdHVyZV9leHBlcmltZW50YXRpb24iOnRydWUsImZlYXR1cmVfcmVtb3ZlX2dkcF9zdWJzY3JpcHRpb24iOnRydWUsImZlYXR1cmVfb2F1dGhfcmlzY19zaHV0b2ZmIjp0cnVlLCJmZWF0dXJlX2FnZV9nYXRlX3Jlc2V0IjpmYWxzZSwiZmVhdHVyZV9sYWJfZXhwYW5kZWRfaGludCI6ZmFsc2UsImZlYXR1cmVfbmV3X29yZ19kYXNoYm9hcmRfYW5ub3VuY2VtZW50Ijp0cnVlLCJmZWF0dXJlX2NvdXJzZV9idWlsZGVyIjpmYWxzZSwiZmVhdHVyZV9ndWVzdF91c2VyIjpmYWxzZSwiZmVhdHVyZV9pbnRlcnZpZXdfd2FybXVwX3R1cm5kb3duIjp0cnVlLCJmZWF0dXJlX2VudGl0eV9hcGlfa2V5cyI6dHJ1ZSwiZmVhdHVyZV9yZWNhbGN1bGF0ZV9hY3Rpdml0aWVzIjp0cnVlLCJmZWF0dXJlX2NvdXJzZV9leGFtcyI6dHJ1ZSwiZmVhdHVyZV9mZWVkYmFjayI6dHJ1ZSwiZmVhdHVyZV9nYW1pZmljYXRpb25fc3RyZWFrcyI6dHJ1ZSwiZmVhdHVyZV9yZWxhdW5jaF9zdWJzY3JpcHRpb25zIjp0cnVlLCJmZWF0dXJlX2d3Z19jYXRhbG9nIjp0cnVlLCJmZWF0dXJlX2xlYXJuZXJfZ3JhY2VfcGVyaW9kX3VwZ3JhZGUiOnRydWUsImZlYXR1cmVfcmVsYXVuY2hfZW1lcmdlbmN5X2J1dHRvbiI6ZmFsc2UsImZlYXR1cmVfYWxleGFuZHJpYV9zaG93X2J1bmRsZV9lcnJvcnMiOmZhbHNlLCJmZWF0dXJlX2NhdGFsb2dfZmlsdGVyc19idXR0b24iOnRydWUsImZlYXR1cmVfY3JlZGx5Ijp0cnVlLCJmZWF0dXJlX2RvY2Vib19zeW5jX29yZ19zdXBwb3J0Ijp0cnVlLCJmZWF0dXJlX2dhbWlmaWNhdGlvbl91aSI6dHJ1ZSwiZmVhdHVyZV9zZWFyY2hfYXV0b2NvbXBsZXRlIjp0cnVlLCJmZWF0dXJlX29uZV90YXAiOnRydWUsImZlYXR1cmVfc2hvd19vcmdfY2F0YWxvZ19idXR0b24iOnRydWUsImZlYXR1cmVfb3JnX2ludml0ZV9saW5rIjp0cnVlLCJmZWF0dXJlX3NlYXJjaF9zdWdnZXN0aW9ucyI6dHJ1ZSwiZmVhdHVyZV9nb2xkZW5fbGFiX2F1dG9fbG9jYXRpb25zX3BpbG90IjpmYWxzZSwiZmVhdHVyZV9hYm5fc3VydmV5X2ZlZWRiYWNrIjp0cnVlLCJmZWF0dXJlX3Nzb19pbnRlZ3JhdGlvbl9hY2Nlc3NfYWxsb3dsaXN0IjpmYWxzZSwiZmVhdHVyZV9nYW1pZmljYXRpb25feHAiOnRydWUsImZlYXR1cmVfcmVjZXJ0Ijp0cnVlLCJmZWF0dXJlX2F1dG9fdXBncmFkZV9nYW1lX2xhYnMiOnRydWUsImZlYXR1cmVfaW5fY29udGV4dF92aWV3Ijp0cnVlLCJmZWF0dXJlX2NoaW1lX3VzZV9hYnVzZV9kZXRhaWxzIjp0cnVlLCJmZWF0dXJlX2Jhbm5lcl9icmVhZGNydW1icyI6dHJ1ZSwiZmVhdHVyZV9ua19yb2xsYmFja192ZXJzaW9uIjpmYWxzZSwiZmVhdHVyZV9hdXRvX2NvdXJzZV91cGdyYWRlIjpmYWxzZSwiZmVhdHVyZV9uZXdfcHJvZ3JhbV9kYXNoYm9hcmQiOnRydWUsImZlYXR1cmVfZGlzY292ZXJ5X2xhYl9kdXJhdGlvbl9lc3RpbWF0ZSI6dHJ1ZSwiZ3JvdXBfc3VhZG1pbnMiOmZhbHNlLCJncm91cF9ub25fc3VhZG1pbnMiOnRydWUsImdyb3VwX2FkbWlucyI6ZmFsc2UsImdyb3VwX3RyYWluZXJzIjpmYWxzZSwiZ3JvdXBfY29vcmRpbmF0b3JzIjpmYWxzZSwiZ3JvdXBfY3JlYXRvcnMiOmZhbHNlLCJncm91cF9zdHVkZW50cyI6dHJ1ZSwiZ3JvdXBfbm9uX29yZ2FuaXphdGlvbiI6dHJ1ZSwiZ3JvdXBfb3JnYW5pemF0aW9uX21lbWJlcnMiOmZhbHNlLCJncm91cF9ub25fcHJvZ3JhbSI6dHJ1ZSwiZ3JvdXBfZ29vZ2xlcnMiOmZhbHNlLCJncm91cF9DTFMiOmZhbHNlLCJncm91cF9lbmdfcHJvZHVjdCI6ZmFsc2UsImdyb3VwX2dhbWlmaWNhdGlvbl9iZXRhX3Rlc3RlcnMiOmZhbHNlfQ=='));
+  properties.event = 'user_properties';
+  dataLayer.push(properties);
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() {
+    if (arguments[0] === 'event') {
+      dataLayer.push({ event: arguments[1], eventParams: arguments[2] }, { eventParams: undefined });
+    } else {
+      dataLayer.push(arguments);
+    }
+  }
+  let gtmLoaded = false;
+  function glueCookieNotificationBarLoaded() {
+    if (!gtmLoaded) {
+      dataLayerInit(
+        true,
+        false,
+        false,
+        false,
+        'google-run'
+      );
+      (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+      new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+      j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+      'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+      })(window,document,'script','dataLayer',"GTM-MBRHNDG7");
+      pushPageEvent();
+      if (typeof sessEvent !== 'undefined') {
+        pushSessionEvent(sessEvent, sessLoginStatus, sessPreviousPath);
+      }
+      gtmLoaded = true;
+    }
+  }
+</script>
+<script src="https://cdn.qwiklabs.com/assets/hallofmirrors/polyfills/webcomponents-loader-2e147cb1679d97581f981243bfc2d1c03dc34a58.js"></script>
+<script src="https://cdn.qwiklabs.com/assets/head_scripts-78121e337319c81329ed63eb61196ea57f74a57d.js"></script>
+<script src="https://cdn.qwiklabs.com/assets/vendor-1c75122c864db561eb016ef97dbd4eb4a740856f.js"></script>
+<script src="https://cdn.qwiklabs.com/assets/application-ffbfc79ffe851dba3318c15bd0c77e32d8a7d74b.js"></script>
+<script src="https://cdn.qwiklabs.com/assets/hallofmirrors/hallofmirrors-1d27abd0eb9cef87a30f640f12941fb278161cd7.js"></script>
+<script src="https://cdn.qwiklabs.com/nk_components/1.1.44/index.js"></script>
+<script src="https://support.google.com/inapp/api.js"></script>
+
+
+<meta name="csrf-param" content="authenticity_token" />
+<meta name="csrf-token" content="TlktRAffLjsIqmJZYn7U_rtVUX-VkQ_Dr9XTkej1m2w41RgAg3fjr-cljYQRVcUmOAUn_uXUSbsZM5H0LGx5kA" />
+<meta content='width=device-width, initial-scale=1.0, user-scalable=yes' name='viewport'>
+<meta content='1rRsY0INj8RvwB5EF5pwdxt2A2P9aDgAlsICaJ0d5w0' name='google-site-verification'>
+<meta content='#3681E4' property='msapplication-TileColor'>
+<meta content='/super_G_optimized.png' property='msapplication-TileImage'>
+<meta content='{&quot;userId&quot;:141028695,&quot;experimentIds&quot;:[&quot;reroute_new_interview_warmup&quot;,&quot;recert_query_all_used_cert_activities&quot;,&quot;landing_page&quot;,&quot;learning_plan_slug&quot;,&quot;dialog_queue&quot;,&quot;catalog_filter_chips&quot;,&quot;next_2026_collections&quot;,&quot;use_mosaic&quot;,&quot;zendesk_to_cases&quot;,&quot;gwg_paid_chip&quot;,&quot;challenge_lab_fast_track&quot;,&quot;search_async&quot;,&quot;gamification_leaderboards&quot;,&quot;one_stop_hub&quot;,&quot;relaunch_collection_ai&quot;,&quot;alexandria_subscriptions_pagination&quot;,&quot;canonical_domain_redirect&quot;,&quot;analytics_v2&quot;,&quot;dashboard_jobs&quot;,&quot;lab_page_redesign&quot;,&quot;use_docebo_features&quot;,&quot;wipeout_hard_delete&quot;,&quot;sitemap_poc&quot;,&quot;gamification_leagues&quot;,&quot;relaunch_grid_list&quot;,&quot;onramp&quot;,&quot;gamification_achievements&quot;,&quot;subscription_ux&quot;,&quot;in_context_all_labs&quot;,&quot;google_dev_payment&quot;,&quot;credly_integration_announcement_modal&quot;,&quot;learning_plan_search&quot;,&quot;relaunch_extra&quot;,&quot;show_new_course_exams&quot;,&quot;search_sort_by&quot;,&quot;sso_redirect&quot;,&quot;switch_path_and_explore_headers&quot;,&quot;innovator_sign_in&quot;,&quot;quota_service_use_lua&quot;,&quot;docebo_ux&quot;,&quot;front_door_landing_page&quot;,&quot;docebo_sync&quot;,&quot;cache_explore_page_result&quot;,&quot;new_sidenav&quot;,&quot;relaunch_for_sso&quot;,&quot;innovator_gear_sign_in&quot;,&quot;cdn_fonts&quot;,&quot;learn_with_ai&quot;,&quot;new_org_dashboard&quot;,&quot;gamification&quot;,&quot;relaunch&quot;,&quot;hide_unpopular_filters&quot;,&quot;experimentation&quot;,&quot;remove_gdp_subscription&quot;,&quot;oauth_risc_shutoff&quot;,&quot;new_org_dashboard_announcement&quot;,&quot;interview_warmup_turndown&quot;,&quot;entity_api_keys&quot;,&quot;recalculate_activities&quot;,&quot;course_exams&quot;,&quot;feedback&quot;,&quot;gamification_streaks&quot;,&quot;relaunch_subscriptions&quot;,&quot;gwg_catalog&quot;,&quot;learner_grace_period_upgrade&quot;,&quot;catalog_filters_button&quot;,&quot;credly&quot;,&quot;docebo_sync_org_support&quot;,&quot;gamification_ui&quot;,&quot;search_autocomplete&quot;,&quot;one_tap&quot;,&quot;show_org_catalog_button&quot;,&quot;org_invite_link&quot;,&quot;search_suggestions&quot;,&quot;abn_survey_feedback&quot;,&quot;gamification_xp&quot;,&quot;recert&quot;,&quot;auto_upgrade_game_labs&quot;,&quot;in_context_view&quot;,&quot;chime_use_abuse_details&quot;,&quot;banner_breadcrumbs&quot;,&quot;new_program_dashboard&quot;,&quot;discovery_lab_duration_estimate&quot;]}' name='help-api-product-data'>
+<meta content='{&quot;groupIds&quot;:[&quot;non_suadmins&quot;,&quot;students&quot;,&quot;non_organization&quot;,&quot;non_program&quot;]}' name='help-api-custom-data'>
+<meta content='In this lab, you create Cloud Run functions that respond to HTTP calls and are triggered by Pub/Sub messages and Cloud Audit Logs.' name='description'>
+<meta content='Google Skills' name='author'>
+<meta content='https://www.skills.google/games/7314/labs/45054' property='og:url'>
+<meta content='Cloud Run Functions: Qwik Start | Google Skills' property='og:title'>
+<meta content='website' property='og:type'>
+<meta content='/super_G_optimized.png' property='og:image'>
+<meta content='1200' property='og:image:width'>
+<meta content='630' property='og:image:height'>
+<meta content='image/png' property='og:image:type'>
+<meta content='Google Skills' property='og:site_name'>
+<meta content='In this lab, you create Cloud Run functions that respond to HTTP calls and are triggered by Pub/Sub messages and Cloud Audit Logs.' property='og:description'>
+
+
+<link href='https://cdn.qwiklabs.com/X46FrQX4iLxHW5MxL8jICvgZM0evMEKscCeQO%2BazGdo%3D' rel='icon' type='image/x-icon'>
+<link href='https://www.skills.google/games/7314/labs/45054' rel='canonical'>
+
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Oswald:400|Roboto+Mono:400,700|Roboto:300,400,500,700|Google+Sans:300,400,500,700|Google+Sans+Display:400|Google+Sans+Text:400,500,700" />
+
+<link rel="stylesheet" href="https://cdn.qwiklabs.com/assets/application-4f54ab3c4fec25ac1635b549eebd1a96a0afbb6f.css" media="all" />
+<link rel="stylesheet" href="https://www.gstatic.com/glue/cookienotificationbar/cookienotificationbar.min.css" />
+
+
+<style>
+  :root {
+    --primary-text-on-surface-color: #355d9c;
+    --primary-text-on-surface-color-dark: #2f538b;
+    --primary-text-on-surface-color-darker: #29497a;
+    --primary-text-on-surface-color-darkest: #243e69;
+    --primary-surface-color: #586d8d;
+    --primary-surface-color-rgb: 88,109,141;
+    --primary-surface-color-light: #e0e4eb;
+    --primary-surface-color-lightest: #eff2f5;
+    --text-on-primary-color: #ffffff;
+    --accent-text-on-surface-color: #f000e8;
+    --accent-surface-color: #f9ab00;
+    --accent-surface-color-rgb: 249,171,0;
+    --accent-surface-color-light: #ffefcc;
+    --text-on-accent-color: #000000;
+  }
+</style>
+
+
+
+</head>
+<body class='lab-show l-full relaunch lab-page-redesign'>
+<div class='body-container' newsidenav relaunch>
+<div class='body-header'>
+<ql-toolbar class='app-toolbar' jumpEnabled role='banner'>
+<div class='toolbar-navigation' slot='navigation'>
+<ql-toggle-button animatedToggle="true" expandable="true" for="app-nav" onIcon="menu_open" offIcon="menu" label="Menu" class="always-show" data-tooltip-text="Menu"></ql-toggle-button>
+</div>
+<div class='toolbar-title gs-logo' slot='title'>
+Cloud Run Functions: Qwik Start
+</div>
+<div class='search-bar tablet-hide' slot='search'></div>
+<div class='toolbar-actions' slot='action'>
+<ql-icon-button class='mobile-hide' data-tooltip-text='Share' icon='share' id='share_5347' label='Share on social media'></ql-icon-button>
+<ql-menu class='social-share-menu' for='share_5347'>
+<ql-menu-item data-analytics-action='Shared to LinkedIn Feed.' data-analytics-category='Lab' data-analytics-label='Cloud Run Functions: Qwik Start' href='https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fwww.skills.google%2Fcatalog_lab%2F5347%3Futm_medium%3Dsocial%26utm_source%3Dlinkedin%26utm_campaign%3Dql-social-share' iconSrc='https://cdn.qwiklabs.com/assets/logo_linkedin-a277effb6f261f5d3b8ad0fc692fb0025ff82eaf.png' label='Share on LinkedIn Feed' role='link' target='_blank'>
+<span class='label'>Share on LinkedIn Feed</span>
+</ql-menu-item>
+
+<ql-menu-item data-analytics-action='Shared to X.' data-analytics-category='Lab' data-analytics-label='Cloud Run Functions: Qwik Start' href='https://x.com/intent/tweet?text=Learn%20cloud%20tech%20through%20hands-on%20training%20on%20%23GoogleSkills%21&amp;url=https%3A%2F%2Fwww.skills.google%2Fcatalog_lab%2F5347%3Futm_medium%3Dsocial%26utm_source%3Dx%26utm_campaign%3Dql-social-share&amp;hashtags=' iconSrc='https://cdn.qwiklabs.com/assets/logo_x-2abcf45e0673a8f244a6b686ea7f0189457d4fe3.png' label='X' role='link' target='_blank'>
+<span class='label'>X</span>
+</ql-menu-item>
+
+<ql-menu-item data-analytics-action='Shared to Facebook.' data-analytics-category='Lab' data-analytics-label='Cloud Run Functions: Qwik Start' href='https://facebook.com/sharer.php?display=popup&amp;u=https%3A%2F%2Fwww.skills.google%2Fcatalog_lab%2F5347%3Futm_medium%3Dsocial%26utm_source%3Dfacebook%26utm_campaign%3Dql-social-share' iconSrc='https://cdn.qwiklabs.com/assets/logo_facebook-5ccdec05e255be16449f837fff607b6d33ae9b87.png' label='Facebook' role='link' target='_blank'>
+<span class='label'>Facebook</span>
+</ql-menu-item>
+
+<ql-copyable-input label='Share Link' value='https://www.skills.google/catalog_lab/5347'></ql-copyable-input>
+
+</ql-menu>
+
+<ql-icon-button id='control-panel-target' style='display: none;'>
+dashboard
+</ql-icon-button>
+<ql-menu for='control-panel-target' id='control-panel-menu'></ql-menu>
+
+<ql-button href='/' icon='home' label='Home' outlined></ql-button>
+
+<ql-icon-button class='mobile-hide' data-tooltip-text='Help' icon='help_outline' id='help-menu-button' label='Help options'></ql-icon-button>
+<ql-menu for='help-menu-button' id='help-menu'>
+<ql-menu-item data-analytics-action='opened_help' data-analytics-label='lab' label='Help Center' onclick='hallofmirrors.helpService.startHelp({&quot;productData&quot;:{&quot;userId&quot;:141028695},&quot;context&quot;:&quot;lab&quot;})'></ql-menu-item>
+<ql-menu-item href='https://support.google.com/qwiklabs/contact/Google_Skills' label='Contact Us' target='_blank'></ql-menu-item>
+<ql-menu-item label='Send feedback' onclick='userfeedback.api.startFeedback(
+{
+&#39;productId&#39;: &#39;5080217&#39;,
+&#39;enableAnonymousFeedback&#39;: true,
+&#39;authuser&#39;: &#39;undefined&#39;,
+&#39;locale&#39;: &#39;en&#39;
+},
+{
+&#39;user_id&#39;: &#39;141028695&#39;,
+&#39;current_organization&#39;: &#39;&#39;
+})'></ql-menu-item>
+<ql-menu-item href='https://reportingwidget.google.com/widget/54?cid=1&amp;url=https://www.skills.google/games/7314/labs/45054?' label='Report Illegal Content'></ql-menu-item>
+</ql-menu>
+
+<ql-icon-button aria-expanded='false' aria-haspopup aria-label='More options' class='mobile-show' data-toggle='tooltip' icon='more_vert' id='mobile-more-menu-button' title='More options'></ql-icon-button>
+<ql-menu for='mobile-more-menu-button' id='mobile-more-menu'>
+<ql-menu-item aria-controls='share-submenu' aria-expanded='false' aria-haspopup='true' id='share_mobile_5347' label='Share' role='button' tabindex='0'></ql-menu-item>
+
+
+<ql-menu-item aria-controls='help-submenu' aria-expanded='false' aria-haspopup='true' id='help-submenu-button' label='Help' role='button' tabindex='0'></ql-menu-item>
+<ql-menu-item aria-controls='language-submenu' aria-expanded='false' aria-haspopup='true' id='language-submenu-button' label='Language' role='button' tabindex='0'></ql-menu-item>
+</ql-menu>
+<ql-menu class='submenu' for='share_mobile_5347' id='share-submenu'>
+<ql-menu-item data-analytics-action='Shared to LinkedIn Feed.' data-analytics-category='Lab' data-analytics-label='Cloud Run Functions: Qwik Start' href='https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fwww.skills.google%2Fcatalog_lab%2F5347%3Futm_medium%3Dsocial%26utm_source%3Dlinkedin%26utm_campaign%3Dql-social-share' iconSrc='https://cdn.qwiklabs.com/assets/logo_linkedin-a277effb6f261f5d3b8ad0fc692fb0025ff82eaf.png' label='Share on LinkedIn Feed' role='link' target='_blank'>
+<span class='label'>Share on LinkedIn Feed</span>
+</ql-menu-item>
+
+<ql-menu-item data-analytics-action='Shared to X.' data-analytics-category='Lab' data-analytics-label='Cloud Run Functions: Qwik Start' href='https://x.com/intent/tweet?text=Learn%20cloud%20tech%20through%20hands-on%20training%20on%20%23GoogleSkills%21&amp;url=https%3A%2F%2Fwww.skills.google%2Fcatalog_lab%2F5347%3Futm_medium%3Dsocial%26utm_source%3Dx%26utm_campaign%3Dql-social-share&amp;hashtags=' iconSrc='https://cdn.qwiklabs.com/assets/logo_x-2abcf45e0673a8f244a6b686ea7f0189457d4fe3.png' label='X' role='link' target='_blank'>
+<span class='label'>X</span>
+</ql-menu-item>
+
+<ql-menu-item data-analytics-action='Shared to Facebook.' data-analytics-category='Lab' data-analytics-label='Cloud Run Functions: Qwik Start' href='https://facebook.com/sharer.php?display=popup&amp;u=https%3A%2F%2Fwww.skills.google%2Fcatalog_lab%2F5347%3Futm_medium%3Dsocial%26utm_source%3Dfacebook%26utm_campaign%3Dql-social-share' iconSrc='https://cdn.qwiklabs.com/assets/logo_facebook-5ccdec05e255be16449f837fff607b6d33ae9b87.png' label='Facebook' role='link' target='_blank'>
+<span class='label'>Facebook</span>
+</ql-menu-item>
+
+<ql-copyable-input label='Share Link' value='https://www.skills.google/catalog_lab/5347'></ql-copyable-input>
+
+</ql-menu>
+
+<ql-menu class='submenu' for='help-submenu-button' id='help-submenu'>
+<ql-menu-item data-analytics-action='opened_help' data-analytics-label='lab' label='Help Center' onclick='hallofmirrors.helpService.startHelp({&quot;productData&quot;:{&quot;userId&quot;:141028695},&quot;context&quot;:&quot;lab&quot;})'></ql-menu-item>
+<ql-menu-item href='https://support.google.com/qwiklabs/contact/Google_Skills' label='Contact Us' target='_blank'></ql-menu-item>
+<ql-menu-item label='Send feedback' onclick='userfeedback.api.startFeedback(
+{
+&#39;productId&#39;: &#39;5080217&#39;,
+&#39;enableAnonymousFeedback&#39;: true,
+&#39;authuser&#39;: &#39;undefined&#39;,
+&#39;locale&#39;: &#39;en&#39;
+},
+{
+&#39;user_id&#39;: &#39;141028695&#39;,
+&#39;current_organization&#39;: &#39;&#39;
+})'></ql-menu-item>
+<ql-menu-item href='https://reportingwidget.google.com/widget/54?cid=1&amp;url=https%3A%2F%2Fwww.skills.google%2Fgames%2F7314%2Flabs%2F45054%3F' label='Report Illegal Content'></ql-menu-item>
+</ql-menu>
+<ql-menu class='submenu' for='language-submenu-button' id='language-submenu'>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='ar' href='/games/7314/labs/45054?locale=ar' label='العربية‬‎' lang='ar' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='de' href='/games/7314/labs/45054?locale=de' label='Deutsch' lang='de' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='en' href='/games/7314/labs/45054?locale=en' label='English' lang='en' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='es' href='/games/7314/labs/45054?locale=es' label='español (Latinoamérica)' lang='es' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='fr' href='/games/7314/labs/45054?locale=fr' label='français' lang='fr' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='fr_CA' href='/games/7314/labs/45054?locale=fr_CA' label='français (Canada)' lang='fr-CA' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='he' href='/games/7314/labs/45054?locale=he' label='עברית' lang='he' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='id' href='/games/7314/labs/45054?locale=id' label='bahasa Indonesia' lang='id' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='it' href='/games/7314/labs/45054?locale=it' label='italiano' lang='it' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='ja' href='/games/7314/labs/45054?locale=ja' label='日本語' lang='ja' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='ko' href='/games/7314/labs/45054?locale=ko' label='한국어' lang='ko' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='pl' href='/games/7314/labs/45054?locale=pl' label='polski' lang='pl' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='pt_BR' href='/games/7314/labs/45054?locale=pt_BR' label='português (Brasil)' lang='pt-BR' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='pt_PT' href='/games/7314/labs/45054?locale=pt_PT' label='português (Portugal)' lang='pt-PT' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='ru' href='/games/7314/labs/45054?locale=ru' label='русский' lang='ru' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='tr' href='/games/7314/labs/45054?locale=tr' label='Türkçe' lang='tr' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='uk' href='/games/7314/labs/45054?locale=uk' label='українська' lang='uk' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='zh' href='/games/7314/labs/45054?locale=zh' label='简体中文' lang='zh' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='zh_TW' href='/games/7314/labs/45054?locale=zh_TW' label='繁體中文' lang='zh-TW' role='menuitem'></ql-menu-item>
+</ql-menu>
+
+<ql-icon-button data-tooltip-text='My account' id='my_account' label='My account'>
+<ql-avatar src='https://lh3.googleusercontent.com/a/ACg8ocKaLa4XIBlCmp85koKyXZsj8Xs49Jsh0e8RIuaPDuYCf-4gLeeb=s320-c'></ql-avatar>
+</ql-icon-button>
+<ql-menu for='my_account' id='my_account_menu'>
+<div class='learner-profile-account-menu my-account-menu'>
+<div class='learner-profile-account-menu__notifications'>
+</div>
+<div class='learner-profile-account-menu__profile'>
+<ql-avatar size='88' src='https://lh3.googleusercontent.com/a/ACg8ocKaLa4XIBlCmp85koKyXZsj8Xs49Jsh0e8RIuaPDuYCf-4gLeeb=s320-c'></ql-avatar>
+<div class='learner-profile-account-menu__metadata'>
+<h4 class='ql-title-large'>akhul syaifudin</h4>
+<p class='ql-body-medium text--light'>
+</p>
+<div class='ql-body-medium l-mbs'>Member since 2026</div>
+<a class="ql-title-small" style="text-decoration:none" href="/my_account/payments"><ql-chip class='relaunch' icon='deployed_code'>
+Starter
+</ql-chip>
+</a><div class='learner-profile-account-menu__credits'>
+<ql-button href='/subscriptions' label='Buy subscription' text></ql-button>
+</div>
+</div>
+</div>
+<div class='learner-profile-account-menu__options'>
+<ql-button href='/' icon='dashboard' label='Dashboard' text></ql-button>
+<ql-button href='/profile/activity' icon='lists' label='Progress' text></ql-button>
+<ql-button href='/my_account/profile' icon='settings' label='Settings' text></ql-button>
+<ql-button data-analytics-action='clicked_sign_out' href='/users/sign_out' icon='logout' label='Sign Out' method='delete' text></ql-button>
+</div>
+<div class='learner-profile-account-menu__footer'>
+<ql-button href='/privacy_policy' label='Privacy' target='_blank' text></ql-button>
+<ql-button href='/terms_of_service' label='Terms' text></ql-button>
+</div>
+</div>
+</ql-menu>
+
+
+
+</div>
+</ql-toolbar>
+</div>
+<div class='body-container__inner'>
+<ql-sidenav id='app-nav' items='[{&quot;type&quot;:&quot;item&quot;,&quot;label&quot;:&quot;Dashboard&quot;,&quot;icon&quot;:&quot;dashboard&quot;,&quot;active&quot;:false,&quot;href&quot;:&quot;/&quot;},{&quot;type&quot;:&quot;item&quot;,&quot;label&quot;:&quot;Catalog&quot;,&quot;icon&quot;:&quot;book_2&quot;,&quot;active&quot;:false,&quot;href&quot;:&quot;/catalog&quot;},{&quot;type&quot;:&quot;item&quot;,&quot;label&quot;:&quot;Paths&quot;,&quot;icon&quot;:&quot;conversion_path&quot;,&quot;active&quot;:false,&quot;href&quot;:&quot;/paths&quot;},{&quot;type&quot;:&quot;dropdown&quot;,&quot;label&quot;:&quot;Collections&quot;,&quot;icon&quot;:&quot;category&quot;,&quot;active&quot;:false,&quot;children&quot;:[{&quot;type&quot;:&quot;item&quot;,&quot;label&quot;:&quot;AI Boost Bites&quot;,&quot;icon&quot;:null,&quot;active&quot;:false,&quot;href&quot;:&quot;/collections/ai-boost-bites&quot;},{&quot;type&quot;:&quot;item&quot;,&quot;label&quot;:&quot;Career Certificates&quot;,&quot;icon&quot;:null,&quot;active&quot;:false,&quot;href&quot;:&quot;/collections/career-certificates&quot;},{&quot;type&quot;:&quot;item&quot;,&quot;label&quot;:&quot;Cloud&quot;,&quot;icon&quot;:null,&quot;active&quot;:false,&quot;href&quot;:&quot;/collections/cloud&quot;},{&quot;type&quot;:&quot;item&quot;,&quot;label&quot;:&quot;DeepMind&quot;,&quot;icon&quot;:null,&quot;active&quot;:false,&quot;href&quot;:&quot;/collections/deepmind&quot;}]},{&quot;type&quot;:&quot;item&quot;,&quot;label&quot;:&quot;Subscriptions&quot;,&quot;icon&quot;:&quot;subscriptions&quot;,&quot;active&quot;:false,&quot;href&quot;:&quot;/subscriptions&quot;},{&quot;type&quot;:&quot;item&quot;,&quot;label&quot;:&quot;Organizations&quot;,&quot;icon&quot;:&quot;corporate_fare&quot;,&quot;active&quot;:false,&quot;href&quot;:&quot;/learningcenter&quot;},{&quot;type&quot;:&quot;item&quot;,&quot;label&quot;:&quot;Programs&quot;,&quot;icon&quot;:&quot;groups&quot;,&quot;active&quot;:false,&quot;href&quot;:&quot;/my_account/programs&quot;}]'>
+<ql-fab class='navrail-search-button' expandable icon='search' label='Search' slot='start'></ql-fab>
+</ql-sidenav>
+
+<div class='body-content'>
+<div class='banner'>
+<div id='callout-container'>
+</div>
+
+</div>
+<div class='page-header'>
+<div class='page-main-banner'>
+<div class='page-main-banner-breadcrumbs'>
+
+</div>
+<aside aria-label='Free trial' class='page-main-banner-console-free-trial'>
+<div class='console-free-trial'>
+<p class='console-free-trial-content ql-body-medium'>
+Apply your skills in Google Cloud console
+</p>
+<div class='console-free-trial-actions'>
+<ql-button data-analytics-action='gcp_cta' data-analytics-position='free trial banner' data-analytics-type='eventParams' elevated href='https://console.cloud.google.com/freetrial' label='Get started' target='_blank'></ql-button>
+</div>
+</div>
+</aside>
+</div>
+
+</div>
+<main id='jump-content' tabindex='-1'>
+
+
+
+
+
+
+<div class='lab-assessment__tab js-open-lab-assessment-panel'>
+<button class='js-lab-assessment-total-score'>
+—/100
+</button>
+</div>
+<div aria-labelledby='lab-assessment-checkpoint' class='lab-assessment__panel js-lab-assessment-panel' role='dialog'>
+<div class='lab-assessment__panel__header'>
+<h4 id='lab-assessment-checkpoint'>Checkpoints</h4>
+<ql-icon-button class='js-close-lab-assessment-panel' icon='arrow_forward' label='Close dialog'></ql-icon-button>
+</div>
+<div class='lab-assessment__step'>
+<p class='lab-assessment__step__title ql-title-small' id='lab-assessment-step-title'>
+Create an HTTP function
+</p>
+<div class='lab-assessment__step__action'>
+<ql-button aria-label='Check my progress for Create an HTTP function' class='js-show-run-step-button' data-analytics-action='check_progress_results' data-analytics-position='lab_assessment_panel' description='Create an HTTP function' step_no='1'>
+Check my progress
+</ql-button>
+<p class='lab-assessment__step__score ql-title-small'>
+<span class='js-assessment-step-score-1'>
+</span>
+/ 10
+</p>
+</div>
+</div>
+
+<div class='lab-assessment__step'>
+<p class='lab-assessment__step__title ql-title-small' id='lab-assessment-step-title'>
+Create a Cloud Storage function
+</p>
+<div class='lab-assessment__step__action'>
+<ql-button aria-label='Check my progress for Create a Cloud Storage function' class='js-show-run-step-button' data-analytics-action='check_progress_results' data-analytics-position='lab_assessment_panel' description='Create a Cloud Storage function' step_no='2'>
+Check my progress
+</ql-button>
+<p class='lab-assessment__step__score ql-title-small'>
+<span class='js-assessment-step-score-2'>
+</span>
+/ 10
+</p>
+</div>
+</div>
+
+<div class='lab-assessment__step'>
+<p class='lab-assessment__step__title ql-title-small' id='lab-assessment-step-title'>
+Create a Cloud Audit Logs function
+</p>
+<div class='lab-assessment__step__action'>
+<ql-button aria-label='Check my progress for Create a Cloud Audit Logs function' class='js-show-run-step-button' data-analytics-action='check_progress_results' data-analytics-position='lab_assessment_panel' description='Create a Cloud Audit Logs function' step_no='3'>
+Check my progress
+</ql-button>
+<p class='lab-assessment__step__score ql-title-small'>
+<span class='js-assessment-step-score-3'>
+</span>
+/ 10
+</p>
+</div>
+</div>
+
+<div class='lab-assessment__step'>
+<p class='lab-assessment__step__title ql-title-small' id='lab-assessment-step-title'>
+Create a VM instance
+</p>
+<div class='lab-assessment__step__action'>
+<ql-button aria-label='Check my progress for Create a VM instance' class='js-show-run-step-button' data-analytics-action='check_progress_results' data-analytics-position='lab_assessment_panel' description='Create a VM instance' step_no='4'>
+Check my progress
+</ql-button>
+<p class='lab-assessment__step__score ql-title-small'>
+<span class='js-assessment-step-score-4'>
+</span>
+/ 10
+</p>
+</div>
+</div>
+
+<div class='lab-assessment__step'>
+<p class='lab-assessment__step__title ql-title-small' id='lab-assessment-step-title'>
+Deploy different revisions
+</p>
+<div class='lab-assessment__step__action'>
+<ql-button aria-label='Check my progress for Deploy different revisions' class='js-show-run-step-button' data-analytics-action='check_progress_results' data-analytics-position='lab_assessment_panel' description='Deploy different revisions' step_no='5'>
+Check my progress
+</ql-button>
+<p class='lab-assessment__step__score ql-title-small'>
+<span class='js-assessment-step-score-5'>
+</span>
+/ 20
+</p>
+</div>
+</div>
+
+<div class='lab-assessment__step'>
+<p class='lab-assessment__step__title ql-title-small' id='lab-assessment-step-title'>
+Set up minimum instances
+</p>
+<div class='lab-assessment__step__action'>
+<ql-button aria-label='Check my progress for Set up minimum instances' class='js-show-run-step-button' data-analytics-action='check_progress_results' data-analytics-position='lab_assessment_panel' description='Set up minimum instances' step_no='6'>
+Check my progress
+</ql-button>
+<p class='lab-assessment__step__score ql-title-small'>
+<span class='js-assessment-step-score-6'>
+</span>
+/ 20
+</p>
+</div>
+</div>
+
+<div class='lab-assessment__step'>
+<p class='lab-assessment__step__title ql-title-small' id='lab-assessment-step-title'>
+Create a function with concurrency
+</p>
+<div class='lab-assessment__step__action'>
+<ql-button aria-label='Check my progress for Create a function with concurrency' class='js-show-run-step-button' data-analytics-action='check_progress_results' data-analytics-position='lab_assessment_panel' description='Create a function with concurrency' step_no='7'>
+Check my progress
+</ql-button>
+<p class='lab-assessment__step__score ql-title-small'>
+<span class='js-assessment-step-score-7'>
+</span>
+/ 20
+</p>
+</div>
+</div>
+
+</div>
+<ql-drawer-container class='js-lab-state' data-analytics-payload='{&quot;label&quot;:&quot;Cloud Run Functions: Qwik Start&quot;,&quot;lab_name&quot;:&quot;Cloud Run Functions: Qwik Start&quot;,&quot;classroom_name&quot;:null,&quot;deployment&quot;:&quot;google-run&quot;}' data-credits='794.0' data-focus-id='45054' data-lab-duration='3600' data-parent='game' data-recaptcha-enabled id='lab-container'>
+<script src="https://www.recaptcha.net/recaptcha/api.js?render=6LeVI8IUAAAAAJNdox5eTkYrw9SbvhZ1TFyv3iHr"   ></script>
+        <script>
+          // Define function so that we can call it again later if we need to reset it
+          // This executes reCAPTCHA and then calls our callback.
+          function executeRecaptchaForStartLab() {
+            grecaptcha.ready(function() {
+              grecaptcha.execute('6LeVI8IUAAAAAJNdox5eTkYrw9SbvhZ1TFyv3iHr', {action: 'start_lab'}).then(function(token) {
+                setInputWithRecaptchaResponseTokenForStartLab('g-recaptcha-response-data-start-lab', token)
+              });
+            });
+          };
+          // Invoke immediately
+          executeRecaptchaForStartLab()
+
+          // Async variant so you can await this function from another async function (no need for
+          // an explicit callback function then!)
+          // Returns a Promise that resolves with the response token.
+          async function executeRecaptchaForStartLabAsync() {
+            return new Promise((resolve, reject) => {
+             grecaptcha.ready(async function() {
+                resolve(await grecaptcha.execute('6LeVI8IUAAAAAJNdox5eTkYrw9SbvhZ1TFyv3iHr', {action: 'start_lab'}))
+              });
+            })
+          };
+
+                  var setInputWithRecaptchaResponseTokenForStartLab = function(id, token) {
+          var element = document.getElementById(id);
+          if (element !== null) element.value = token;
+        }
+
+        </script>
+<input type="hidden" name="g-recaptcha-response-data[start_lab]" id="g-recaptcha-response-data-start-lab" data-sitekey="6LeVI8IUAAAAAJNdox5eTkYrw9SbvhZ1TFyv3iHr" class="g-recaptcha g-recaptcha-response "/>
+
+<ql-drawer id='terminal-drawer' slot='drawer'>
+<iframe allow='clipboard-read' class='terminal' id='embedded-resource'></iframe>
+</ql-drawer>
+<ql-drawer-content class='js-lab-wrapper' id='lab-content' slot='drawer-content'>
+<ql-drawer-container id='lab-content-container'>
+<ql-drawer-content id='lab-instructions' slot='drawer-content'>
+<div class='lab-content-container'>
+<div class='alert alert--fake js-alert'>
+<p class='alert__message js-alert-message' role='alert'></p>
+<ql-icon-button class='alert__close js-alert-close' icon='clear'></ql-icon-button>
+<iframe class='l-ie-iframe-fix' tabindex='-1'></iframe>
+</div>
+<div class='lab-content__renderable-instructions js-lab-content'>
+<ql-lab-header chips='[&quot;No cost&quot;,&quot;35 minutes&quot;,&quot;Introductory&quot;,&quot;Updated 2 days ago&quot;,&quot;ID: GSP1089&quot;]' class='js-lab-control-panel' connectionFiles='[]' currentPoints='0' labContentItems='[{&quot;id&quot;:&quot;step1&quot;,&quot;title&quot;:&quot;GSP1089&quot;},{&quot;id&quot;:&quot;step2&quot;,&quot;title&quot;:&quot;Overview&quot;},{&quot;id&quot;:&quot;step3&quot;,&quot;title&quot;:&quot;Setup and requirements&quot;},{&quot;id&quot;:&quot;step4&quot;,&quot;title&quot;:&quot;Task 1. Enable the APIs&quot;},{&quot;id&quot;:&quot;step5&quot;,&quot;title&quot;:&quot;Task 2. Create an HTTP function&quot;},{&quot;id&quot;:&quot;step6&quot;,&quot;title&quot;:&quot;Task 3. Create a Cloud Storage function&quot;},{&quot;id&quot;:&quot;step7&quot;,&quot;title&quot;:&quot;Task 4. Create a Cloud Audit Logs function&quot;},{&quot;id&quot;:&quot;step8&quot;,&quot;title&quot;:&quot;Task 5. Deploy different revisions&quot;},{&quot;id&quot;:&quot;step9&quot;,&quot;title&quot;:&quot;Task 6. Set up minimum instances&quot;},{&quot;id&quot;:&quot;step10&quot;,&quot;title&quot;:&quot;Task 7. Create a function with concurrency&quot;},{&quot;id&quot;:&quot;step11&quot;,&quot;title&quot;:&quot;Congratulations!&quot;}]' labControlButton='{&quot;disabled&quot;:false,&quot;pending&quot;:false,&quot;running&quot;:false}' labDetails='[]' labTimer='{&quot;ticking&quot;:false,&quot;secondsRemaining&quot;:3600,&quot;totalDurationSeconds&quot;:3600}' labTitle='Cloud Run Functions: Qwik Start' provisioning='false' provisioningSecondsRemaining='null' studentResources='[]' totalPoints='100'>
+<div slot='checkpoints'>
+<div class='lab-assessment__step'>
+<p class='lab-assessment__step__title ql-title-small' id='lab-assessment-step-title'>
+Create an HTTP function
+</p>
+<div class='lab-assessment__step__action'>
+<ql-button aria-label='Check my progress for Create an HTTP function' class='js-show-run-step-button' data-analytics-action='check_progress_results' data-analytics-position='lab_assessment_panel' description='Create an HTTP function' step_no='1'>
+Check my progress
+</ql-button>
+<p class='lab-assessment__step__score ql-title-small'>
+<span class='js-assessment-step-score-1'>
+</span>
+/ 10
+</p>
+</div>
+</div>
+
+</div>
+<div slot='checkpoints'>
+<div class='lab-assessment__step'>
+<p class='lab-assessment__step__title ql-title-small' id='lab-assessment-step-title'>
+Create a Cloud Storage function
+</p>
+<div class='lab-assessment__step__action'>
+<ql-button aria-label='Check my progress for Create a Cloud Storage function' class='js-show-run-step-button' data-analytics-action='check_progress_results' data-analytics-position='lab_assessment_panel' description='Create a Cloud Storage function' step_no='2'>
+Check my progress
+</ql-button>
+<p class='lab-assessment__step__score ql-title-small'>
+<span class='js-assessment-step-score-2'>
+</span>
+/ 10
+</p>
+</div>
+</div>
+
+</div>
+<div slot='checkpoints'>
+<div class='lab-assessment__step'>
+<p class='lab-assessment__step__title ql-title-small' id='lab-assessment-step-title'>
+Create a Cloud Audit Logs function
+</p>
+<div class='lab-assessment__step__action'>
+<ql-button aria-label='Check my progress for Create a Cloud Audit Logs function' class='js-show-run-step-button' data-analytics-action='check_progress_results' data-analytics-position='lab_assessment_panel' description='Create a Cloud Audit Logs function' step_no='3'>
+Check my progress
+</ql-button>
+<p class='lab-assessment__step__score ql-title-small'>
+<span class='js-assessment-step-score-3'>
+</span>
+/ 10
+</p>
+</div>
+</div>
+
+</div>
+<div slot='checkpoints'>
+<div class='lab-assessment__step'>
+<p class='lab-assessment__step__title ql-title-small' id='lab-assessment-step-title'>
+Create a VM instance
+</p>
+<div class='lab-assessment__step__action'>
+<ql-button aria-label='Check my progress for Create a VM instance' class='js-show-run-step-button' data-analytics-action='check_progress_results' data-analytics-position='lab_assessment_panel' description='Create a VM instance' step_no='4'>
+Check my progress
+</ql-button>
+<p class='lab-assessment__step__score ql-title-small'>
+<span class='js-assessment-step-score-4'>
+</span>
+/ 10
+</p>
+</div>
+</div>
+
+</div>
+<div slot='checkpoints'>
+<div class='lab-assessment__step'>
+<p class='lab-assessment__step__title ql-title-small' id='lab-assessment-step-title'>
+Deploy different revisions
+</p>
+<div class='lab-assessment__step__action'>
+<ql-button aria-label='Check my progress for Deploy different revisions' class='js-show-run-step-button' data-analytics-action='check_progress_results' data-analytics-position='lab_assessment_panel' description='Deploy different revisions' step_no='5'>
+Check my progress
+</ql-button>
+<p class='lab-assessment__step__score ql-title-small'>
+<span class='js-assessment-step-score-5'>
+</span>
+/ 20
+</p>
+</div>
+</div>
+
+</div>
+<div slot='checkpoints'>
+<div class='lab-assessment__step'>
+<p class='lab-assessment__step__title ql-title-small' id='lab-assessment-step-title'>
+Set up minimum instances
+</p>
+<div class='lab-assessment__step__action'>
+<ql-button aria-label='Check my progress for Set up minimum instances' class='js-show-run-step-button' data-analytics-action='check_progress_results' data-analytics-position='lab_assessment_panel' description='Set up minimum instances' step_no='6'>
+Check my progress
+</ql-button>
+<p class='lab-assessment__step__score ql-title-small'>
+<span class='js-assessment-step-score-6'>
+</span>
+/ 20
+</p>
+</div>
+</div>
+
+</div>
+<div slot='checkpoints'>
+<div class='lab-assessment__step'>
+<p class='lab-assessment__step__title ql-title-small' id='lab-assessment-step-title'>
+Create a function with concurrency
+</p>
+<div class='lab-assessment__step__action'>
+<ql-button aria-label='Check my progress for Create a function with concurrency' class='js-show-run-step-button' data-analytics-action='check_progress_results' data-analytics-position='lab_assessment_panel' description='Create a function with concurrency' step_no='7'>
+Check my progress
+</ql-button>
+<p class='lab-assessment__step__score ql-title-small'>
+<span class='js-assessment-step-score-7'>
+</span>
+/ 20
+</p>
+</div>
+</div>
+
+</div>
+</ql-lab-header>
+
+<div class='lab-preamble__ai_notice'>
+<ql-callout icon='spark' id='ai-notice-5347' severity='info'>
+<div slot='content'>
+This lab may incorporate AI tools to support your learning.
+</div>
+</ql-callout>
+</div>
+<div class='markdown-lab-instructions js-markdown-instructions' id='markdown-lab-instructions'>
+
+<h2 id="step1">GSP1089</h2>
+<img alt="Google Cloud self-paced labs" src="https://cdn.qwiklabs.com/dW94pPHsWo4RxbyHDUVE7oyXDZS3QNm40RnYsQ9Mf2o%3D" width="600">
+
+<h2 id="step2">Overview</h2>
+<p><a href="https://cloud.google.com/functions" target="_blank">Cloud Run functions</a> is Google Cloud's Functions-as-a-Service offering. It comes with an advanced feature set and is powered by <a href="https://cloud.google.com/run" target="_blank">Cloud Run</a> and <a href="https://cloud.google.com/eventarc/docs" target="_blank">Eventarc</a>, giving you more advanced control over performance and scalability, and more control around the functions runtime and triggers from over 90+ event sources.</p>
+<p>In this lab, you create Cloud Run functions that respond to HTTP calls, and get triggered by Cloud Storage events and Cloud Audit Logs. You also deploy multiple revisions of a Cloud Run function and explore new settings.</p>
+<h3>What's new?</h3>
+<p>This new version of Cloud Run functions provides an enhanced FaaS experience powered by Cloud Run, Cloud Build, Artifact Registry, and Eventarc.</p>
+<h4>Enhanced Infrastructure</h4>
+<ul>
+<li>
+<strong>Longer request processing:</strong> Run your Cloud Run functions longer than the 5 minute default, making it easier to run longer request workloads such as processing large streams of data from Cloud Storage or BigQuery. For HTTP functions, this is up to 60 minutes. For event-driven functions, this is currently up to 10 minutes.</li>
+<li>
+<strong>Larger instances:</strong> Take advantage of up to 16GB of RAM and 4 vCPUs on Cloud Run functions allowing larger in-memory, compute-intensive and more parallel workloads.</li>
+<li>
+<strong>Concurrency:</strong> Process up to 1000 concurrent requests with a single function instance, minimizing cold starts and improving latency when scaling.</li>
+<li>
+<strong>Minimum instances:</strong> Provide for pre-warmed instances to cut your cold starts and make sure the bootstrap time of your application does not impact the application performance.</li>
+<li>
+<strong>Traffic splitting:</strong> Support multiple versions of your functions, split traffic between different versions and roll your function back to a prior version.</li>
+</ul>
+<h4>Broader Event coverage and CloudEvents support</h4>
+<ul>
+<li>
+<strong>Eventarc Integration:</strong> Cloud Run functions now includes native support for Eventarc, which brings over <a href="https://cloud.google.com/eventarc/docs/reference/supported-events" target="_blank">125+ event sources</a> using Cloud Audit logs (BigQuery, Cloud SQL, Cloud Storage...), and of course Cloud Run functions still supports events from custom sources by publishing to Cloud Pub/Sub directly.</li>
+<li>
+<strong>CloudEvent format:</strong> All event-driven functions adhere to industry standard CloudEvents (<a href="http://cloudevents.io" target="_blank">cloudevents.io</a>), regardless of the source, to ensure a consistent developer experience. The payloads are sent via a structured CloudEvent with a <a href="https://cloud.google.com/eventarc/docs/cloudevents" target="_blank">cloudevent.data payload</a> and implement the CloudEvent standard.</li>
+</ul>
+<h3>Objectives</h3>
+<p>In this lab, you learn how to perform the following tasks:</p>
+<ul>
+<li>Write a function that responds to HTTP calls.</li>
+<li>Write a function that responds to Cloud Storage events.</li>
+<li>Write a function that responds to Cloud Audit Logs.</li>
+<li>Deploy multiple revisions of a Cloud Run function.</li>
+<li>Get rid of cold starts with minimum instances.</li>
+<li>Set up concurrency.</li>
+</ul>
+<h2 id="step3">Setup and requirements</h2>
+<h3>Before you click the Start Lab button</h3>
+<p>Read these instructions. Labs are timed and you cannot pause them. The timer, which starts when you click <strong>Start Lab</strong>, shows how long Google Cloud resources are made available to you.</p>
+<p>This hands-on lab lets you do the lab activities in a real cloud environment, not in a simulation or demo environment. It does so by giving you new, temporary credentials you use to sign in and access Google Cloud for the duration of the lab.</p>
+<p>To complete this lab, you need:</p>
+<ul>
+<li>Access to a standard internet browser (Chrome browser recommended).</li>
+</ul>
+<ql-warningbox>
+<strong>Note:</strong> Use an Incognito (recommended) or private browser window to run this lab. This prevents conflicts between your personal account and the student account, which may cause extra charges incurred to your personal account.
+</ql-warningbox>
+<ul>
+<li>Time to complete the lab—remember, once you start, you cannot pause a lab.</li>
+</ul>
+<ql-warningbox>
+<strong>Note:</strong> Use only the student account for this lab. If you use a different Google Cloud account, you may incur charges to that account.
+</ql-warningbox>
+
+<h3>How to start your lab and sign in to the Google Cloud console</h3>
+<ol>
+<li>
+<p>Click the <strong>Start Lab</strong> button. If you need to pay for the lab, a dialog opens for you to select your payment method.
+On the right is the <strong>Lab setup and access</strong> panel with the following:</p>
+<ul>
+<li>The <strong>Open Google Cloud console</strong> button</li>
+<li>The temporary credentials (username and password) that you must use for this lab</li>
+<li>Other information, if needed, to step through this lab</li>
+</ul>
+<p>Note that the lab timer is located near the top of the page, showing the remaining time.</p>
+</li>
+<li>
+<p>Click <strong>Open Google Cloud console</strong> (or right-click and select <strong>Open Link in Incognito Window</strong> if you are running the Chrome browser).</p>
+<p>The lab spins up resources, and then opens another tab that shows the Sign in page.</p>
+<p><strong><em>Tip:</em></strong> Arrange the tabs in separate windows, side-by-side.</p>
+<ql-infobox>
+<strong>Note: </strong>If you see the <strong>Choose an account</strong> dialog, click <strong>Use Another Account</strong>.        
+ </ql-infobox>
+</li>
+<li>
+<p>If necessary, copy the <strong>Username</strong> below and paste it into the <strong>Sign in</strong> dialog.</p>
+<ql-code-block nowrap templated="">
+ {{{user_0.username | "Username"}}}
+ </ql-code-block>
+<p>You can also find the Username in the <strong>Lab setup and access</strong> panel.</p>
+</li>
+<li>
+<p>Click <strong>Next</strong>.</p>
+</li>
+<li>
+<p>Copy the <strong>Password</strong> below and paste it into the <strong>Welcome</strong> dialog.</p>
+<ql-code-block nowrap templated="">
+ {{{user_0.password | "Password"}}}
+ </ql-code-block>
+<p>You can also find the Password in the <strong>Lab setup and access</strong> panel.</p>
+</li>
+<li>
+<p>Click <strong>Next</strong>.</p>
+<ql-infobox>
+<strong>Important: </strong>You must use the credentials the lab provides you. Do not use your Google Cloud account credentials. 
+ </ql-infobox>
+<ql-warningbox>
+<strong>Note: </strong>Using your own Google Cloud account for this lab may incur extra charges.
+ </ql-warningbox>
+</li>
+<li>
+<p>Click through the subsequent pages:</p>
+<ul>
+<li>Accept the terms and conditions.</li>
+<li>Do not add recovery options or two-factor authentication (because this is a temporary account).</li>
+<li>Do not sign up for free trials.</li>
+</ul>
+</li>
+</ol>
+<p>After a few moments, the Google Cloud console opens in this tab.</p>
+<ql-infobox>
+<strong>Note:</strong> To access Google Cloud products and services, click the <strong>Navigation menu</strong> or type the service or product name in the <strong>Search</strong> field.
+<img alt="Navigation menu icon and Search field" src="https://cdn.qwiklabs.com/9Fk8NYFp3quE9mF%2FilWF6%2FlXY9OUBi3UWtb2Ne4uXNU%3D">
+</ql-infobox>
+
+<h3>Activate Cloud Shell</h3>
+<p>Cloud Shell is a virtual machine that is loaded with development tools. It offers a persistent 5GB home directory and runs on the Google Cloud. Cloud Shell provides command-line access to your Google Cloud resources.</p>
+<ol>
+<li>
+<p>Click <strong>Activate Cloud Shell</strong> <img alt="Activate Cloud Shell icon" src="https://cdn.qwiklabs.com/ep8HmqYGdD%2FkUncAAYpV47OYoHwC8%2Bg0WK%2F8sidHquE%3D"> at the top of the Google Cloud console.</p>
+</li>
+<li>
+<p>Click through the following windows:</p>
+<ul>
+<li>Continue through the Cloud Shell information window.</li>
+<li>Authorize Cloud Shell to use your credentials to make Google Cloud API calls.</li>
+</ul>
+</li>
+</ol>
+<p>When you are connected, you are already authenticated, and the project is set to your <strong>Project_ID</strong>, <ql-variable key="project_0.project_id" placeholder="PROJECT_ID"></ql-variable>. The output contains a line that declares the <strong>Project_ID</strong> for this session:</p>
+<ql-code-block nowrap output="" templated="">
+Your Cloud Platform project in this session is set to {{{project_0.project_id | "PROJECT_ID"}}}
+</ql-code-block>
+<p><code>gcloud</code> is the command-line tool for Google Cloud. It comes pre-installed on Cloud Shell and supports tab-completion.</p>
+<ol start="3">
+<li>(Optional) You can list the active account name with this command:</li>
+</ol>
+<ql-code-block nowrap templated="">
+gcloud auth list
+</ql-code-block>
+<ol start="4">
+<li>Click <strong>Authorize</strong>.</li>
+</ol>
+<p><strong>Output:</strong></p>
+<ql-code-block nowrap output="" templated="">
+ACTIVE: *
+ACCOUNT: {{{user_0.username | "ACCOUNT"}}}
+
+To set the active account, run:
+    $ gcloud config set account `ACCOUNT`
+</ql-code-block>
+<ol start="5">
+<li>(Optional) You can list the project ID with this command:</li>
+</ol>
+<ql-code-block language="plaintext">
+gcloud config list project
+</ql-code-block>
+<p><strong>Output:</strong></p>
+<ql-code-block nowrap output="" templated="">
+[core]
+project = {{{project_0.project_id | "PROJECT_ID"}}}
+</ql-code-block>
+<ql-infobox>
+<strong>Note: </strong>For full documentation of <code>gcloud</code>, in Google Cloud, refer to <a href="https://cloud.google.com/sdk/gcloud" target="_blank">the gcloud CLI overview guide</a>.
+</ql-infobox>
+
+<h2 id="step4">Task 1. Enable the APIs</h2>
+<p>Before you create the Cloud Run functions, you need to enable the relevant APIs.</p>
+<ul>
+<li>Execute the following command to enable all the necessary services.</li>
+</ul>
+<ql-code-block nowrap templated="">
+gcloud services enable \
+  artifactregistry.googleapis.com \
+  cloudfunctions.googleapis.com \
+  cloudbuild.googleapis.com \
+  eventarc.googleapis.com \
+  run.googleapis.com \
+  logging.googleapis.com \
+  pubsub.googleapis.com
+</ql-code-block>
+<h3>Enable Gemini Code Assist in the Cloud Shell IDE</h3>
+<p>You can use Gemini Code Assist in an integrated development environment (IDE) such as Cloud Shell to receive guidance on code or solve problems with your code. Before you can start using Gemini Code Assist, you need to enable it.</p>
+<ol>
+<li>In Cloud Shell, enable the <strong>Gemini for Google Cloud</strong> API with the following command:</li>
+</ol>
+<ql-code-block templated="">
+gcloud services enable cloudaicompanion.googleapis.com
+</ql-code-block>
+<ol start="2">
+<li>Click <strong>Open Editor</strong> on the Cloud Shell toolbar.</li>
+</ol>
+<ql-infobox><strong>Note: </strong>To open the Cloud Shell Editor, click <b>Open Editor</b> on the Cloud Shell toolbar. You can switch between Cloud Shell and the code Editor by clicking <b>Open Editor</b> or <b>Open Terminal</b>, as required.</ql-infobox>
+<ol start="3">
+<li>
+<p>Click <strong>Cloud Code - No Project</strong> in the status bar at the bottom of the screen.</p>
+</li>
+<li>
+<p>Authorize the plugin if necessary. If a project is not automatically selected, click <strong>Select a Google Cloud Project</strong>, and choose <ql-variable key="project_0.project_id" placeholder="Project ID"></ql-variable>.</p>
+</li>
+<li>
+<p>Verify that your Google Cloud project (<ql-variable key="project_0.project_id" placeholder="Project ID"></ql-variable>) displays in the Cloud Code status message in the status bar.</p>
+</li>
+</ol>
+
+<h2 id="step5">Task 2. Create an HTTP function</h2>
+<p>For the first function, you create an <strong>authenticated</strong> Node.js function that responds to HTTP requests, and use a 10 minute timeout to showcase how a function can have more time to respond to HTTP requests.</p>
+<h3>Create</h3>
+<ol>
+<li>In the Cloud Shell terminal, run the following command to create the folder and files for the app and navigate to the folder:</li>
+</ol>
+<ql-code-block nowrap templated="">
+mkdir ~/hello-http &amp;&amp; cd $_
+touch index.js &amp;&amp; touch package.json
+</ql-code-block>
+<ol start="2">
+<li>
+<p>Click the <strong>Open Editor</strong> button on the toolbar of Cloud Shell.</p>
+</li>
+<li>
+<p>Add the following code to the <code>hello-http/index.js</code> file that simply responds to HTTP requests:</p>
+</li>
+</ol>
+<ql-code-block nowrap templated="">
+const functions = require('@google-cloud/functions-framework');
+
+functions.http('helloWorld', (req, res) =&gt; {
+  res.status(200).send('HTTP with Node.js in GCF 2nd gen!');
+});
+</ql-code-block>
+<ol start="4">
+<li>Add the following content to the <code>hello-http/package.json</code> file to specify the dependencies.</li>
+</ol>
+<ql-code-block nowrap templated="">
+{
+  "name": "nodejs-functions-gen2-codelab",
+  "version": "0.0.1",
+  "main": "index.js",
+  "dependencies": {
+    "@google-cloud/functions-framework": "^2.0.0"
+  }
+}
+</ql-code-block>
+<ol start="5">
+<li>
+<p>In the file Explorer, open the <code>index.js</code> file. This action enables Gemini Code Assist, as indicated by the presence of the <img alt="Gemini Code Assist: Smart Actions" src="https://cdn.qwiklabs.com/gOZl64uNZDcpgv888NgM95e8hoizE%2B8%2BMczF%2FmWfw3Y%3D"> icon in the upper-right corner of the editor.</p>
+</li>
+<li>
+<p>Click the <strong>Gemini Code Assist: Smart Actions</strong> <img alt="Gemini Code Assist: Smart Actions" src="https://cdn.qwiklabs.com/gOZl64uNZDcpgv888NgM95e8hoizE%2B8%2BMczF%2FmWfw3Y%3D"> icon and select <strong>Explain this</strong>.</p>
+</li>
+<li>
+<p>Gemini Code Assist opens a chat pane with the prefilled prompt of <code>Explain this</code>. In the inline text box of the Code Assist chat, replace the prefilled prompt with the following, and click <strong>Send</strong>:</p>
+</li>
+</ol>
+<ql-code-block language="text" templated="">
+You are an expert Cloud Developer at Cymbal AI. A new team member is unfamiliar with this Cloud Function implementation. Explain the "index.js" and "package.json" files within the "hello-http" folder in detail, breaking down their key components used in the application code.
+
+For the suggested improvements, don't update these files.
+</ql-code-block>
+<p>Detailed explanations for the <code>index.js</code> and <code>package.json</code> code appears in the <strong>Gemini Code Assist</strong> chat.</p>
+<h3>Deploy</h3>
+<ol>
+<li>In the Cloud Shell terminal, run the following command to deploy the function and enter <code>y</code> for the <strong>unauthenticated invocations</strong> pop-up:</li>
+</ol>
+<ql-code-block nowrap templated="">
+gcloud functions deploy nodejs-http-function \
+  --gen2 \
+  --runtime nodejs22 \
+  --entry-point helloWorld \
+  --source . \
+  --region {{{project_0.default_region|Region}}} \
+  --trigger-http \
+  --timeout 600s \
+  --max-instances 1
+</ql-code-block>
+<ql-warningbox>
+<b>Note:</b> If you get a <code>permissions error</code>, please wait a few minutes and try the deployment again. It takes a few minutes for the APIs to be enabled.
+</ql-warningbox>
+<p>Although not strictly necessary for this step, there is a timeout of 600 seconds. This allows the function to have a longer timeout to respond to HTTP requests.</p>
+<ol start="2">
+<li>Once the function is deployed, in the search bar enter <strong>Cloud Run functions</strong>, and click on the result; you are redirected to the <strong>Cloud Run</strong> console. Verify the function was deployed successfully.</li>
+</ol>
+<p><img alt="verify function was deployed" src="https://cdn.qwiklabs.com/6sZ4ea9KieO27cTdCXUjDYQ3eaEiSP9RBOVpTjOAz1E%3D"></p>
+<h3>Test</h3>
+<ul>
+<li>Test the function with the following command:</li>
+</ul>
+<ql-code-block nowrap templated="">
+gcloud functions call nodejs-http-function \
+  --gen2 --region {{{project_0.default_region|Region}}}
+</ql-code-block>
+<p>You should see the following message as a response:</p>
+<ql-code-block nowrap output="">
+HTTP with Node.js in GCF 2nd gen!
+</ql-code-block>
+<p>Click <strong>Check my progress</strong> to verify the objective.
+<ql-activity-tracking step="1">
+Create an HTTP function
+</ql-activity-tracking></p>
+<h2 id="step6">Task 3. Create a Cloud Storage function</h2>
+<p>In this section, you create a Node.js function that responds to events from a Cloud Storage bucket.</p>
+<h3>Set up</h3>
+<ul>
+<li>To use Cloud Storage functions, first run the following code to grant the <code>pubsub.publisher</code> IAM role to the Cloud Storage service account:</li>
+</ul>
+<ql-code-block nowrap templated="">
+PROJECT_NUMBER=$(gcloud projects list --filter="project_id:{{{ project_0.project_id | PROJECT_ID }}}" --format='value(project_number)')
+SERVICE_ACCOUNT=$(gsutil kms serviceaccount -p $PROJECT_NUMBER)
+
+gcloud projects add-iam-policy-binding {{{ project_0.project_id | PROJECT_ID }}} \
+  --member serviceAccount:$SERVICE_ACCOUNT \
+  --role roles/pubsub.publisher
+</ql-code-block>
+<h3>Create</h3>
+<ol>
+<li>Run the following command to create the folder and files for the app, and navigate to the folder:</li>
+</ol>
+<ql-code-block nowrap templated="">
+mkdir ~/hello-storage &amp;&amp; cd $_
+touch index.js &amp;&amp; touch package.json
+</ql-code-block>
+<ol start="2">
+<li>
+<p>Click the <strong>Open Editor</strong> button on the toolbar of Cloud Shell.</p>
+</li>
+<li>
+<p>Add the following code to the <code>hello-storage/index.js</code> file that simply responds to Cloud Storage events:</p>
+</li>
+</ol>
+<ql-code-block nowrap templated="">
+const functions = require('@google-cloud/functions-framework');
+
+functions.cloudEvent('helloStorage', (cloudevent) =&gt; {
+  console.log('Cloud Storage event with Node.js in GCF 2nd gen!');
+  console.log(cloudevent);
+});
+</ql-code-block>
+<ol start="4">
+<li>Add the following content to the <code>hello-storage/package.json</code> file to specify the dependencies:</li>
+</ol>
+<ql-code-block nowrap templated="">
+{
+  "name": "nodejs-functions-gen2-codelab",
+  "version": "0.0.1",
+  "main": "index.js",
+  "dependencies": {
+    "@google-cloud/functions-framework": "^2.0.0"
+  }
+}
+</ql-code-block>
+<ol start="5">
+<li>
+<p>In the file Explorer, open the <code>index.js</code> file within the "hello-storage" folder. This action enables Gemini Code Assist, as indicated by the presence of the <img alt="Gemini Code Assist: Smart Actions" src="https://cdn.qwiklabs.com/gOZl64uNZDcpgv888NgM95e8hoizE%2B8%2BMczF%2FmWfw3Y%3D"> icon in the upper-right corner of the editor.</p>
+</li>
+<li>
+<p>Click the <strong>Gemini Code Assist: Smart Actions</strong> <img alt="Gemini Code Assist: Smart Actions" src="https://cdn.qwiklabs.com/gOZl64uNZDcpgv888NgM95e8hoizE%2B8%2BMczF%2FmWfw3Y%3D"> icon and select <strong>Explain this</strong>.</p>
+</li>
+<li>
+<p>Gemini Code Assist opens a chat pane with the prefilled prompt of <code>Explain this</code>. In the inline text box of the Code Assist chat, replace the prefilled prompt with the following, and click <strong>Send</strong>:</p>
+</li>
+</ol>
+<ql-code-block language="text" templated="">
+You are an expert Cloud Developer at Cymbal AI. A new team member is unfamiliar with this Cloud Function implementation. Explain the "index.js" and "package.json" files within the "hello-storage" folder in detail, breaking down their key components used in the application code.
+
+For the suggested improvements, don't update these files.
+</ql-code-block>
+<p>Detailed explanations for the <code>index.js</code> and <code>package.json</code> code appears in the <strong>Gemini Code Assist</strong> chat.</p>
+<h3>Deploy</h3>
+<ol>
+<li>First, run the following command to create a Cloud Storage bucket to use for creating events:</li>
+</ol>
+<ql-code-block nowrap templated="">
+BUCKET="gs://gcf-gen2-storage-{{{ project_0.project_id | PROJECT_ID }}}"
+gsutil mb -l {{{project_0.default_region|Region}}} $BUCKET
+</ql-code-block>
+<ol start="2">
+<li>Run the following command to deploy the function:</li>
+</ol>
+<ql-code-block nowrap templated="">
+gcloud functions deploy nodejs-storage-function \
+  --gen2 \
+  --runtime nodejs22 \
+  --entry-point helloStorage \
+  --source . \
+  --region {{{project_0.default_region|Region}}} \
+  --trigger-bucket $BUCKET \
+  --trigger-location {{{project_0.default_region|Region}}} \
+  --max-instances 1
+</ql-code-block>
+<ql-warningbox>
+<b>Note:</b> As before, if you get a <code>permissions error</code>, please wait a few minutes and try the deployment again. It can take a few minutes for the APIs to be enabled.
+</ql-warningbox>
+<ol start="3">
+<li>Once the function is deployed, verify that you can see it under the <strong>Cloud Run</strong> console.</li>
+</ol>
+<p><img alt="two functions" src="https://cdn.qwiklabs.com/JL6%2FM88FSKXcP4uAkBzK%2B0BF9cC99qY5VWLZA2BiN5w%3D"></p>
+<h3>Test</h3>
+<ol>
+<li>Run the following command that uploads a file to the bucket to test the function:</li>
+</ol>
+<ql-code-block nowrap templated="">
+echo "Hello World" &gt; random.txt
+gsutil cp random.txt $BUCKET/random.txt
+</ql-code-block>
+<ol start="2">
+<li>Run the following command. You should see the received CloudEvent in the logs:</li>
+</ol>
+<ql-code-block nowrap templated="">
+gcloud functions logs read nodejs-storage-function \
+  --region {{{project_0.default_region|Region}}} --gen2 --limit=100 --format "value(log)"
+</ql-code-block>
+<ql-infobox>
+<b>Note:</b> It may take a minute to generate logs.
+</ql-infobox>
+<p>You should see output similar to the following.</p>
+<p><strong>Output:</strong></p>
+<ql-code-block nowrap output="">
+}
+  traceparent: '00-c74cb472d1e78f7225b6f617a31d9c08-96f0380bb62be2c1-01'
+  },
+    etag: 'CKOx1L3wofoCEAE='
+    crc32c: 'R1jUOQ==',
+    mediaLink: 'https://storage.googleapis.com/download/storage/v1/b/gcf-gen2-storage-qwiklabs-gcp-00-101b4b9ca9bb/o/random.txt?generation=1663625646643363&amp;alt=media',
+    md5Hash: '5Z/5eUEET4XfUpfhwwLSYA==',
+    size: '12',
+    timeStorageClassUpdated: '2022-09-19T22:14:06.657Z',
+    storageClass: 'STANDARD',
+    updated: '2022-09-19T22:14:06.657Z',
+    timeCreated: '2022-09-19T22:14:06.657Z',
+    contentType: 'text/plain',
+    metageneration: '1',
+    generation: '1663625646643363',
+    bucket: 'gcf-gen2-storage-qwiklabs-gcp-00-101b4b9ca9bb',
+    name: 'random.txt',
+    selfLink: 'https://www.googleapis.com/storage/v1/b/gcf-gen2-storage-qwiklabs-gcp-00-101b4b9ca9bb/o/random.txt',
+    id: 'gcf-gen2-storage-qwiklabs-gcp-00-101b4b9ca9bb/random.txt/1663625646643363',
+    kind: 'storage#object',
+  data: {
+  bucket: 'gcf-gen2-storage-qwiklabs-gcp-00-101b4b9ca9bb',
+  time: '2022-09-19T22:14:06.657124Z',
+  subject: 'objects/random.txt',
+  type: 'google.cloud.storage.object.v1.finalized',
+  specversion: '1.0',
+  source: '//storage.googleapis.com/projects/_/buckets/gcf-gen2-storage-qwiklabs-gcp-00-101b4b9ca9bb',
+  id: '5693030851428996',
+{
+Cloud Storage event with Node.js in GCF 2nd gen!
+</ql-code-block>
+<p>Click <strong>Check my progress</strong> to verify the objective.
+<ql-activity-tracking step="2">
+Create a Cloud Storage function
+</ql-activity-tracking></p>
+<h2 id="step7">Task 4. Create a Cloud Audit Logs function</h2>
+<p>In this section, you create a Node.js function that receives a <a href="https://cloud.google.com/logging/docs/audit" target="_blank">Cloud Audit Log</a> event when a Compute Engine VM instance is created. In response, it adds a label to the newly created VM, specifying the creator of the VM.</p>
+<h3>Determine newly created Compute Engine VMs</h3>
+<p>Compute Engine emits 2 Audit Logs when a VM is created.</p>
+<p>The first one is emitted at the beginning of the VM creation and looks like this:</p>
+<p><img alt="audit log 1" src="https://cdn.qwiklabs.com/qHSG8p8wtqFWTgj3TLrB15M59avOo0XZ8HEVjSc2j5U%3D"></p>
+<p>The second one is emitted after the VM creation and looks like this:</p>
+<p><img alt="audit log 2" src="https://cdn.qwiklabs.com/VM8dvwhzbz4ZnShGiS%2FRAdhic8y4SXJMLyb9In5Gze4%3D"></p>
+<p>Notice the operation field with the <code>first: true</code> and <code>last: true</code> values. The second Audit Log contains all the information you need to label an instance, therefore you use the <code>last: true</code> flag to detect it in Cloud Run functions.</p>
+<h3>Set up</h3>
+<p>To use Cloud Audit Log functions, you must enable Audit Logs for Eventarc. You also need to use a service account with the <code>eventarc.eventReceiver</code> role.</p>
+<ol>
+<li>From the Navigation menu, go to <strong>IAM &amp; Admin</strong> &gt; <strong>Audit Logs</strong>.</li>
+</ol>
+<ql-infobox>
+<b>Note:</b> you can ignore the missing <code>resourcemanager.folders.getIamPolicy</code> permission warning.
+</ql-infobox>
+<ol start="2">
+<li>
+<p>Find the <strong>Compute Engine API</strong> and click the checkbox next to it. If you are unable to find the API, search for it on the next page.</p>
+</li>
+<li>
+<p>On the info pane on the right, select the checkboxes for the <strong>Admin Read</strong>, <strong>Data Read</strong>, and <strong>Data Write</strong> log types, then click <strong>Save</strong>.</p>
+</li>
+</ol>
+<p><img alt="check admin read, data read, data write" src="https://cdn.qwiklabs.com/pSeTB3u5RH5TaSsE6gExLGeiKvMhma30OZsFmPov%2BuQ%3D"></p>
+<ol start="4">
+<li>Grant the default Compute Engine service account the <code>eventarc.eventReceiver</code> IAM role:</li>
+</ol>
+<ql-code-block nowrap templated="">
+gcloud projects add-iam-policy-binding {{{ project_0.project_id | PROJECT_ID }}} \
+  --member serviceAccount:$PROJECT_NUMBER-compute@developer.gserviceaccount.com \
+  --role roles/eventarc.eventReceiver
+</ql-code-block>
+<h3>Get the code</h3>
+<ol>
+<li>Run the following code to clone the repo that contains the application:</li>
+</ol>
+<ql-code-block nowrap templated="">
+cd ~
+git clone https://github.com/GoogleCloudPlatform/eventarc-samples.git
+</ql-code-block>
+<ol start="2">
+<li>
+<p>Click the <strong>Open Editor</strong> button on the toolbar of Cloud Shell.</p>
+</li>
+<li>
+<p>In the file Explorer, navigate to <strong>eventarc-samples</strong> &gt; <strong>gce-vm-labeler</strong> &gt; <strong>gcf</strong> &gt; <strong>nodejs</strong> &gt; <strong>index.js</strong>.</p>
+</li>
+<li>
+<p>Open the <code>index.js</code> file. This action enables Gemini Code Assist, as indicated by the presence of the <img alt="Gemini Code Assist: Smart Actions" src="https://cdn.qwiklabs.com/gOZl64uNZDcpgv888NgM95e8hoizE%2B8%2BMczF%2FmWfw3Y%3D"> icon in the upper-right corner of the editor.</p>
+</li>
+<li>
+<p>Click the <strong>Gemini Code Assist: Smart Actions</strong> <img alt="Gemini Code Assist: Smart Actions" src="https://cdn.qwiklabs.com/gOZl64uNZDcpgv888NgM95e8hoizE%2B8%2BMczF%2FmWfw3Y%3D"> icon and select <strong>Explain this</strong>.</p>
+</li>
+<li>
+<p>Gemini Code Assist opens a chat pane with the prefilled prompt of <code>Explain this</code>. In the inline text box of the Code Assist chat, replace the prefilled prompt with the following, and click <strong>Send</strong>:</p>
+</li>
+</ol>
+<ql-code-block language="text" templated="">
+You are an expert Cloud Developer at Cymbal AI. A new team member is unfamiliar with this Cloud Function implementation. Explain the "index.js" file in detail, breaking down its key components used in the application code.
+
+For the suggested improvements, don't update the file.
+</ql-code-block>
+<p>The <a href="https://github.com/GoogleCloudPlatform/eventarc-samples/blob/main/gce-vm-labeler/gcf/nodejs/index.js" target="_blank"><code>index.js</code></a> file contains the application code that receives the Audit Log wrapped into a CloudEvent. It then extracts the Compute Engine VM instance details and sets a label on the VM instance. Feel free to study <a href="https://github.com/GoogleCloudPlatform/eventarc-samples/blob/main/gce-vm-labeler/gcf/nodejs/index.js" target="_blank"><code>index.js</code></a> in more detail on your own.</p>
+<p>Detailed explanations for the <code>index.js</code> code appears in the <strong>Gemini Code Assist</strong> chat.</p>
+<h3>Deploy</h3>
+<ol>
+<li>In the Cloud Shell terminal, run the following command to navigate to the app directory:</li>
+</ol>
+<ql-code-block nowrap templated="">
+cd ~/eventarc-samples/gce-vm-labeler/gcf/nodejs
+</ql-code-block>
+<ol start="2">
+<li>Run the following command to deploy the function with <code>gcloud</code> as before. Notice how the function is filtering on Audit Logs for Compute Engine insertions with the <code>--trigger-event-filters</code> flag:</li>
+</ol>
+<ql-code-block nowrap templated="">
+gcloud functions deploy gce-vm-labeler \
+  --gen2 \
+  --runtime nodejs22 \
+  --entry-point labelVmCreation \
+  --source . \
+  --region {{{project_0.default_region|Region}}} \
+  --trigger-event-filters="type=google.cloud.audit.log.v1.written,serviceName=compute.googleapis.com,methodName=beta.compute.instances.insert" \
+  --trigger-location {{{project_0.default_region|Region}}} \
+  --max-instances 1
+</ql-code-block>
+<ql-infobox>
+<b>Note</b>: Although your Audit Log function trigger is created immediately, it can take up to 10 minutes for triggers to be fully functional.
+</ql-infobox>
+<p>Click <strong>Check my progress</strong> to verify the objective.
+<ql-activity-tracking step="3">
+Create a Cloud Audit Logs function
+</ql-activity-tracking></p>
+<h3>Test</h3>
+<p>To test your Audit Log function, you need to create a Compute Engine VM in the Cloud console. (You can also create VMs with <code>gcloud</code> but it does not seem to generate Audit Logs.)</p>
+<ol>
+<li>
+<p>From the Navigation menu, go to <strong>Compute Engine &gt; VM instances</strong>.</p>
+</li>
+<li>
+<p>Click <strong>Create Instance</strong>, set the instance <strong>Name</strong> as <strong>instance-1</strong> and the <strong>Zone</strong> as <ql-variable key="project_0.default_zone" placeholder=""></ql-variable>.</p>
+</li>
+<li>
+<p>Leave all of the other fields as their defaults and click <strong>Create</strong>.</p>
+</li>
+</ol>
+<p>Once the VM creation completes, you should see the added <code>creator</code> label on the VM in the Cloud console in the <strong>Basic information</strong> section.</p>
+<p><img alt="creator label" src="https://cdn.qwiklabs.com/%2FiLfq8g1pAkZKTawwktH9kVMFTfAtjZeD94FbdsIsw4%3D"></p>
+<ol start="4">
+<li>Verify using the following command:</li>
+</ol>
+<ql-code-block nowrap templated="">
+gcloud compute instances describe instance-1 --zone {{{project_0.default_zone | "Zone"}}}
+</ql-code-block>
+<p>You should see the label in the output like in the following example.</p>
+<p><strong>Output example:</strong></p>
+<ql-code-block nowrap output="">
+...
+labelFingerprint: ULU6pAy2C7s=
+labels:
+  creator: student-02-19b599a0f901
+...
+</ql-code-block>
+<p>Click <strong>Check my progress</strong> to verify the objective.
+<ql-activity-tracking step="4">
+Create a VM instance
+</ql-activity-tracking></p>
+<ol start="5">
+<li>Run the following command to delete the VM. Type <code>Y</code>, when prompted, to confirm.</li>
+</ol>
+<ql-code-block nowrap templated="">
+gcloud compute instances delete instance-1 --zone {{{project_0.default_zone | "Zone"}}}
+</ql-code-block>
+<h2 id="step8">Task 5. Deploy different revisions</h2>
+<p>Cloud Run functions supports multiple revisions of your functions, splitting traffic between different revisions, and rolling your function back to a prior version. In this section, you deploy two revisions of your Cloud Run function.</p>
+<h3>Create</h3>
+<ol>
+<li>Run the following command to create the folder and files for the app and navigate to the folder:</li>
+</ol>
+<ql-code-block nowrap templated="">
+mkdir ~/hello-world-colored &amp;&amp; cd $_
+touch main.py
+touch requirements.txt
+</ql-code-block>
+<ol start="2">
+<li>Add the following code to the <code>hello-world-colored/main.py</code> file with a Python function that reads a color environment variable and responds with <code>Hello World</code> in that background color:</li>
+</ol>
+<ql-code-block nowrap templated="">
+import os
+
+color = os.environ.get('COLOR')
+
+def hello_world(request):
+    return f'&lt;body style="background-color:{color}"&gt;&lt;h1&gt;Hello World!&lt;/h1&gt;&lt;/body&gt;'
+</ql-code-block>
+<h3>Deploy</h3>
+<ol>
+<li>Run the following command to deploy the first revision of the function with an orange background:</li>
+</ol>
+<ql-code-block nowrap templated="">
+COLOR=orange
+gcloud functions deploy hello-world-colored \
+  --gen2 \
+  --runtime python311 \
+  --entry-point hello_world \
+  --source . \
+  --region {{{project_0.default_region|Region}}} \
+  --trigger-http \
+  --allow-unauthenticated \
+  --update-env-vars COLOR=$COLOR \
+  --max-instances 1
+</ql-code-block>
+<p>At this point, if you test the function by viewing the HTTP trigger (the URI output of the previously executed deployment command) in your browser, you should see <code>Hello World</code> with an orange background:</p>
+<p><img alt="orange hello world" src="https://cdn.qwiklabs.com/3WNBe97ARMDXFdVHomB5BADvbszuE7KXA8rSacHUOLk%3D"></p>
+<ol start="2">
+<li>
+<p>Navigate to the <strong>Cloud Run functions</strong> page, you are redirected to the <strong>Cloud Run</strong> console; click the <strong>hello-world-colored</strong> function.</p>
+</li>
+<li>
+<p>Click <strong>Edit &amp; Deploy New Revision</strong>.</p>
+</li>
+<li>
+<p>Leave everything as their defaults, scroll down, select the <strong>Variables &amp; Secrets</strong> tab. In the <strong>Environment Variables</strong> section, update the <strong>COLOR</strong> environment variable to <code>yellow</code>.</p>
+</li>
+</ol>
+<p><img alt="function revision" src="https://cdn.qwiklabs.com/3MsPocnJEaIfrGUNPVz%2Bqf4eAJnZHd6HPAn1BBsMvS0%3D"></p>
+<ol start="5">
+<li>Click <strong>Deploy</strong>.</li>
+</ol>
+<p>Since this is the latest revision, if you test the function, you should see <code>Hello World</code> with a yellow background:</p>
+<p><img alt="yellow hello world" src="https://cdn.qwiklabs.com/xoe%2BB97W092RvG9fdH%2B4EPUu4V%2BJFqm39DW38IAH32k%3D"></p>
+<p>Click <strong>Check my progress</strong> to verify the objective.
+<ql-activity-tracking step="5">
+Deploy different revisions
+</ql-activity-tracking></p>
+<h2 id="step9">Task 6. Set up minimum instances</h2>
+<p>In Cloud Run functions, one can specify a minimum number of function instances to be kept warm and ready to serve requests. This is useful in limiting the number of cold starts. In this section, you deploy a function with slow initialization. You observe the cold start problem. Then, you deploy the function with the minimum instance value set to 1 to get rid of the cold start.</p>
+<h3>Create</h3>
+<ol>
+<li>Run the following command to create the folder and files for the app and navigate to the folder:</li>
+</ol>
+<ql-code-block nowrap templated="">
+mkdir ~/min-instances &amp;&amp; cd $_
+touch main.go
+touch go.mod
+</ql-code-block>
+<ol start="2">
+<li>Add the following code to the <code>min-instances/main.go</code> file. This Go service has an <code>init</code> function that sleeps for 10 seconds to simulate a long initialization. It also has a <code>HelloWorld</code> function that responds to HTTP calls:</li>
+</ol>
+<ql-code-block nowrap templated="">
+package p
+
+import (
+        "fmt"
+        "net/http"
+        "time"
+)
+
+func init() {
+        time.Sleep(10 * time.Second)
+}
+
+func HelloWorld(w http.ResponseWriter, r *http.Request) {
+        fmt.Fprint(w, "Slow HTTP Go in GCF 2nd gen!")
+}
+</ql-code-block>
+<ol start="3">
+<li>Add the following code to the <code>min-instances/go.mod</code> file. This specifies the module path and Go language version:</li>
+</ol>
+<ql-code-block nowrap templated="">
+module example.com/mod
+
+go 1.23
+</ql-code-block>
+<h3>Deploy</h3>
+<ol>
+<li>Run the following command to deploy the first revision of the function with the default minimum instance value of zero:</li>
+</ol>
+<ql-code-block nowrap templated="">
+gcloud functions deploy slow-function \
+  --gen2 \
+  --runtime go123 \
+  --entry-point HelloWorld \
+  --source . \
+  --region {{{project_0.default_region|Region}}} \
+  --trigger-http \
+  --allow-unauthenticated \
+  --max-instances 4
+</ql-code-block>
+<ol start="2">
+<li>Test the function with this command:</li>
+</ol>
+<ql-code-block nowrap templated="">
+gcloud functions call slow-function \
+  --gen2 --region {{{project_0.default_region|Region}}}
+</ql-code-block>
+<p>You should observe a 10 second delay (cold start) on the first call and then see the message. Subsequent calls should return immediately.</p>
+<ql-code-block nowrap output="">
+Slow HTTP Go in GCF 2nd gen!
+</ql-code-block>
+<h3>Set minimum instances</h3>
+<p>To get rid of the cold start on the first request, redeploy the function with the <code>--min-instances</code> flag set to 1 as follows:</p>
+<ol>
+<li>
+<p>Navigate to the <strong>Cloud Run</strong> page in the console and click the <strong>slow-function</strong> service.</p>
+</li>
+<li>
+<p>Click <strong>Edit &amp; Deploy New Revision</strong>.</p>
+</li>
+<li>
+<p>Under the <strong>Revision scaling</strong> section, set <strong>Minimum number of instances</strong> to <code>1</code> and <strong>Maximum number of instances</strong> to <code>4</code>.</p>
+</li>
+<li>
+<p>Leave the rest of the fields as their defaults and click <strong>Deploy</strong>.</p>
+</li>
+</ol>
+<h3>Test</h3>
+<ul>
+<li>Run the following command to test the function again:</li>
+</ul>
+<ql-code-block nowrap templated="">
+gcloud functions call slow-function \
+  --gen2 --region {{{project_0.default_region|Region}}}
+</ql-code-block>
+<p>You should not see the 10 second delay anymore in the first request. The cold start problem for the first invocation (after a long time without) is gone, thanks to minimum instances! Refer to the <a href="https://cloud.google.com/run/docs/configuring/min-instances" target="_blank">using minimum instances</a> documentation for more information.</p>
+<p>Click <strong>Check my progress</strong> to verify the objective.
+<ql-activity-tracking step="6">
+Set up minimum instances
+</ql-activity-tracking></p>
+<h2 id="step10">Task 7. Create a function with concurrency</h2>
+<p>In Cloud Run functions, a function instance handles one concurrent request by default but you can specify the number of concurrent requests that can be processed simultaneously by an instance. This can also be useful in preventing cold starts because a new function instance does not need to be created for every parallel request.</p>
+<p>In this section, you use the function with slow initialization from the previous step. You send it 10 requests and observe the cold start problem again as new function instances need to be created to handle the requests.</p>
+<p>To fix the cold-start problem, you deploy another function with a concurrency value of 100. You observe that the 10 requests now do not cause the cold start problem and a single function instance can handle all of the requests.</p>
+<h3>Test without concurrency</h3>
+<ol>
+<li>Use the following Install command to install <code>hey</code> in the Cloud Shell:</li>
+</ol>
+<ql-code-block nowrap templated="">
+sudo apt install hey
+</ql-code-block>
+<ol start="2">
+<li>Run the following command to get the URL of the function and save it as an environment variable:</li>
+</ol>
+<ql-code-block nowrap templated="">
+SLOW_URL=$(gcloud functions describe slow-function --region {{{project_0.default_region|Region}}} --gen2 --format="value(serviceConfig.uri)")
+</ql-code-block>
+<ol start="3">
+<li>Use an open source benchmarking tool called <a href="https://github.com/rakyll/hey" target="_blank"><code>hey</code></a> to send 10 concurrent requests to the slow function.</li>
+</ol>
+<ql-code-block nowrap templated="">
+hey -n 10 -c 10 $SLOW_URL
+</ql-code-block>
+<p>You should see in the output of <code>hey</code> that some requests are taking long.</p>
+<p><strong>Output:</strong></p>
+<ql-code-block nowrap output="">
+Summary:
+  Total:        10.9053 secs
+  Slowest:      10.9048 secs
+  Fastest:      0.4439 secs
+  Average:      9.7930 secs
+  Requests/sec: 0.9170
+
+  Total data:   310 bytes
+  Size/request: 31 bytes
+
+Response time histogram:
+  0.444 [1]     |■■■■
+  1.490 [0]     |
+  2.536 [0]     |
+  3.582 [0]     |
+  4.628 [0]     |
+  5.674 [0]     |
+  6.720 [0]     |
+  7.767 [0]     |
+  8.813 [0]     |
+  9.859 [0]     |
+  10.905 [9]    |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■
+</ql-code-block>
+<p>This is because more function instances are being created to handle the requests. If you check the active instances count for the function, you should also see that more than one instance was created as some point and these are causing the cold start problem.</p>
+<p><img alt="active instances graph" src="https://cdn.qwiklabs.com/NJLjn6N4cjhCCEUbCkKBAYFxQP0wCMjE7L5Yr1VYqfI%3D"></p>
+<ol start="4">
+<li>Run the following command to delete the function. Type <code>Y</code>, when prompted, to confirm.</li>
+</ol>
+<ql-code-block nowrap templated="">
+gcloud run services delete slow-function --region {{{project_0.default_region | "Region"}}}
+</ql-code-block>
+
+<h3>Deploy</h3>
+<ul>
+<li>Run the following command to deploy a new function identical to the previous function. Once deployed, you increase its concurrency:</li>
+</ul>
+<ql-code-block nowrap templated="">
+gcloud functions deploy slow-concurrent-function \
+  --gen2 \
+  --runtime go123 \
+  --entry-point HelloWorld \
+  --source . \
+  --region {{{project_0.default_region|Region}}} \
+  --trigger-http \
+  --allow-unauthenticated \
+  --min-instances 1 \
+  --max-instances 4
+</ql-code-block>
+<h3>Set concurrency</h3>
+<p>Now you set the concurrency of the underlying Cloud Run service for the function to <code>100</code> (it can be a maximum of 1000). This ensures that at least 100 requests can be handled by a single function instance.</p>
+<ol>
+<li>
+<p>From the Navigation menu, go to <strong>Cloud Run</strong>.</p>
+</li>
+<li>
+<p>Click the <strong>slow-concurrent-function</strong> service.</p>
+</li>
+<li>
+<p>Click <strong>Edit &amp; Deploy New Revision</strong>.</p>
+</li>
+<li>
+<p>Under the <strong>Resources</strong> section, set the <strong>CPU</strong> to <code>1</code>.</p>
+</li>
+<li>
+<p>Under <strong>Requests</strong>, set the <strong>Maximum concurrent requests per instance</strong> to <code>100</code>.</p>
+</li>
+<li>
+<p>Under <strong>Revision scaling</strong>, set the <strong>Maximum number of instances</strong> to <code>4</code>.</p>
+</li>
+<li>
+<p>Leave the rest of the fields as their defaults and click <strong>Deploy</strong>.</p>
+</li>
+</ol>
+<h3>Test with concurrency</h3>
+<ol>
+<li>Once your function has deployed, run the following command to get the URL of the new function and save it as an environment variable:</li>
+</ol>
+<ql-code-block nowrap templated="">
+SLOW_CONCURRENT_URL=$(gcloud functions describe slow-concurrent-function --region {{{project_0.default_region|Region}}} --gen2 --format="value(serviceConfig.uri)")
+</ql-code-block>
+<ol start="2">
+<li>Now use <a href="https://github.com/rakyll/hey" target="_blank"><code>hey</code></a> to send 10 concurrent requests:</li>
+</ol>
+<ql-code-block nowrap templated="">
+hey -n 10 -c 10 $SLOW_CONCURRENT_URL
+</ql-code-block>
+<p>You should see in the output of <code>hey</code> that all requests are processed quickly.</p>
+<p><strong>Output:</strong></p>
+<ql-code-block nowrap output="">
+Summary:
+  Total:        0.0652 secs
+  Slowest:      0.0651 secs
+  Fastest:      0.0619 secs
+  Average:      0.0636 secs
+  Requests/sec: 153.3751
+
+  Total data:   280 bytes
+  Size/request: 28 bytes
+
+Response time histogram:
+  0.062 [1]     |■■■■■■■■■■■■■■■■■■■■
+  0.062 [1]     |■■■■■■■■■■■■■■■■■■■■
+  0.063 [0]     |
+  0.063 [0]     |
+  0.063 [0]     |
+  0.063 [1]     |■■■■■■■■■■■■■■■■■■■■
+  0.064 [2]     |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■
+  0.064 [2]     |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■
+  0.064 [2]     |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■
+  0.065 [0]     |
+  0.065 [1]     |■■■■■■■■■■■■■■■■■■■■
+</ql-code-block>
+<p>A single function instance was able to handle all the requests and the cold start problem is gone, thanks to the increased concurrency! Refer to the <a href="https://cloud.google.com/run/docs/configuring/concurrency" target="_blank">concurrency</a> documentation for more information.</p>
+<p>Click <strong>Check my progress</strong> to verify the objective.
+<ql-activity-tracking step="7">
+Create a function with concurrency
+</ql-activity-tracking></p>
+<h2 id="step11">Congratulations!</h2>
+<p>In this lab, you deployed multiple Cloud Run functions that responded to HTTP calls, Cloud Storage events, and Cloud Audit Logs. You then deployed multiple revisions of the Cloud Run services running the functions and set concurrency values and got rid of cold starts with minimum instances.</p>
+<h3>Next steps / Learn more</h3>
+<p>For more information about Cloud Run functions, explore the following:</p>
+<ul>
+<li><a href="https://cloud.google.com/functions/docs/concepts/overview" target="_blank">Cloud Run functions overview</a></li>
+<li><a href="https://codelabs.developers.google.com/codelabs/cloud-starting-cloudfunctions-v2" target="_blank">Getting started with Cloud Run functions codelab</a></li>
+</ul>
+<h3>Google Cloud training and certification</h3>
+<p>...helps you make the most of Google Cloud technologies. <a href="https://cloud.google.com/training" target="_blank">Our classes</a> include technical skills and best practices to help you get up to speed quickly and continue your learning journey. We offer fundamental to advanced level training, with on-demand, live, and virtual options to suit your busy schedule. <a href="https://cloud.google.com/certification/" target="_blank">Certifications</a> help you validate and prove your skill and expertise in Google Cloud technologies.</p>
+
+<p><strong>Manual Last Updated on May 20, 2026</strong></p>
+<p><strong>Lab Last Tested November 12, 2025</strong></p>
+<p>Copyright 2026 Google LLC. All rights reserved. Google and the Google logo are trademarks of Google LLC. All other company and product names may be trademarks of the respective companies with which they are associated.</p>
+
+
+
+
+
+</div>
+</div>
+
+
+<div class='lab-content__end-lab-button js-end-lab-button-container hidden'>
+<ql-lab-control-button class='js-end-lab-button' running></ql-lab-control-button>
+</div>
+<div class='lab-content__renderable-instructions'>
+
+</div>
+</div>
+</ql-drawer-content>
+</ql-drawer-container>
+</ql-drawer-content>
+</ql-drawer-container>
+
+
+<ql-leaderboard-container class='js-lab-leaderboard' gameId='7314' leaderboardType='panel' maxRows='10' players='[{&quot;id&quot;:5290893,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/QJlqKDfa3ow2CWgk3LbbKiBjTohrNEOPZe0QgLSJ53M%3D&quot;,&quot;username&quot;:&quot;addin&quot;,&quot;score&quot;:336752534,&quot;team&quot;:null,&quot;place&quot;:5302,&quot;currentPlayer&quot;:true},{&quot;id&quot;:5191169,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/NfkRzuT9trRGyXmXMPisYeTYhzA40BlPqe81bRDW1w0%3D&quot;,&quot;username&quot;:&quot;https://t.me/ZenithxAxiom&quot;,&quot;score&quot;:2033442622,&quot;team&quot;:null,&quot;place&quot;:1,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5214024,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/YXlKWOSrKM0cBJrX31cI1gTP%2FGtPPPlWSPDHT%2BTcn5s%3D&quot;,&quot;username&quot;:&quot;zyzy&quot;,&quot;score&quot;:1627292007,&quot;team&quot;:null,&quot;place&quot;:2,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5138868,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/vD6f3T%2BA1sKShF324ujGuoQBsYRZvjwfIw3Az9rwIdk%3D&quot;,&quot;username&quot;:&quot;JuiceWRLD&quot;,&quot;score&quot;:1607081066,&quot;team&quot;:null,&quot;place&quot;:3,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5150930,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/kc4r88vGQ5UmHW8JzEQQY1YN1K7UeZEDSJokCIwNAc0%3D&quot;,&quot;username&quot;:&quot;gcparcade.luv2learn&quot;,&quot;score&quot;:1591209274,&quot;team&quot;:null,&quot;place&quot;:4,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5158240,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/j6xGVn4qkiM9lTKrJZ6Tn5UtXZE8VQTr7I37U9qPGZo%3D&quot;,&quot;username&quot;:&quot;Komarov&quot;,&quot;score&quot;:1590660138,&quot;team&quot;:null,&quot;place&quot;:5,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5158273,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/v2jJsCU3qDHEAOBya1LPvFQsa1gbpbO2%2BpBxDYQjeA8%3D&quot;,&quot;username&quot;:&quot;Melnik&quot;,&quot;score&quot;:1590584926,&quot;team&quot;:null,&quot;place&quot;:6,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5158217,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/r2ozm8BIuohRPdIsN%2BmNA1Q6dCb6oON3IF7zaPeX88Y%3D&quot;,&quot;username&quot;:&quot;Riotern&quot;,&quot;score&quot;:1572159330,&quot;team&quot;:null,&quot;place&quot;:7,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5179479,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/kc4r88vGQ5UmHW8JzEQQY1YN1K7UeZEDSJokCIwNAc0%3D&quot;,&quot;username&quot;:&quot;vihaanexe&quot;,&quot;score&quot;:1526573462,&quot;team&quot;:null,&quot;place&quot;:8,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5158262,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/XxsD5KkvRbjQgAb7bODDhMg7tKH83uPs5lb%2F2fZez1A%3D&quot;,&quot;username&quot;:&quot;Gromm&quot;,&quot;score&quot;:1517792289,&quot;team&quot;:null,&quot;place&quot;:9,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5158293,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/SH7PCq9IAl11fQTk%2FVY2XjxwbsovB7dVpI9%2BmL73pVs%3D&quot;,&quot;username&quot;:&quot;Zaro&quot;,&quot;score&quot;:1410400208,&quot;team&quot;:null,&quot;place&quot;:10,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5140276,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/Tbfyd24bqg54OcGotbd5Y4na4bNNfiKZcELGcPGOKWI%3D&quot;,&quot;username&quot;:&quot;LovelyMe2104&quot;,&quot;score&quot;:1408675885,&quot;team&quot;:null,&quot;place&quot;:11,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5158231,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/TP%2FFnx1Ho%2B4cMeQ771ze9rmeqZBCG9DRFPC5q7UXJ0o%3D&quot;,&quot;username&quot;:&quot;Player 629635&quot;,&quot;score&quot;:1404591807,&quot;team&quot;:null,&quot;place&quot;:12,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5160274,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/gF8k6vXA4aG0kyr05zPNtRdDPE%2FhRuzMt0f7%2Fce75oA%3D&quot;,&quot;username&quot;:&quot;Ashok Sharma&quot;,&quot;score&quot;:1369452901,&quot;team&quot;:null,&quot;place&quot;:13,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5160067,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/TP%2FFnx1Ho%2B4cMeQ771ze9rmeqZBCG9DRFPC5q7UXJ0o%3D&quot;,&quot;username&quot;:&quot;PO Sharma&quot;,&quot;score&quot;:1351846766,&quot;team&quot;:null,&quot;place&quot;:14,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5282773,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/W4mxoohdAy2dflG%2Ft5T3tl4houDol3CbrRgPuBQx6WE%3D&quot;,&quot;username&quot;:&quot;zPabsy&quot;,&quot;score&quot;:1325446342,&quot;team&quot;:null,&quot;place&quot;:15,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5159805,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/kc4r88vGQ5UmHW8JzEQQY1YN1K7UeZEDSJokCIwNAc0%3D&quot;,&quot;username&quot;:&quot;OP Sharma&quot;,&quot;score&quot;:1288959630,&quot;team&quot;:null,&quot;place&quot;:16,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5150444,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/mJtXHDKUW6yUu89E7bBSKlPnewwVLU%2BgI6QsEylcff8%3D&quot;,&quot;username&quot;:&quot;Sreeja&quot;,&quot;score&quot;:1271123620,&quot;team&quot;:null,&quot;place&quot;:17,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5150418,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/kc4r88vGQ5UmHW8JzEQQY1YN1K7UeZEDSJokCIwNAc0%3D&quot;,&quot;username&quot;:&quot;Dileep&quot;,&quot;score&quot;:1267319059,&quot;team&quot;:null,&quot;place&quot;:18,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5140261,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/TP%2FFnx1Ho%2B4cMeQ771ze9rmeqZBCG9DRFPC5q7UXJ0o%3D&quot;,&quot;username&quot;:&quot;Smooth Operator&quot;,&quot;score&quot;:1257193461,&quot;team&quot;:null,&quot;place&quot;:19,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5175099,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/M%2BfGE8fXQ5fsPYlJs%2F12kZwDJWF3WKJyWQYT8B3TkcI%3D&quot;,&quot;username&quot;:&quot;Ravi Prakash Tiwari &quot;,&quot;score&quot;:1244685679,&quot;team&quot;:null,&quot;place&quot;:20,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5143806,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/sI0kBs%2FttS%2BdNMYNbLnWgbNxQbadNybgPkR0sPHei4A%3D&quot;,&quot;username&quot;:&quot;Amit joshi&quot;,&quot;score&quot;:1241685395,&quot;team&quot;:null,&quot;place&quot;:21,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5138123,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/YIDS3JM0ICK470SGvq2KRxh%2B1LzDRQfaMX7xs4OpV%2B8%3D&quot;,&quot;username&quot;:&quot;Patrick07&quot;,&quot;score&quot;:1235337127,&quot;team&quot;:null,&quot;place&quot;:22,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5157942,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/J36sO%2BQSldGuzdchSznMiDjQC8CUtouoP%2Bj2Crzv8Rw%3D&quot;,&quot;username&quot;:&quot;OM Sharma&quot;,&quot;score&quot;:1225571270,&quot;team&quot;:null,&quot;place&quot;:23,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5271974,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/Tbfyd24bqg54OcGotbd5Y4na4bNNfiKZcELGcPGOKWI%3D&quot;,&quot;username&quot;:&quot;Sahil Kumar&quot;,&quot;score&quot;:1214353595,&quot;team&quot;:null,&quot;place&quot;:24,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5285286,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/YXlKWOSrKM0cBJrX31cI1gTP%2FGtPPPlWSPDHT%2BTcn5s%3D&quot;,&quot;username&quot;:&quot;Player291993&quot;,&quot;score&quot;:1200665623,&quot;team&quot;:null,&quot;place&quot;:25,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5152797,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/kc4r88vGQ5UmHW8JzEQQY1YN1K7UeZEDSJokCIwNAc0%3D&quot;,&quot;username&quot;:&quot;kantimay&quot;,&quot;score&quot;:337207169,&quot;team&quot;:null,&quot;place&quot;:5292,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5245967,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/Tbfyd24bqg54OcGotbd5Y4na4bNNfiKZcELGcPGOKWI%3D&quot;,&quot;username&quot;:&quot;tiazzz&quot;,&quot;score&quot;:337141228,&quot;team&quot;:null,&quot;place&quot;:5293,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5186704,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/YXlKWOSrKM0cBJrX31cI1gTP%2FGtPPPlWSPDHT%2BTcn5s%3D&quot;,&quot;username&quot;:&quot;Rushikesh&quot;,&quot;score&quot;:337111048,&quot;team&quot;:null,&quot;place&quot;:5294,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5218756,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/sI0kBs%2FttS%2BdNMYNbLnWgbNxQbadNybgPkR0sPHei4A%3D&quot;,&quot;username&quot;:&quot;Player 352957&quot;,&quot;score&quot;:337090011,&quot;team&quot;:null,&quot;place&quot;:5295,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5295299,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/VJSoOayjTThUsJB7B5BvhwXanHCxaKU8rLmNMoZK9ac%3D&quot;,&quot;username&quot;:&quot;Aditya&quot;,&quot;score&quot;:337079258,&quot;team&quot;:null,&quot;place&quot;:5296,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5283964,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/yjClRt70m4t7Ev2uGwfPSgL7nKtE63t5trknxGRHlrE%3D&quot;,&quot;username&quot;:&quot;Fakhrudin&quot;,&quot;score&quot;:337077079,&quot;team&quot;:null,&quot;place&quot;:5297,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5295412,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/c%2BUHWIBiKPAOGiGUtltr1qMCWkFBiH7fZTavMfLkIiI%3D&quot;,&quot;username&quot;:&quot;WhiteAlmond&quot;,&quot;score&quot;:337025674,&quot;team&quot;:null,&quot;place&quot;:5298,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5159778,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/sI0kBs%2FttS%2BdNMYNbLnWgbNxQbadNybgPkR0sPHei4A%3D&quot;,&quot;username&quot;:&quot;Player 273177&quot;,&quot;score&quot;:336990994,&quot;team&quot;:null,&quot;place&quot;:5299,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5190337,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/NoO%2BzElyHDn3kmTd%2F%2BG%2BmAGhxAxwBa5ycJyUTJxKjuc%3D&quot;,&quot;username&quot;:&quot;Amlan&quot;,&quot;score&quot;:336914253,&quot;team&quot;:null,&quot;place&quot;:5300,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5240387,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/J36sO%2BQSldGuzdchSznMiDjQC8CUtouoP%2Bj2Crzv8Rw%3D&quot;,&quot;username&quot;:&quot;Player 860103&quot;,&quot;score&quot;:336793207,&quot;team&quot;:null,&quot;place&quot;:5301,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5213127,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/f72%2BlHlCC1ulHeswXvV9scA1laSa%2Fra4RRsLo7qrkT8%3D&quot;,&quot;username&quot;:&quot;Fauzan&quot;,&quot;score&quot;:336735866,&quot;team&quot;:null,&quot;place&quot;:5303,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5268270,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/sI0kBs%2FttS%2BdNMYNbLnWgbNxQbadNybgPkR0sPHei4A%3D&quot;,&quot;username&quot;:&quot;Player 236883&quot;,&quot;score&quot;:336728378,&quot;team&quot;:null,&quot;place&quot;:5304,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5214775,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/CaGpNDPQi1PyEL%2FjV2lrmmhX2yBNcR1CBULuoTswPYc%3D&quot;,&quot;username&quot;:&quot;Mornov&quot;,&quot;score&quot;:336670835,&quot;team&quot;:null,&quot;place&quot;:5305,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5196990,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/TP%2FFnx1Ho%2B4cMeQ771ze9rmeqZBCG9DRFPC5q7UXJ0o%3D&quot;,&quot;username&quot;:&quot;Priyaa_Arjunan&quot;,&quot;score&quot;:336617290,&quot;team&quot;:null,&quot;place&quot;:5306,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5142438,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/fuIGB5vcCg94rg5xzjELc0diCNxyidLO%2ByuVKVQ9QVc%3D&quot;,&quot;username&quot;:&quot;Tanisha Bansal &quot;,&quot;score&quot;:336581947,&quot;team&quot;:null,&quot;place&quot;:5307,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5259015,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/mJtXHDKUW6yUu89E7bBSKlPnewwVLU%2BgI6QsEylcff8%3D&quot;,&quot;username&quot;:&quot;sancomesfirst&quot;,&quot;score&quot;:336565930,&quot;team&quot;:null,&quot;place&quot;:5308,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5221432,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/ms7PAAXnAkYkmaXOg0fUKQWky572v5dRODgCuNWBa3o%3D&quot;,&quot;username&quot;:&quot;tukangmolor&quot;,&quot;score&quot;:336549145,&quot;team&quot;:null,&quot;place&quot;:5309,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5222432,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/kc4r88vGQ5UmHW8JzEQQY1YN1K7UeZEDSJokCIwNAc0%3D&quot;,&quot;username&quot;:&quot;Fatimatus zahroul jamilah&quot;,&quot;score&quot;:336452732,&quot;team&quot;:null,&quot;place&quot;:5310,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5212478,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/Tbfyd24bqg54OcGotbd5Y4na4bNNfiKZcELGcPGOKWI%3D&quot;,&quot;username&quot;:&quot;vansh aggarwal&quot;,&quot;score&quot;:336426572,&quot;team&quot;:null,&quot;place&quot;:5311,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5254441,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/kc4r88vGQ5UmHW8JzEQQY1YN1K7UeZEDSJokCIwNAc0%3D&quot;,&quot;username&quot;:&quot;Veekshith A G&quot;,&quot;score&quot;:336374950,&quot;team&quot;:null,&quot;place&quot;:5312,&quot;currentPlayer&quot;:false}]'></ql-leaderboard-container>
+
+</main>
+
+</div>
+</div>
+</div>
+
+
+<span class='hidden' id='flash-sibling-before'></span>
+<ql-snackbar></ql-snackbar>
+
+<script data-glue-cookie-notification-bar-category='2A' src='https://www.gstatic.com/glue/cookienotificationbar/cookienotificationbar.min.js'></script>
+
+
+
+<ql-dialog id='connect-certmetrics-modal' noCloseIcon noDefaultAction noDefaultDismiss>
+<div class='certmetrics-modal' id='sso-modal-body'>
+<div id='sso-header-image'>
+<img alt="Authorize Header" src="https://cdn.qwiklabs.com/assets/certmetrics_modal_connect-41dccb0f7c320144dca93f8f89ac18758cec5014.svg" />
+</div>
+<h2 class='ql-headline-4' id='sso-modal-title'>
+Recertify in 3 simple steps:
+</h2>
+<ql-card class='info-card' elevation='0' padded>
+<div class='recertify-step'>
+<ql-icon icon='counter_1' size='24'></ql-icon>
+<span>Link your Google Skills and certification account profiles using the same email to get started.</span>
+</div>
+<div class='recertify-step'>
+<ql-icon icon='counter_2' size='24'></ql-icon>
+<span>Instantly see which certifications are eligible for renewal.</span>
+</div>
+<div class='recertify-step'>
+<ql-icon icon='counter_3' size='24'></ql-icon>
+<span>Complete courses and skill badges to renew your certifications automatically.</span>
+</div>
+<p class='ql-body-medium'>
+By clicking &quot;Accept&quot;, I consent to share my name, email, and course completion data with Google Skills&#39; certification partner, CM Connect, to receive continuing education credit for certification renewal.
+</p>
+</ql-card>
+</div>
+<ql-button id='sso-cancel-btn' label='Close' onclick='document.querySelector(&quot;#connect-certmetrics-modal&quot;).close();' slot='action' text></ql-button>
+<ql-button id='sso-approve-btn' label='Accept' onclick='this.loading = true; document.querySelector(&#39;#sso-cancel-btn&#39;).disabled = true; document.querySelector(&#39;#sso-consent-form&#39;).requestSubmit();' raised slot='action'></ql-button>
+<form id="sso-consent-form" data-turbo="true" action="/oidc/connect_certmetrics_account" accept-charset="UTF-8" method="post"><input type="hidden" name="authenticity_token" value="uy85MoLsG996boNFVelSIrw--AquXxQu889WdxotYQYpenBlOTYEWQYN51f0wB-56xBo0FUmdLBn1QT-P50Eyg" autocomplete="off" /></form>
+</ql-dialog>
+
+<ql-dialog carousel id='private-mode-modal' noDefaultDismiss showPaginationProgress>
+<div class='page' slot='page'>
+<div class='page-content'>
+<img src="https://cdn.qwiklabs.com/assets/labs/start_lab-f45aca49782d4033c3ff688160387ac98c66941d.png" />
+<div class='page-text'>
+<h1 class='ql-headline-small'>
+Before you begin
+</h1>
+<div class='ql-body-large'>
+<ol>
+  <li>Labs create a Google Cloud project and resources for a fixed time</li>
+  <li>Labs have a time limit and no pause feature. If you end the lab, you'll have to restart from the beginning.</li>
+  <li>On the top left of your screen, click <strong>Start lab</strong> to begin</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+<div class='page' slot='page'>
+<div class='page-content'>
+<img src="https://cdn.qwiklabs.com/assets/labs/open_incognito_window-3ab2004605e88542dd7732361c3fc0e010c7fb6e.png" />
+<div class='page-text'>
+<h1 class='ql-headline-small'>
+Use private browsing
+</h1>
+<div class='ql-body-large'>
+<ol>
+  <li>Copy the provided <strong>Username</strong> and <strong>Password</strong> for the lab</li>
+  <li>Click <strong>Open console</strong> in private mode</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+<div class='page' slot='page'>
+<div class='page-content'>
+<img src="https://cdn.qwiklabs.com/assets/labs/google_sign_in-f9eb84339d08f7db8c5fdfa7ce7726d3531dae80.png" />
+<div class='page-text'>
+<h1 class='ql-headline-small'>
+Sign in to the Console
+</h1>
+<div class='ql-body-large'>
+<ol>
+  <li><strong>Sign in</strong> using your lab credentials. Using other credentials might cause errors or incur charges.</li>
+  <li><strong>Accept</strong> the terms, and skip the recovery resource page</li>
+  <li>Don't click <strong>End lab</strong> unless you've finished the lab or want to restart it, as it will clear your work and remove the project</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+</ql-dialog>
+
+<ql-dialog headline='Score Details' icon='task_alt' id='jupyter-feedback-modal'>
+<iframe id='jupyter-feedback-frame' srcdoc='' title='Jupyter Feedback'></iframe>
+</ql-dialog>
+
+<ql-dialog id='lab-notification-dialog' noDefaultAction noDefaultDismiss>
+<img src="https://cdn.qwiklabs.com/assets/lab_enablement_notification/disable_lab-47cff1f6bc3610f58767251ff93c2f99cf4f9040.png" />
+<p class='title ql-headline-4'>This content is not currently available</p>
+<p class='description ql-body-1'>We will notify you via email when it becomes available</p>
+<ql-button href='/focuses/45054/set_up_lab_forward_url' id='lab-notification-close-button' label='No, thanks' slot='action' text></ql-button>
+<ql-button fill id='lab-notification-submit' label='Yes, notify me' slot='action' text></ql-button>
+</ql-dialog>
+<ql-dialog id='lab-notification-subscribed-dialog' noDefaultAction noDefaultDismiss>
+<img src="https://cdn.qwiklabs.com/assets/lab_enablement_notification/notifcation_subscribed-2b4f9e51439e1a107488ab58a6e13c3c62ef8855.png" />
+<p class='title ql-headline-4'>Great!</p>
+<p class='description ql-body-1'>We will contact you via email if it becomes available</p>
+<ql-button href='/focuses/45054/set_up_lab_forward_url' id='lab-notification-subscribed-close-button' label='Back to screen' slot='action' text></ql-button>
+</ql-dialog>
+
+<ql-dialog forInnovator id='lab-quota-modal' noDefaultAction>
+<img id="quota-image" class="lab-image-small" src="https://cdn.qwiklabs.com/assets/quota_management/quota_empty-2ba3ec879dea3091828ec9cfa060947292e2c554.png" />
+<p class='title quota-header'>
+<p class='description quota-body'></p>
+<ql-button id='close_button' label='Got it' primary slot='action' text></ql-button>
+</p>
+</ql-dialog>
+<ql-dialog forInnovator id='lab-quota-one-lab-modal' noDefaultAction>
+<img id="quota-image" class="lab-image-medium" src="https://cdn.qwiklabs.com/assets/quota_management/one_lab_quota-77010e9a83e0a6c7543477868b8b808d70222adb.png" />
+<p class='title quota-header'>One lab at a time</p>
+<p class='description quota-body'>Confirm to end all existing labs and start this one</p>
+<ql-button id='cancel_button' label='Cancel' onclick='ql.quotaManagementAlert.closeOneLabModal();' primary slot='action' text></ql-button>
+<ql-button id='confirm_button' label='Confirm' primary slot='action' text></ql-button>
+<script>
+  var quotaEmptyPath = "https://cdn.qwiklabs.com/assets/quota_management/quota_empty-2ba3ec879dea3091828ec9cfa060947292e2c554.png";
+  var quotaWarningOneLeftPath = "https://cdn.qwiklabs.com/assets/quota_management/quota_1_warning-d4669345281d01d38c7a13eed888f72469860ed8.png";
+  var quotaWarningFiveLeftPath = "https://cdn.qwiklabs.com/assets/quota_management/quota_5_warning-4f647be02bcbb65e2bbf18ea19d5493032524116.png";
+</script>
+</ql-dialog>
+
+<ql-dialog id='incorrect-start-lab-modal' noDefaultAction noDefaultDismiss>
+<div class='body'>
+<img src="https://cdn.qwiklabs.com/assets/labs/open_incognito_window-3ab2004605e88542dd7732361c3fc0e010c7fb6e.png" />
+<div class='page-text'>
+<h1 class='ql-headline-small'>
+Use private browsing to run the lab
+</h1>
+<div class='ql-body-large'>
+Using an Incognito or private browser window is the best way to run
+this lab. This prevents any conflicts between your personal account
+and the Student account, which may cause extra charges incurred to
+your personal account.
+</div>
+</div>
+</div>
+<div class='actions'>
+<ql-button id='incorrect-start-lab-modal-cancel' label='Cancel' onclick='document.getElementById(&#39;incorrect-start-lab-modal&#39;).close()' slot='action'></ql-button>
+</div>
+</ql-dialog>
+
+<div class='modal fade' id='lab-details-modal'>
+<div class='modal-container'>
+<div class='modal-content mdl-shadow--24dp'>
+<div class='modal-body'>
+<p class='l-mbm'>
+In this lab, you create Cloud Run functions that respond to HTTP calls and are triggered by Pub/Sub messages and Cloud Audit Logs.
+</p>
+<p class='small-label l-mbs'>
+<strong>
+Duration:
+</strong>
+0m setup
+&middot;
+60m access
+&middot;
+35m completion
+</p>
+<p class='small-label l-mbs'>
+<strong>AWS Region:</strong>
+[] <strong></strong>
+</p>
+<p class='small-label l-mbs'>
+<span><strong>Levels: </strong>introductory</span>
+</p>
+<p class='small-label'>
+<strong>
+Permalink:
+</strong>
+<a href="https://www.skills.google/catalog_lab/5347">https://www.skills.google/catalog_lab/5347</a>
+</p>
+</div>
+<div class='modal-actions'>
+<a class='button button--text' data-dismiss='modal'>
+Got It
+</a>
+</div>
+
+
+</div>
+</div>
+<iframe class='l-ie-iframe-fix' tabindex='-1' title='modal'></iframe>
+</div>
+<ql-dialog headline='How satisfied are you with this lab?&lt;span aria-hidden=&quot;true&quot;&gt;*&lt;/span&gt;' id='lab-review-dialog'>
+<form class="simple_form js-lab-review-form" id="new_lab_review" action="/lab_reviews" accept-charset="UTF-8" data-remote="true" method="post"><div aria-labelledby='lab-review-dialog' aria-required='true' aria-valuemax='5' aria-valuemin='0' aria-valuenow='0' class='rateit js-rateit' data-rateit-max='5' data-rateit-min='0' data-rateit-resetable='false' data-rateit-step='1' data-rateit-value='0' id='lab-review-rateit' role='slider' tabindex='0'></div>
+<div class='l-mtm'>
+
+<div class="control-group hidden lab_review_user_id"><div class="controls"><input class="hidden" autocomplete="off" type="hidden" value="141028695" name="lab_review[user_id]" id="lab_review_user_id" /></div></div>
+<div class="control-group hidden lab_review_classroom_id"><div class="controls"><input class="hidden" autocomplete="off" type="hidden" name="lab_review[classroom_id]" id="lab_review_classroom_id" /></div></div>
+<div class="control-group hidden lab_review_lab_id"><div class="controls"><input class="hidden" autocomplete="off" type="hidden" value="5347" name="lab_review[lab_id]" id="lab_review_lab_id" /></div></div>
+<div class="control-group hidden lab_review_focus_id"><div class="controls"><input class="hidden" autocomplete="off" type="hidden" name="lab_review[focus_id]" id="lab_review_focus_id" /></div></div>
+<div class="control-group hidden lab_review_rating"><div class="controls"><input class="hidden js-rating-input" autocomplete="off" type="hidden" name="lab_review[rating]" id="lab_review_rating" /></div></div>
+<div class="control-group text optional lab_review_comment lab-review-comment"><label class="text optional control-label" for="lab_review_comment">Additional Comments</label><div class="controls"><textarea no_monkey_patch="true" class="text optional" label="Additional Comments" name="lab_review[comment]" id="lab_review_comment">
+</textarea></div></div>
+</div>
+</form><ql-button disabled id='submit' label='Submit' slot='action' text></ql-button>
+</ql-dialog>
+
+<ql-dialog headline='Are you sure? You may not be able to restart the lab, and you&#39;ll need to start from the beginning if you do.' icon='error_outline' id='js-lab-are-you-sure-dialog'>
+<ql-button id='js-are-you-sure-button' label='End Lab' slot='action' text></ql-button>
+</ql-dialog>
+<ql-dialog headline='Verify you&#39;re human' id='recaptcha-v2-dialog' noDefaultAction noDefaultDismiss>
+<p>Complete this quick step to start your lab.</p>
+<div class='recaptcha-v2-container'>
+<div data-sitekey='6LeOI8IUAAAAAPkHlMAE9NReCD_1WD81iYlBlCnV' id='recaptcha-v2-widget'></div>
+</div>
+</ql-dialog>
+
+
+<script>
+  document.addEventListener("turbo:load", function () {
+    ql.initMaterialInputs();
+    ql.tomSelect.init();
+    initTabs();
+    ql.list.init();
+    ql.favoriting.init();
+    ql.header.myAccount.init();
+    initTooltips();
+    ql.autocomplete.init();
+    ql.modals.init();
+    ql.toggleButtons.init();
+    Turbo.session.drive = false;
+    ql.labControlPanel.addRecaptchaErrorHandler();
+  initLabContent();
+  ql.labRedesign.setupRedesignStickyHeader();
+  ql.labRedesign.initRedesignToc();
+  ql.incorrectStartLabModal.init();
+  initLabReviewModal();
+  initLabReviewTranslations( {"star_amount_1":"1 of 5 stars","star_amount_2":"2 of 5 stars","star_amount_3":"3 of 5 stars","star_amount_4":"4 of 5 stars","star_amount_5":"5 of 5 stars"} )
+  ql.labAssessment.init({ openPanelAutomatically: true });
+  ql.labData.init();
+  initLabTranslations( {"are_you_sure":"Are you sure? You may not be able to restart the lab, and you'll need to start from the beginning if you do.","in_progress":"*In Progress*","ending":"*Ending*","starting":"*Starting, please wait*","end_concurrent_labs":"Sorry, you can only run one lab at a time. To start this lab, please confirm that you want all of your existing labs to end.","copied":"Copied","no_resource":"Error retrieving resource.","no_support":"No Support","mac_press":"Press ⌘-C to copy","thanks_review":"Thanks for reviewing this lab.","windows_press":"Press Ctrl-C to copy","days":"days"} );
+  ql.labRun.init();
+  ql.messages.init();
+  
+  }, {once: true});
+</script>
+<script>
+  document.addEventListener("turbo:load", () => ql.analyticsV2.init());
+  document.addEventListener("turbo:frame-load", () => ql.analyticsV2.init());
+</script>
+<script>
+  document.addEventListener("turbo:load", function () {
+    ql.celebrations.init({"course_complete":"COURSE COMPLETED","document_complete":"DOCUMENT COMPLETED","experience_label":"Experience points","lab_complete":"LAB COMPLETED","learning_plan_complete":"PATH COMPLETED","lesson_complete":"LESSON COMPLETED","quiz_complete":"QUIZ COMPLETED","video_complete":"VIDEO COMPLETED"});
+    ql.achievements.init();
+  }, {once: true});
+</script>
+
+</body>
+</html>
+
