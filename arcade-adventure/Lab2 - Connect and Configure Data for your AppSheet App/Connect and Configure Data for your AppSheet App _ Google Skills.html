@@ -1,0 +1,1510 @@
+
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+<title>Connect and Configure Data for your AppSheet App | Google Skills</title>
+<link crossorigin href='https://cdn.qwiklabs.com' rel='preconnect'>
+<link crossorigin href='https://fonts.gstatic.com' rel='preconnect'>
+<link crossorigin href='https://fonts.googleapis.com' rel='preconnect'>
+<link as='font' crossorigin='anonymous' href='https://cdn.qwiklabs.com/fonts/google-symbols.woff2' rel='preload' type='font/woff2'>
+<link as='font' crossorigin='anonymous' href='https://cdn.qwiklabs.com/fonts/material-icons.woff2' rel='preload' type='font/woff2'>
+<link as='font' crossorigin='anonymous' href='https://cdn.qwiklabs.com/fonts/google-material-icons.woff2' rel='preload' type='font/woff2'>
+<style>
+  @mixin font_face_props {
+    font-style: normal;
+    font-weight: 400;
+    font-display: block;
+  }
+  
+  @font-face {
+    @include font_face_props;
+  
+    font-family: 'Google Material Icons';
+    src: url('https://cdn.qwiklabs.com/fonts/google-material-icons.woff2') format('woff2');
+  }
+  
+  @font-face {
+    @include font_face_props;
+  
+    font-family: 'Material Icons';
+    src: url('https://cdn.qwiklabs.com/fonts/material-icons.woff2') format('woff2');
+  }
+  
+  @font-face {
+    @include font_face_props;
+  
+    font-family: 'Google Symbols';
+    src: url('https://cdn.qwiklabs.com/fonts/google-symbols.woff2') format('woff2');
+  }
+  
+  .material-icons {
+    font-family: 'Material Icons';
+  }
+  
+  .google-symbols {
+    font-family: 'Google Symbols';
+  }
+  
+  .google-material-icons {
+    font-family: 'Google Material Icons';
+  }
+  
+  .material-icons,
+  .google-symbols,
+  .google-material-icons {
+    font-weight: normal;
+    font-style: normal;
+    font-size: 24px;
+    line-height: 1;
+    letter-spacing: normal;
+    text-transform: none;
+    display: inline-block;
+    white-space: nowrap;
+    word-wrap: normal;
+    direction: ltr;
+    -webkit-font-feature-settings: 'liga';
+    -webkit-font-smoothing: antialiased;
+  }
+</style>
+
+<meta name="action-cable-url" content="/cable" />
+<script>
+//<![CDATA[
+window.gon={};gon.deployment="google-run";
+//]]>
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  const properties = JSON.parse(atob('eyJsb2NhbGUiOiJlbiIsInVzZXJfcm9sZXMiOiJzdHVkZW50IiwiZmVhdHVyZV9yZXJvdXRlX25ld19pbnRlcnZpZXdfd2FybXVwIjp0cnVlLCJmZWF0dXJlX3JlY2VydF9xdWVyeV9hbGxfdXNlZF9jZXJ0X2FjdGl2aXRpZXMiOnRydWUsImZlYXR1cmVfcmVwb3J0X3BhcmVudHMiOmZhbHNlLCJmZWF0dXJlX2xhbmRpbmdfcGFnZSI6dHJ1ZSwiZmVhdHVyZV9sZWFybmluZ19wbGFuX3NsdWciOnRydWUsImZlYXR1cmVfcGF0aGZpbmRlcl9qb3VybmV5X3ZpZXciOmZhbHNlLCJmZWF0dXJlX2RpYWxvZ19xdWV1ZSI6dHJ1ZSwiZmVhdHVyZV9jYXRhbG9nX2ZpbHRlcl9jaGlwcyI6dHJ1ZSwiZmVhdHVyZV9uZXh0XzIwMjZfY29sbGVjdGlvbnMiOnRydWUsImZlYXR1cmVfdXNlX21vc2FpYyI6dHJ1ZSwiZmVhdHVyZV96ZW5kZXNrX3RvX2Nhc2VzIjp0cnVlLCJmZWF0dXJlX2d3Z19wYWlkX2NoaXAiOnRydWUsImZlYXR1cmVfbm9fbHRpX3Nlc3Npb25fcmVkaXJlY3QiOmZhbHNlLCJmZWF0dXJlX2NoYWxsZW5nZV9sYWJfZmFzdF90cmFjayI6dHJ1ZSwiZmVhdHVyZV9zZWFyY2hfYXN5bmMiOnRydWUsImZlYXR1cmVfcmVsYXVuY2hfY3JlZGVudGlhbHMiOmZhbHNlLCJmZWF0dXJlX2NyZWRseV9tYW5hZ2VtZW50IjpmYWxzZSwiZmVhdHVyZV9nYW1pZmljYXRpb25fbGVhZGVyYm9hcmRzIjp0cnVlLCJmZWF0dXJlX29uZV9zdG9wX2h1YiI6dHJ1ZSwiZmVhdHVyZV9uZXh0XzIwMjZfZW5hYmxlZCI6ZmFsc2UsImZlYXR1cmVfcmVsYXVuY2hfY29sbGVjdGlvbl9haSI6dHJ1ZSwiZmVhdHVyZV9hbGV4YW5kcmlhX3N1YnNjcmlwdGlvbnNfcGFnaW5hdGlvbiI6dHJ1ZSwiZmVhdHVyZV9jYW5vbmljYWxfZG9tYWluX3JlZGlyZWN0Ijp0cnVlLCJmZWF0dXJlX29mZmJvYXJkX2d3Z19qdW5lIjpmYWxzZSwiZmVhdHVyZV9pbHRfY29udGVudF9wcm9ncmFtIjpmYWxzZSwiZmVhdHVyZV9hbmFseXRpY3NfdjIiOnRydWUsImZlYXR1cmVfZGFzaGJvYXJkX2pvYnMiOnRydWUsImZlYXR1cmVfbGFiX3BhZ2VfcmVkZXNpZ24iOnRydWUsImZlYXR1cmVfdXNlX2RvY2Vib19mZWF0dXJlcyI6dHJ1ZSwiZmVhdHVyZV90dXJibyI6ZmFsc2UsImZlYXR1cmVfd2lwZW91dF9oYXJkX2RlbGV0ZSI6dHJ1ZSwiZmVhdHVyZV9zaXRlbWFwX3BvYyI6dHJ1ZSwiZmVhdHVyZV9nYW1pZmljYXRpb25fbGVhZ3VlcyI6dHJ1ZSwiZmVhdHVyZV9yZWxhdW5jaF9ncmlkX2xpc3QiOnRydWUsImZlYXR1cmVfb25yYW1wIjp0cnVlLCJmZWF0dXJlX2dhbWlmaWNhdGlvbl9hY2hpZXZlbWVudHMiOnRydWUsImZlYXR1cmVfc3Vic2NyaXB0aW9uX3V4Ijp0cnVlLCJmZWF0dXJlX2luX2NvbnRleHRfYWxsX2xhYnMiOnRydWUsImZlYXR1cmVfZ29vZ2xlX2Rldl9wYXltZW50Ijp0cnVlLCJmZWF0dXJlX2NyZWRseV9pbnRlZ3JhdGlvbl9hbm5vdW5jZW1lbnRfbW9kYWwiOnRydWUsImZlYXR1cmVfbGVhcm5pbmdfcGxhbl9zZWFyY2giOnRydWUsImZlYXR1cmVfcmVsYXVuY2hfZXh0cmEiOnRydWUsImZlYXR1cmVfc2hvd19uZXdfY291cnNlX2V4YW1zIjp0cnVlLCJmZWF0dXJlX3NlYXJjaF9zb3J0X2J5Ijp0cnVlLCJmZWF0dXJlX3Nzb19yZWRpcmVjdCI6dHJ1ZSwiZmVhdHVyZV9tb3NhaWNfc2tpbGxzX2xhYl9yZWNvbW1lbmRhdGlvbiI6ZmFsc2UsImZlYXR1cmVfc3dpdGNoX3BhdGhfYW5kX2V4cGxvcmVfaGVhZGVycyI6dHJ1ZSwiZmVhdHVyZV9pbm5vdmF0b3Jfc2lnbl9pbiI6dHJ1ZSwiZmVhdHVyZV9xdW90YV9zZXJ2aWNlX3VzZV9sdWEiOnRydWUsImZlYXR1cmVfcGF0aGZpbmRlcl9vbmJvYXJkaW5nIjpmYWxzZSwiZmVhdHVyZV9kb2NlYm9fdXgiOnRydWUsImZlYXR1cmVfZnJvbnRfZG9vcl9sYW5kaW5nX3BhZ2UiOnRydWUsImZlYXR1cmVfZG9jZWJvX3N5bmMiOnRydWUsImZlYXR1cmVfY2FjaGVfZXhwbG9yZV9wYWdlX3Jlc3VsdCI6dHJ1ZSwiZmVhdHVyZV9uZXdfc2lkZW5hdiI6dHJ1ZSwiZmVhdHVyZV9yZWxhdW5jaF9mb3Jfc3NvIjp0cnVlLCJmZWF0dXJlX2lubm92YXRvcl9nZWFyX3NpZ25faW4iOnRydWUsImZlYXR1cmVfY2RuX2ZvbnRzIjp0cnVlLCJmZWF0dXJlX2FpX3NlYXJjaF9zdW1tYXJ5IjpmYWxzZSwiZmVhdHVyZV9sYWJfYWlfaGludHMiOmZhbHNlLCJmZWF0dXJlX2xlYXJuX3dpdGhfYWkiOnRydWUsImZlYXR1cmVfZ2NzYm9fZG9tYWluX3JlZGlyZWN0IjpmYWxzZSwiZmVhdHVyZV9uZXdfb3JnX2Rhc2hib2FyZCI6dHJ1ZSwiZmVhdHVyZV9nYW1pZmljYXRpb24iOnRydWUsImZlYXR1cmVfcGF0aGZpbmRlcl9vcmdfb25ib2FyZGluZyI6ZmFsc2UsImZlYXR1cmVfZ2FtaWZpY2F0aW9uX3VpX2RhdGEiOmZhbHNlLCJmZWF0dXJlX3JlbGF1bmNoIjp0cnVlLCJmZWF0dXJlX2hpZGVfdW5wb3B1bGFyX2ZpbHRlcnMiOnRydWUsImZlYXR1cmVfZXhwZXJpbWVudGF0aW9uIjp0cnVlLCJmZWF0dXJlX3JlbW92ZV9nZHBfc3Vic2NyaXB0aW9uIjp0cnVlLCJmZWF0dXJlX29hdXRoX3Jpc2Nfc2h1dG9mZiI6dHJ1ZSwiZmVhdHVyZV9hZ2VfZ2F0ZV9yZXNldCI6ZmFsc2UsImZlYXR1cmVfbGFiX2V4cGFuZGVkX2hpbnQiOmZhbHNlLCJmZWF0dXJlX25ld19vcmdfZGFzaGJvYXJkX2Fubm91bmNlbWVudCI6dHJ1ZSwiZmVhdHVyZV9jb3Vyc2VfYnVpbGRlciI6ZmFsc2UsImZlYXR1cmVfZ3Vlc3RfdXNlciI6ZmFsc2UsImZlYXR1cmVfaW50ZXJ2aWV3X3dhcm11cF90dXJuZG93biI6dHJ1ZSwiZmVhdHVyZV9lbnRpdHlfYXBpX2tleXMiOnRydWUsImZlYXR1cmVfcmVjYWxjdWxhdGVfYWN0aXZpdGllcyI6dHJ1ZSwiZmVhdHVyZV9jb3Vyc2VfZXhhbXMiOnRydWUsImZlYXR1cmVfZmVlZGJhY2siOnRydWUsImZlYXR1cmVfZ2FtaWZpY2F0aW9uX3N0cmVha3MiOnRydWUsImZlYXR1cmVfcmVsYXVuY2hfc3Vic2NyaXB0aW9ucyI6dHJ1ZSwiZmVhdHVyZV9nd2dfY2F0YWxvZyI6dHJ1ZSwiZmVhdHVyZV9sZWFybmVyX2dyYWNlX3BlcmlvZF91cGdyYWRlIjp0cnVlLCJmZWF0dXJlX3JlbGF1bmNoX2VtZXJnZW5jeV9idXR0b24iOmZhbHNlLCJmZWF0dXJlX2FsZXhhbmRyaWFfc2hvd19idW5kbGVfZXJyb3JzIjpmYWxzZSwiZmVhdHVyZV9jYXRhbG9nX2ZpbHRlcnNfYnV0dG9uIjp0cnVlLCJmZWF0dXJlX2NyZWRseSI6dHJ1ZSwiZmVhdHVyZV9kb2NlYm9fc3luY19vcmdfc3VwcG9ydCI6dHJ1ZSwiZmVhdHVyZV9nYW1pZmljYXRpb25fdWkiOnRydWUsImZlYXR1cmVfc2VhcmNoX2F1dG9jb21wbGV0ZSI6dHJ1ZSwiZmVhdHVyZV9vbmVfdGFwIjp0cnVlLCJmZWF0dXJlX3Nob3dfb3JnX2NhdGFsb2dfYnV0dG9uIjp0cnVlLCJmZWF0dXJlX29yZ19pbnZpdGVfbGluayI6dHJ1ZSwiZmVhdHVyZV9zZWFyY2hfc3VnZ2VzdGlvbnMiOnRydWUsImZlYXR1cmVfZ29sZGVuX2xhYl9hdXRvX2xvY2F0aW9uc19waWxvdCI6ZmFsc2UsImZlYXR1cmVfYWJuX3N1cnZleV9mZWVkYmFjayI6dHJ1ZSwiZmVhdHVyZV9zc29faW50ZWdyYXRpb25fYWNjZXNzX2FsbG93bGlzdCI6ZmFsc2UsImZlYXR1cmVfZ2FtaWZpY2F0aW9uX3hwIjp0cnVlLCJmZWF0dXJlX3JlY2VydCI6dHJ1ZSwiZmVhdHVyZV9hdXRvX3VwZ3JhZGVfZ2FtZV9sYWJzIjp0cnVlLCJmZWF0dXJlX2luX2NvbnRleHRfdmlldyI6dHJ1ZSwiZmVhdHVyZV9jaGltZV91c2VfYWJ1c2VfZGV0YWlscyI6dHJ1ZSwiZmVhdHVyZV9iYW5uZXJfYnJlYWRjcnVtYnMiOnRydWUsImZlYXR1cmVfbmtfcm9sbGJhY2tfdmVyc2lvbiI6ZmFsc2UsImZlYXR1cmVfYXV0b19jb3Vyc2VfdXBncmFkZSI6ZmFsc2UsImZlYXR1cmVfbmV3X3Byb2dyYW1fZGFzaGJvYXJkIjp0cnVlLCJmZWF0dXJlX2Rpc2NvdmVyeV9sYWJfZHVyYXRpb25fZXN0aW1hdGUiOnRydWUsImdyb3VwX3N1YWRtaW5zIjpmYWxzZSwiZ3JvdXBfbm9uX3N1YWRtaW5zIjp0cnVlLCJncm91cF9hZG1pbnMiOmZhbHNlLCJncm91cF90cmFpbmVycyI6ZmFsc2UsImdyb3VwX2Nvb3JkaW5hdG9ycyI6ZmFsc2UsImdyb3VwX2NyZWF0b3JzIjpmYWxzZSwiZ3JvdXBfc3R1ZGVudHMiOnRydWUsImdyb3VwX25vbl9vcmdhbml6YXRpb24iOnRydWUsImdyb3VwX29yZ2FuaXphdGlvbl9tZW1iZXJzIjpmYWxzZSwiZ3JvdXBfbm9uX3Byb2dyYW0iOnRydWUsImdyb3VwX2dvb2dsZXJzIjpmYWxzZSwiZ3JvdXBfQ0xTIjpmYWxzZSwiZ3JvdXBfZW5nX3Byb2R1Y3QiOmZhbHNlLCJncm91cF9nYW1pZmljYXRpb25fYmV0YV90ZXN0ZXJzIjpmYWxzZX0='));
+  properties.event = 'user_properties';
+  dataLayer.push(properties);
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() {
+    if (arguments[0] === 'event') {
+      dataLayer.push({ event: arguments[1], eventParams: arguments[2] }, { eventParams: undefined });
+    } else {
+      dataLayer.push(arguments);
+    }
+  }
+  let gtmLoaded = false;
+  function glueCookieNotificationBarLoaded() {
+    if (!gtmLoaded) {
+      dataLayerInit(
+        true,
+        false,
+        false,
+        false,
+        'google-run'
+      );
+      (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+      new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+      j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+      'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+      })(window,document,'script','dataLayer',"GTM-MBRHNDG7");
+      pushPageEvent();
+      if (typeof sessEvent !== 'undefined') {
+        pushSessionEvent(sessEvent, sessLoginStatus, sessPreviousPath);
+      }
+      gtmLoaded = true;
+    }
+  }
+</script>
+<script src="https://cdn.qwiklabs.com/assets/hallofmirrors/polyfills/webcomponents-loader-2e147cb1679d97581f981243bfc2d1c03dc34a58.js"></script>
+<script src="https://cdn.qwiklabs.com/assets/head_scripts-78121e337319c81329ed63eb61196ea57f74a57d.js"></script>
+<script src="https://cdn.qwiklabs.com/assets/vendor-1c75122c864db561eb016ef97dbd4eb4a740856f.js"></script>
+<script src="https://cdn.qwiklabs.com/assets/application-ffbfc79ffe851dba3318c15bd0c77e32d8a7d74b.js"></script>
+<script src="https://cdn.qwiklabs.com/assets/hallofmirrors/hallofmirrors-1d27abd0eb9cef87a30f640f12941fb278161cd7.js"></script>
+<script src="https://cdn.qwiklabs.com/nk_components/1.1.44/index.js"></script>
+<script src="https://support.google.com/inapp/api.js"></script>
+
+
+<meta name="csrf-param" content="authenticity_token" />
+<meta name="csrf-token" content="D3RAhnV99xEjSBiTdmN0tFQsGRI31HFgKsciEFT9FCJ5-HXC8dU6hczH904FSGVs13xvk0eRNxicIWB1kGT23g" />
+<meta content='width=device-width, initial-scale=1.0, user-scalable=yes' name='viewport'>
+<meta content='1rRsY0INj8RvwB5EF5pwdxt2A2P9aDgAlsICaJ0d5w0' name='google-site-verification'>
+<meta content='#3681E4' property='msapplication-TileColor'>
+<meta content='/super_G_optimized.png' property='msapplication-TileImage'>
+<meta content='{&quot;userId&quot;:141028695,&quot;experimentIds&quot;:[&quot;reroute_new_interview_warmup&quot;,&quot;recert_query_all_used_cert_activities&quot;,&quot;landing_page&quot;,&quot;learning_plan_slug&quot;,&quot;dialog_queue&quot;,&quot;catalog_filter_chips&quot;,&quot;next_2026_collections&quot;,&quot;use_mosaic&quot;,&quot;zendesk_to_cases&quot;,&quot;gwg_paid_chip&quot;,&quot;challenge_lab_fast_track&quot;,&quot;search_async&quot;,&quot;gamification_leaderboards&quot;,&quot;one_stop_hub&quot;,&quot;relaunch_collection_ai&quot;,&quot;alexandria_subscriptions_pagination&quot;,&quot;canonical_domain_redirect&quot;,&quot;analytics_v2&quot;,&quot;dashboard_jobs&quot;,&quot;lab_page_redesign&quot;,&quot;use_docebo_features&quot;,&quot;wipeout_hard_delete&quot;,&quot;sitemap_poc&quot;,&quot;gamification_leagues&quot;,&quot;relaunch_grid_list&quot;,&quot;onramp&quot;,&quot;gamification_achievements&quot;,&quot;subscription_ux&quot;,&quot;in_context_all_labs&quot;,&quot;google_dev_payment&quot;,&quot;credly_integration_announcement_modal&quot;,&quot;learning_plan_search&quot;,&quot;relaunch_extra&quot;,&quot;show_new_course_exams&quot;,&quot;search_sort_by&quot;,&quot;sso_redirect&quot;,&quot;switch_path_and_explore_headers&quot;,&quot;innovator_sign_in&quot;,&quot;quota_service_use_lua&quot;,&quot;docebo_ux&quot;,&quot;front_door_landing_page&quot;,&quot;docebo_sync&quot;,&quot;cache_explore_page_result&quot;,&quot;new_sidenav&quot;,&quot;relaunch_for_sso&quot;,&quot;innovator_gear_sign_in&quot;,&quot;cdn_fonts&quot;,&quot;learn_with_ai&quot;,&quot;new_org_dashboard&quot;,&quot;gamification&quot;,&quot;gamification_ui_data&quot;,&quot;relaunch&quot;,&quot;hide_unpopular_filters&quot;,&quot;experimentation&quot;,&quot;remove_gdp_subscription&quot;,&quot;oauth_risc_shutoff&quot;,&quot;new_org_dashboard_announcement&quot;,&quot;interview_warmup_turndown&quot;,&quot;entity_api_keys&quot;,&quot;recalculate_activities&quot;,&quot;course_exams&quot;,&quot;feedback&quot;,&quot;gamification_streaks&quot;,&quot;relaunch_subscriptions&quot;,&quot;gwg_catalog&quot;,&quot;learner_grace_period_upgrade&quot;,&quot;catalog_filters_button&quot;,&quot;credly&quot;,&quot;docebo_sync_org_support&quot;,&quot;gamification_ui&quot;,&quot;search_autocomplete&quot;,&quot;one_tap&quot;,&quot;show_org_catalog_button&quot;,&quot;org_invite_link&quot;,&quot;search_suggestions&quot;,&quot;abn_survey_feedback&quot;,&quot;gamification_xp&quot;,&quot;recert&quot;,&quot;auto_upgrade_game_labs&quot;,&quot;in_context_view&quot;,&quot;chime_use_abuse_details&quot;,&quot;banner_breadcrumbs&quot;,&quot;new_program_dashboard&quot;,&quot;discovery_lab_duration_estimate&quot;]}' name='help-api-product-data'>
+<meta content='{&quot;groupIds&quot;:[&quot;non_suadmins&quot;,&quot;students&quot;,&quot;non_organization&quot;,&quot;non_program&quot;]}' name='help-api-custom-data'>
+<meta content='In this lab, you use AppSheet to connect and configure data for your app.' name='description'>
+<meta content='Google Skills' name='author'>
+<meta content='https://www.skills.google/games/7314/labs/45048' property='og:url'>
+<meta content='Connect and Configure Data for your AppSheet App | Google Skills' property='og:title'>
+<meta content='website' property='og:type'>
+<meta content='/super_G_optimized.png' property='og:image'>
+<meta content='1200' property='og:image:width'>
+<meta content='630' property='og:image:height'>
+<meta content='image/png' property='og:image:type'>
+<meta content='Google Skills' property='og:site_name'>
+<meta content='In this lab, you use AppSheet to connect and configure data for your app.' property='og:description'>
+
+
+<link href='https://cdn.qwiklabs.com/X46FrQX4iLxHW5MxL8jICvgZM0evMEKscCeQO%2BazGdo%3D' rel='icon' type='image/x-icon'>
+<link href='https://www.skills.google/games/7314/labs/45048' rel='canonical'>
+
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Oswald:400|Roboto+Mono:400,700|Roboto:300,400,500,700|Google+Sans:300,400,500,700|Google+Sans+Display:400|Google+Sans+Text:400,500,700" />
+
+<link rel="stylesheet" href="https://cdn.qwiklabs.com/assets/application-4f54ab3c4fec25ac1635b549eebd1a96a0afbb6f.css" media="all" />
+<link rel="stylesheet" href="https://www.gstatic.com/glue/cookienotificationbar/cookienotificationbar.min.css" />
+
+
+<style>
+  :root {
+    --primary-text-on-surface-color: #355d9c;
+    --primary-text-on-surface-color-dark: #2f538b;
+    --primary-text-on-surface-color-darker: #29497a;
+    --primary-text-on-surface-color-darkest: #243e69;
+    --primary-surface-color: #586d8d;
+    --primary-surface-color-rgb: 88,109,141;
+    --primary-surface-color-light: #e0e4eb;
+    --primary-surface-color-lightest: #eff2f5;
+    --text-on-primary-color: #ffffff;
+    --accent-text-on-surface-color: #f000e8;
+    --accent-surface-color: #f9ab00;
+    --accent-surface-color-rgb: 249,171,0;
+    --accent-surface-color-light: #ffefcc;
+    --text-on-accent-color: #000000;
+  }
+</style>
+
+
+
+</head>
+<body class='lab-show l-full relaunch lab-page-redesign'>
+<div class='body-container' newsidenav relaunch>
+<div class='body-header'>
+<ql-toolbar class='app-toolbar' jumpEnabled role='banner'>
+<div class='toolbar-navigation' slot='navigation'>
+<ql-toggle-button animatedToggle="true" expandable="true" for="app-nav" onIcon="menu_open" offIcon="menu" label="Menu" class="always-show" data-tooltip-text="Menu"></ql-toggle-button>
+</div>
+<div class='toolbar-title gs-logo' slot='title'>
+Connect and Configure Data for your AppSheet App
+</div>
+<div class='search-bar tablet-hide' slot='search'></div>
+<div class='toolbar-actions' slot='action'>
+<ql-icon-button class='mobile-hide' data-tooltip-text='Share' icon='share' id='share_3981' label='Share on social media'></ql-icon-button>
+<ql-menu class='social-share-menu' for='share_3981'>
+<ql-menu-item data-analytics-action='Shared to LinkedIn Feed.' data-analytics-category='Lab' data-analytics-label='Connect and Configure Data for your AppSheet App' href='https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fwww.skills.google%2Fcatalog_lab%2F3981%3Futm_medium%3Dsocial%26utm_source%3Dlinkedin%26utm_campaign%3Dql-social-share' iconSrc='https://cdn.qwiklabs.com/assets/logo_linkedin-a277effb6f261f5d3b8ad0fc692fb0025ff82eaf.png' label='Share on LinkedIn Feed' role='link' target='_blank'>
+<span class='label'>Share on LinkedIn Feed</span>
+</ql-menu-item>
+
+<ql-menu-item data-analytics-action='Shared to X.' data-analytics-category='Lab' data-analytics-label='Connect and Configure Data for your AppSheet App' href='https://x.com/intent/tweet?text=Learn%20cloud%20tech%20through%20hands-on%20training%20on%20%23GoogleSkills%21&amp;url=https%3A%2F%2Fwww.skills.google%2Fcatalog_lab%2F3981%3Futm_medium%3Dsocial%26utm_source%3Dx%26utm_campaign%3Dql-social-share&amp;hashtags=' iconSrc='https://cdn.qwiklabs.com/assets/logo_x-2abcf45e0673a8f244a6b686ea7f0189457d4fe3.png' label='X' role='link' target='_blank'>
+<span class='label'>X</span>
+</ql-menu-item>
+
+<ql-menu-item data-analytics-action='Shared to Facebook.' data-analytics-category='Lab' data-analytics-label='Connect and Configure Data for your AppSheet App' href='https://facebook.com/sharer.php?display=popup&amp;u=https%3A%2F%2Fwww.skills.google%2Fcatalog_lab%2F3981%3Futm_medium%3Dsocial%26utm_source%3Dfacebook%26utm_campaign%3Dql-social-share' iconSrc='https://cdn.qwiklabs.com/assets/logo_facebook-5ccdec05e255be16449f837fff607b6d33ae9b87.png' label='Facebook' role='link' target='_blank'>
+<span class='label'>Facebook</span>
+</ql-menu-item>
+
+<ql-copyable-input label='Share Link' value='https://www.skills.google/catalog_lab/3981'></ql-copyable-input>
+
+</ql-menu>
+
+<ql-icon-button id='control-panel-target' style='display: none;'>
+dashboard
+</ql-icon-button>
+<ql-menu for='control-panel-target' id='control-panel-menu'></ql-menu>
+
+<ql-button href='/' icon='home' label='Home' outlined></ql-button>
+
+<ql-icon-button class='mobile-hide' data-tooltip-text='Help' icon='help_outline' id='help-menu-button' label='Help options'></ql-icon-button>
+<ql-menu for='help-menu-button' id='help-menu'>
+<ql-menu-item data-analytics-action='opened_help' data-analytics-label='lab' label='Help Center' onclick='hallofmirrors.helpService.startHelp({&quot;productData&quot;:{&quot;userId&quot;:141028695},&quot;context&quot;:&quot;lab&quot;})'></ql-menu-item>
+<ql-menu-item href='https://support.google.com/qwiklabs/contact/Google_Skills' label='Contact Us' target='_blank'></ql-menu-item>
+<ql-menu-item label='Send feedback' onclick='userfeedback.api.startFeedback(
+{
+&#39;productId&#39;: &#39;5080217&#39;,
+&#39;enableAnonymousFeedback&#39;: true,
+&#39;authuser&#39;: &#39;undefined&#39;,
+&#39;locale&#39;: &#39;en&#39;
+},
+{
+&#39;user_id&#39;: &#39;141028695&#39;,
+&#39;current_organization&#39;: &#39;&#39;
+})'></ql-menu-item>
+<ql-menu-item href='https://reportingwidget.google.com/widget/54?cid=1&amp;url=https://www.skills.google/games/7314/labs/45048?' label='Report Illegal Content'></ql-menu-item>
+</ql-menu>
+
+<ql-icon-button aria-expanded='false' aria-haspopup aria-label='More options' class='mobile-show' data-toggle='tooltip' icon='more_vert' id='mobile-more-menu-button' title='More options'></ql-icon-button>
+<ql-menu for='mobile-more-menu-button' id='mobile-more-menu'>
+<ql-menu-item aria-controls='share-submenu' aria-expanded='false' aria-haspopup='true' id='share_mobile_3981' label='Share' role='button' tabindex='0'></ql-menu-item>
+
+
+<ql-menu-item aria-controls='help-submenu' aria-expanded='false' aria-haspopup='true' id='help-submenu-button' label='Help' role='button' tabindex='0'></ql-menu-item>
+<ql-menu-item aria-controls='language-submenu' aria-expanded='false' aria-haspopup='true' id='language-submenu-button' label='Language' role='button' tabindex='0'></ql-menu-item>
+</ql-menu>
+<ql-menu class='submenu' for='share_mobile_3981' id='share-submenu'>
+<ql-menu-item data-analytics-action='Shared to LinkedIn Feed.' data-analytics-category='Lab' data-analytics-label='Connect and Configure Data for your AppSheet App' href='https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fwww.skills.google%2Fcatalog_lab%2F3981%3Futm_medium%3Dsocial%26utm_source%3Dlinkedin%26utm_campaign%3Dql-social-share' iconSrc='https://cdn.qwiklabs.com/assets/logo_linkedin-a277effb6f261f5d3b8ad0fc692fb0025ff82eaf.png' label='Share on LinkedIn Feed' role='link' target='_blank'>
+<span class='label'>Share on LinkedIn Feed</span>
+</ql-menu-item>
+
+<ql-menu-item data-analytics-action='Shared to X.' data-analytics-category='Lab' data-analytics-label='Connect and Configure Data for your AppSheet App' href='https://x.com/intent/tweet?text=Learn%20cloud%20tech%20through%20hands-on%20training%20on%20%23GoogleSkills%21&amp;url=https%3A%2F%2Fwww.skills.google%2Fcatalog_lab%2F3981%3Futm_medium%3Dsocial%26utm_source%3Dx%26utm_campaign%3Dql-social-share&amp;hashtags=' iconSrc='https://cdn.qwiklabs.com/assets/logo_x-2abcf45e0673a8f244a6b686ea7f0189457d4fe3.png' label='X' role='link' target='_blank'>
+<span class='label'>X</span>
+</ql-menu-item>
+
+<ql-menu-item data-analytics-action='Shared to Facebook.' data-analytics-category='Lab' data-analytics-label='Connect and Configure Data for your AppSheet App' href='https://facebook.com/sharer.php?display=popup&amp;u=https%3A%2F%2Fwww.skills.google%2Fcatalog_lab%2F3981%3Futm_medium%3Dsocial%26utm_source%3Dfacebook%26utm_campaign%3Dql-social-share' iconSrc='https://cdn.qwiklabs.com/assets/logo_facebook-5ccdec05e255be16449f837fff607b6d33ae9b87.png' label='Facebook' role='link' target='_blank'>
+<span class='label'>Facebook</span>
+</ql-menu-item>
+
+<ql-copyable-input label='Share Link' value='https://www.skills.google/catalog_lab/3981'></ql-copyable-input>
+
+</ql-menu>
+
+<ql-menu class='submenu' for='help-submenu-button' id='help-submenu'>
+<ql-menu-item data-analytics-action='opened_help' data-analytics-label='lab' label='Help Center' onclick='hallofmirrors.helpService.startHelp({&quot;productData&quot;:{&quot;userId&quot;:141028695},&quot;context&quot;:&quot;lab&quot;})'></ql-menu-item>
+<ql-menu-item href='https://support.google.com/qwiklabs/contact/Google_Skills' label='Contact Us' target='_blank'></ql-menu-item>
+<ql-menu-item label='Send feedback' onclick='userfeedback.api.startFeedback(
+{
+&#39;productId&#39;: &#39;5080217&#39;,
+&#39;enableAnonymousFeedback&#39;: true,
+&#39;authuser&#39;: &#39;undefined&#39;,
+&#39;locale&#39;: &#39;en&#39;
+},
+{
+&#39;user_id&#39;: &#39;141028695&#39;,
+&#39;current_organization&#39;: &#39;&#39;
+})'></ql-menu-item>
+<ql-menu-item href='https://reportingwidget.google.com/widget/54?cid=1&amp;url=https%3A%2F%2Fwww.skills.google%2Fgames%2F7314%2Flabs%2F45048%3F' label='Report Illegal Content'></ql-menu-item>
+</ql-menu>
+<ql-menu class='submenu' for='language-submenu-button' id='language-submenu'>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='ar' href='/games/7314/labs/45048?locale=ar' label='العربية‬‎' lang='ar' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='de' href='/games/7314/labs/45048?locale=de' label='Deutsch' lang='de' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='en' href='/games/7314/labs/45048?locale=en' label='English' lang='en' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='es' href='/games/7314/labs/45048?locale=es' label='español (Latinoamérica)' lang='es' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='fr' href='/games/7314/labs/45048?locale=fr' label='français' lang='fr' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='fr_CA' href='/games/7314/labs/45048?locale=fr_CA' label='français (Canada)' lang='fr-CA' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='he' href='/games/7314/labs/45048?locale=he' label='עברית' lang='he' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='id' href='/games/7314/labs/45048?locale=id' label='bahasa Indonesia' lang='id' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='it' href='/games/7314/labs/45048?locale=it' label='italiano' lang='it' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='ja' href='/games/7314/labs/45048?locale=ja' label='日本語' lang='ja' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='ko' href='/games/7314/labs/45048?locale=ko' label='한국어' lang='ko' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='pl' href='/games/7314/labs/45048?locale=pl' label='polski' lang='pl' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='pt_BR' href='/games/7314/labs/45048?locale=pt_BR' label='português (Brasil)' lang='pt-BR' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='pt_PT' href='/games/7314/labs/45048?locale=pt_PT' label='português (Portugal)' lang='pt-PT' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='ru' href='/games/7314/labs/45048?locale=ru' label='русский' lang='ru' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='tr' href='/games/7314/labs/45048?locale=tr' label='Türkçe' lang='tr' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='uk' href='/games/7314/labs/45048?locale=uk' label='українська' lang='uk' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='zh' href='/games/7314/labs/45048?locale=zh' label='简体中文' lang='zh' role='menuitem'></ql-menu-item>
+<ql-menu-item data-analytics-action='changed_locale' data-analytics-label='zh_TW' href='/games/7314/labs/45048?locale=zh_TW' label='繁體中文' lang='zh-TW' role='menuitem'></ql-menu-item>
+</ql-menu>
+
+<ql-icon-button data-tooltip-text='My account' id='my_account' label='My account'>
+<ql-avatar src='https://lh3.googleusercontent.com/a/ACg8ocKaLa4XIBlCmp85koKyXZsj8Xs49Jsh0e8RIuaPDuYCf-4gLeeb=s320-c'></ql-avatar>
+</ql-icon-button>
+<ql-menu for='my_account' id='my_account_menu'>
+<div class='learner-profile-account-menu my-account-menu'>
+<div class='learner-profile-account-menu__notifications'>
+</div>
+<div class='learner-profile-account-menu__profile'>
+<ql-avatar size='88' src='https://lh3.googleusercontent.com/a/ACg8ocKaLa4XIBlCmp85koKyXZsj8Xs49Jsh0e8RIuaPDuYCf-4gLeeb=s320-c'></ql-avatar>
+<div class='learner-profile-account-menu__metadata'>
+<h4 class='ql-title-large'>akhul syaifudin</h4>
+<p class='ql-body-medium text--light'>
+</p>
+<div class='ql-body-medium l-mbs'>Member since 2026</div>
+<a class="ql-title-small" style="text-decoration:none" href="/my_account/payments"><ql-chip class='relaunch' icon='deployed_code'>
+Starter
+</ql-chip>
+</a><div class='learner-profile-account-menu__credits'>
+<ql-button href='/subscriptions' label='Buy subscription' text></ql-button>
+</div>
+</div>
+</div>
+<div class='learner-profile-account-menu__options'>
+<ql-button href='/' icon='dashboard' label='Dashboard' text></ql-button>
+<ql-button href='/profile/activity' icon='lists' label='Progress' text></ql-button>
+<ql-button href='/my_account/profile' icon='settings' label='Settings' text></ql-button>
+<ql-button data-analytics-action='clicked_sign_out' href='/users/sign_out' icon='logout' label='Sign Out' method='delete' text></ql-button>
+</div>
+<div class='learner-profile-account-menu__footer'>
+<ql-button href='/privacy_policy' label='Privacy' target='_blank' text></ql-button>
+<ql-button href='/terms_of_service' label='Terms' text></ql-button>
+</div>
+</div>
+</ql-menu>
+
+
+
+</div>
+</ql-toolbar>
+</div>
+<div class='body-container__inner'>
+<ql-sidenav id='app-nav' items='[{&quot;type&quot;:&quot;item&quot;,&quot;label&quot;:&quot;Dashboard&quot;,&quot;icon&quot;:&quot;dashboard&quot;,&quot;active&quot;:false,&quot;href&quot;:&quot;/&quot;},{&quot;type&quot;:&quot;item&quot;,&quot;label&quot;:&quot;Catalog&quot;,&quot;icon&quot;:&quot;book_2&quot;,&quot;active&quot;:false,&quot;href&quot;:&quot;/catalog&quot;},{&quot;type&quot;:&quot;item&quot;,&quot;label&quot;:&quot;Paths&quot;,&quot;icon&quot;:&quot;conversion_path&quot;,&quot;active&quot;:false,&quot;href&quot;:&quot;/paths&quot;},{&quot;type&quot;:&quot;dropdown&quot;,&quot;label&quot;:&quot;Collections&quot;,&quot;icon&quot;:&quot;category&quot;,&quot;active&quot;:false,&quot;children&quot;:[{&quot;type&quot;:&quot;item&quot;,&quot;label&quot;:&quot;AI Boost Bites&quot;,&quot;icon&quot;:null,&quot;active&quot;:false,&quot;href&quot;:&quot;/collections/ai-boost-bites&quot;},{&quot;type&quot;:&quot;item&quot;,&quot;label&quot;:&quot;Career Certificates&quot;,&quot;icon&quot;:null,&quot;active&quot;:false,&quot;href&quot;:&quot;/collections/career-certificates&quot;},{&quot;type&quot;:&quot;item&quot;,&quot;label&quot;:&quot;Cloud&quot;,&quot;icon&quot;:null,&quot;active&quot;:false,&quot;href&quot;:&quot;/collections/cloud&quot;},{&quot;type&quot;:&quot;item&quot;,&quot;label&quot;:&quot;DeepMind&quot;,&quot;icon&quot;:null,&quot;active&quot;:false,&quot;href&quot;:&quot;/collections/deepmind&quot;}]},{&quot;type&quot;:&quot;item&quot;,&quot;label&quot;:&quot;Subscriptions&quot;,&quot;icon&quot;:&quot;subscriptions&quot;,&quot;active&quot;:false,&quot;href&quot;:&quot;/subscriptions&quot;},{&quot;type&quot;:&quot;item&quot;,&quot;label&quot;:&quot;Organizations&quot;,&quot;icon&quot;:&quot;corporate_fare&quot;,&quot;active&quot;:false,&quot;href&quot;:&quot;/learningcenter&quot;},{&quot;type&quot;:&quot;item&quot;,&quot;label&quot;:&quot;Programs&quot;,&quot;icon&quot;:&quot;groups&quot;,&quot;active&quot;:false,&quot;href&quot;:&quot;/my_account/programs&quot;}]'>
+<ql-fab class='navrail-search-button' expandable icon='search' label='Search' slot='start'></ql-fab>
+</ql-sidenav>
+
+<div class='body-content'>
+<div class='banner'>
+<div id='callout-container'>
+</div>
+
+</div>
+<div class='page-header'>
+<div class='page-main-banner'>
+<div class='page-main-banner-breadcrumbs'>
+
+</div>
+<aside aria-label='Free trial' class='page-main-banner-console-free-trial'>
+<div class='console-free-trial'>
+<p class='console-free-trial-content ql-body-medium'>
+Apply your skills in Google Cloud console
+</p>
+<div class='console-free-trial-actions'>
+<ql-button data-analytics-action='gcp_cta' data-analytics-position='free trial banner' data-analytics-type='eventParams' elevated href='https://console.cloud.google.com/freetrial' label='Get started' target='_blank'></ql-button>
+</div>
+</div>
+</aside>
+</div>
+
+</div>
+<main id='jump-content' tabindex='-1'>
+
+
+
+
+
+
+<div class='lab-assessment__tab js-open-lab-assessment-panel'>
+<button class='js-lab-assessment-total-score'>
+—/100
+</button>
+</div>
+<div aria-labelledby='lab-assessment-checkpoint' class='lab-assessment__panel js-lab-assessment-panel' role='dialog'>
+<div class='lab-assessment__panel__header'>
+<h4 id='lab-assessment-checkpoint'>Checkpoints</h4>
+<ql-icon-button class='js-close-lab-assessment-panel' icon='arrow_forward' label='Close dialog'></ql-icon-button>
+</div>
+<div class='lab-assessment__step'>
+<p class='lab-assessment__step__title ql-title-small' id='lab-assessment-step-title'>
+Create the app
+</p>
+<div class='lab-assessment__step__action'>
+<ql-button aria-label='Check my progress for Create the app' class='js-show-run-step-button' data-analytics-action='check_progress_results' data-analytics-position='lab_assessment_panel' description='Create the app' step_no='1'>
+Check my progress
+</ql-button>
+<p class='lab-assessment__step__score ql-title-small'>
+<span class='js-assessment-step-score-1'>
+</span>
+/ 25
+</p>
+</div>
+</div>
+
+<div class='lab-assessment__step'>
+<p class='lab-assessment__step__title ql-title-small' id='lab-assessment-step-title'>
+Set up your app with a second data source
+</p>
+<div class='lab-assessment__step__action'>
+<ql-button aria-label='Check my progress for Set up your app with a second data source' class='js-show-run-step-button' data-analytics-action='check_progress_results' data-analytics-position='lab_assessment_panel' description='Set up your app with a second data source' step_no='2'>
+Check my progress
+</ql-button>
+<p class='lab-assessment__step__score ql-title-small'>
+<span class='js-assessment-step-score-2'>
+</span>
+/ 25
+</p>
+</div>
+</div>
+
+<div class='lab-assessment__step'>
+<p class='lab-assessment__step__title ql-title-small' id='lab-assessment-step-title'>
+Regenerate your app&#39;s data structure
+</p>
+<div class='lab-assessment__step__action'>
+<ql-button aria-label='Check my progress for Regenerate your app&#39;s data structure' class='js-show-run-step-button' data-analytics-action='check_progress_results' data-analytics-position='lab_assessment_panel' description='Regenerate your app&#39;s data structure' step_no='3'>
+Check my progress
+</ql-button>
+<p class='lab-assessment__step__score ql-title-small'>
+<span class='js-assessment-step-score-3'>
+</span>
+/ 25
+</p>
+</div>
+</div>
+
+<div class='lab-assessment__step'>
+<p class='lab-assessment__step__title ql-title-small' id='lab-assessment-step-title'>
+Create relationships between tables
+</p>
+<div class='lab-assessment__step__action'>
+<ql-button aria-label='Check my progress for Create relationships between tables' class='js-show-run-step-button' data-analytics-action='check_progress_results' data-analytics-position='lab_assessment_panel' description='Create relationships between tables' step_no='4'>
+Check my progress
+</ql-button>
+<p class='lab-assessment__step__score ql-title-small'>
+<span class='js-assessment-step-score-4'>
+</span>
+/ 25
+</p>
+</div>
+</div>
+
+</div>
+<ql-drawer-container class='js-lab-state' data-analytics-payload='{&quot;label&quot;:&quot;Connect and Configure Data for your AppSheet App&quot;,&quot;lab_name&quot;:&quot;Connect and Configure Data for your AppSheet App&quot;,&quot;classroom_name&quot;:null,&quot;deployment&quot;:&quot;google-run&quot;}' data-credits='794.0' data-focus-id='45048' data-lab-duration='3000' data-parent='game' data-recaptcha-enabled id='lab-container'>
+<script src="https://www.recaptcha.net/recaptcha/api.js?render=6LeVI8IUAAAAAJNdox5eTkYrw9SbvhZ1TFyv3iHr"   ></script>
+        <script>
+          // Define function so that we can call it again later if we need to reset it
+          // This executes reCAPTCHA and then calls our callback.
+          function executeRecaptchaForStartLab() {
+            grecaptcha.ready(function() {
+              grecaptcha.execute('6LeVI8IUAAAAAJNdox5eTkYrw9SbvhZ1TFyv3iHr', {action: 'start_lab'}).then(function(token) {
+                setInputWithRecaptchaResponseTokenForStartLab('g-recaptcha-response-data-start-lab', token)
+              });
+            });
+          };
+          // Invoke immediately
+          executeRecaptchaForStartLab()
+
+          // Async variant so you can await this function from another async function (no need for
+          // an explicit callback function then!)
+          // Returns a Promise that resolves with the response token.
+          async function executeRecaptchaForStartLabAsync() {
+            return new Promise((resolve, reject) => {
+             grecaptcha.ready(async function() {
+                resolve(await grecaptcha.execute('6LeVI8IUAAAAAJNdox5eTkYrw9SbvhZ1TFyv3iHr', {action: 'start_lab'}))
+              });
+            })
+          };
+
+                  var setInputWithRecaptchaResponseTokenForStartLab = function(id, token) {
+          var element = document.getElementById(id);
+          if (element !== null) element.value = token;
+        }
+
+        </script>
+<input type="hidden" name="g-recaptcha-response-data[start_lab]" id="g-recaptcha-response-data-start-lab" data-sitekey="6LeVI8IUAAAAAJNdox5eTkYrw9SbvhZ1TFyv3iHr" class="g-recaptcha g-recaptcha-response "/>
+
+<ql-drawer id='terminal-drawer' slot='drawer'>
+<iframe allow='clipboard-read' class='terminal' id='embedded-resource'></iframe>
+</ql-drawer>
+<ql-drawer-content class='js-lab-wrapper' id='lab-content' slot='drawer-content'>
+<ql-drawer-container id='lab-content-container'>
+<ql-drawer-content id='lab-instructions' slot='drawer-content'>
+<div class='lab-content-container'>
+<div class='alert alert--fake js-alert'>
+<p class='alert__message js-alert-message' role='alert'></p>
+<ql-icon-button class='alert__close js-alert-close' icon='clear'></ql-icon-button>
+<iframe class='l-ie-iframe-fix' tabindex='-1'></iframe>
+</div>
+<div class='lab-content__renderable-instructions js-lab-content'>
+<ql-lab-header chips='[&quot;No cost&quot;,&quot;20 minutes&quot;,&quot;Introductory&quot;,&quot;Updated 11 days ago&quot;,&quot;ID: GSP910&quot;]' class='js-lab-control-panel' connectionFiles='[]' currentPoints='0' labContentItems='[{&quot;id&quot;:&quot;step1&quot;,&quot;title&quot;:&quot;GSP910&quot;},{&quot;id&quot;:&quot;step2&quot;,&quot;title&quot;:&quot;Overview&quot;},{&quot;id&quot;:&quot;step3&quot;,&quot;title&quot;:&quot;Setup and requirements&quot;},{&quot;id&quot;:&quot;step4&quot;,&quot;title&quot;:&quot;Task 1. Copy the app&quot;},{&quot;id&quot;:&quot;step5&quot;,&quot;title&quot;:&quot;Task 2. Set up your app with a second data source&quot;},{&quot;id&quot;:&quot;step6&quot;,&quot;title&quot;:&quot;Task 3. Configure your app&#39;s data structure&quot;},{&quot;id&quot;:&quot;step7&quot;,&quot;title&quot;:&quot;Task 4. Regenerate your app&#39;s data structure&quot;},{&quot;id&quot;:&quot;step8&quot;,&quot;title&quot;:&quot;Task 5. Create relationships between tables&quot;},{&quot;id&quot;:&quot;step9&quot;,&quot;title&quot;:&quot;Congratulations!&quot;}]' labControlButton='{&quot;disabled&quot;:false,&quot;pending&quot;:false,&quot;running&quot;:false}' labDetails='[]' labTimer='{&quot;ticking&quot;:false,&quot;secondsRemaining&quot;:3000,&quot;totalDurationSeconds&quot;:3000}' labTitle='Connect and Configure Data for your AppSheet App' provisioning='false' provisioningSecondsRemaining='null' studentResources='[]' totalPoints='100'>
+<div slot='checkpoints'>
+<div class='lab-assessment__step'>
+<p class='lab-assessment__step__title ql-title-small' id='lab-assessment-step-title'>
+Create the app
+</p>
+<div class='lab-assessment__step__action'>
+<ql-button aria-label='Check my progress for Create the app' class='js-show-run-step-button' data-analytics-action='check_progress_results' data-analytics-position='lab_assessment_panel' description='Create the app' step_no='1'>
+Check my progress
+</ql-button>
+<p class='lab-assessment__step__score ql-title-small'>
+<span class='js-assessment-step-score-1'>
+</span>
+/ 25
+</p>
+</div>
+</div>
+
+</div>
+<div slot='checkpoints'>
+<div class='lab-assessment__step'>
+<p class='lab-assessment__step__title ql-title-small' id='lab-assessment-step-title'>
+Set up your app with a second data source
+</p>
+<div class='lab-assessment__step__action'>
+<ql-button aria-label='Check my progress for Set up your app with a second data source' class='js-show-run-step-button' data-analytics-action='check_progress_results' data-analytics-position='lab_assessment_panel' description='Set up your app with a second data source' step_no='2'>
+Check my progress
+</ql-button>
+<p class='lab-assessment__step__score ql-title-small'>
+<span class='js-assessment-step-score-2'>
+</span>
+/ 25
+</p>
+</div>
+</div>
+
+</div>
+<div slot='checkpoints'>
+<div class='lab-assessment__step'>
+<p class='lab-assessment__step__title ql-title-small' id='lab-assessment-step-title'>
+Regenerate your app&#39;s data structure
+</p>
+<div class='lab-assessment__step__action'>
+<ql-button aria-label='Check my progress for Regenerate your app&#39;s data structure' class='js-show-run-step-button' data-analytics-action='check_progress_results' data-analytics-position='lab_assessment_panel' description='Regenerate your app&#39;s data structure' step_no='3'>
+Check my progress
+</ql-button>
+<p class='lab-assessment__step__score ql-title-small'>
+<span class='js-assessment-step-score-3'>
+</span>
+/ 25
+</p>
+</div>
+</div>
+
+</div>
+<div slot='checkpoints'>
+<div class='lab-assessment__step'>
+<p class='lab-assessment__step__title ql-title-small' id='lab-assessment-step-title'>
+Create relationships between tables
+</p>
+<div class='lab-assessment__step__action'>
+<ql-button aria-label='Check my progress for Create relationships between tables' class='js-show-run-step-button' data-analytics-action='check_progress_results' data-analytics-position='lab_assessment_panel' description='Create relationships between tables' step_no='4'>
+Check my progress
+</ql-button>
+<p class='lab-assessment__step__score ql-title-small'>
+<span class='js-assessment-step-score-4'>
+</span>
+/ 25
+</p>
+</div>
+</div>
+
+</div>
+</ql-lab-header>
+
+<div class='lab-preamble__ai_notice'>
+<ql-callout icon='spark' id='ai-notice-3981' severity='info'>
+<div slot='content'>
+This lab may incorporate AI tools to support your learning.
+</div>
+</ql-callout>
+</div>
+<div class='markdown-lab-instructions js-markdown-instructions' id='markdown-lab-instructions'>
+
+<h2 id="step1">GSP910</h2>
+<img alt="Google Cloud self-paced labs" src="https://cdn.qwiklabs.com/dW94pPHsWo4RxbyHDUVE7oyXDZS3QNm40RnYsQ9Mf2o%3D" width="600">
+
+<h2 id="step2">Overview</h2>
+<p>The goal of this lab is to connect and configure data from multiple data sources for your app using AppSheet.</p>
+<p>In this lab, you use AppSheet to enhance a basic application with additional functionality using data from a second data source. Using the AppSheet editor, you configure the type of data used in the app, and create a relationship between the data sources or tables to provide additional functionality in your app.</p>
+<h3>Objectives</h3>
+<p>In this lab, you learn how to perform the following tasks:</p>
+<ul>
+<li>Use the AppSheet UI to configure an app using data from multiple data sources.</li>
+<li>Add a second data source to the app using a separate Google sheet.</li>
+<li>Configure the data types of the data from the tables that are used in the app.</li>
+<li>Create a relationship between the existing and new tables.</li>
+<li>Verify that the newly added and modified data is present in the underlying Google sheet.</li>
+</ul>
+<h2 id="step3">Setup and requirements</h2>
+<h3>Before you click the Start Lab button</h3>
+<p>Read these instructions. Labs are timed and you cannot pause them. The timer, which starts when you click <strong>Start Lab</strong>, shows how long lab resources are made available to you.</p>
+<p>This hands-on lab lets you do the lab activities in a real cloud environment, not in a simulation or demo environment. It does so by giving you new, temporary credentials that you use to sign in and access AppSheet for the duration of the lab.</p>
+<h3>What you need</h3>
+<p>To complete this lab, you need:</p>
+<ul>
+<li>Access to a standard internet browser (Chrome browser recommended).</li>
+<li>Time to complete the lab.</li>
+</ul>
+<ql-infobox>
+<strong>Note: </strong>Use an Incognito or private browser window to run this lab. This avoids conflicts between your personal account and the student account.
+</ql-infobox>
+<h3>How to start your lab and sign in to Appsheet</h3>
+<ol>
+<li>
+<p>When ready, click <strong>Start Lab</strong>.</p>
+<p>The Lab Details pane appears with the temporary credentials that you must use to sign in to Appsheet for this lab.</p>
+<p>If you need to pay for the lab, a dialog opens for you to select your payment method.</p>
+<ql-infobox><strong>Note:</strong> If you use other credentials, you will get <strong>errors</strong> or <strong>incur charges</strong>.</ql-infobox>
+</li>
+<li>
+<p>Click <strong>Open AppSheet</strong>.</p>
+<p>The lab spins up resources, and then opens another tab that shows the Sign in page.</p>
+<p><strong><em>Tip:</em></strong> Arrange the tabs in separate windows, side-by-side.</p>
+</li>
+<li>
+<p>Sign in with Google.</p>
+</li>
+<li>
+<p>If necessary, copy the <strong>Username</strong> below and paste it into the <strong>Sign in</strong> dialog.</p>
+<ql-code-block nowrap templated="">
+ {{{user_0.username | "Username"}}}
+ </ql-code-block>
+</li>
+<li>
+<p>Click <strong>Next</strong>.</p>
+</li>
+<li>
+<p>Copy the <strong>Password</strong> below and paste it into the <strong>Welcome</strong> dialog.</p>
+<ql-code-block nowrap templated="">
+ {{{user_0.password | "Password"}}}
+ </ql-code-block>
+</li>
+<li>
+<p>Click <strong>Next</strong>.</p>
+</li>
+<li>
+<p>Click <strong>I Understand</strong> to accept the terms.</p>
+</li>
+<li>
+<p>Click <strong>Continue</strong> to accept Google AppSheet's policy and terms.</p>
+</li>
+<li>
+<p>On the AppSheet consent page, click <strong>Allow</strong>. This allows AppSheet access to the Google Drive folders associated with your Google Cloud Skills Boost account.</p>
+</li>
+<li>
+<p>You are now signed in to AppSheet.</p>
+<p>If necessary, close the <strong>Tell us about you so we can make better recommendations</strong> dialog to view the AppSheet MyApps page.</p>
+<p>The MyApps page is empty since you do not yet have any apps.</p>
+</li>
+</ol>
+
+<h2 id="step4">Task 1. Copy the app</h2>
+<p>When working on your own or your company's app, you normally would incrementally build the app over a continuous project timeline.</p>
+<p>In order to continue building the app in this lab environment, you must first copy the app that was previously built in the previous lab.</p>
+<h3>Copy the app to your AppSheet account</h3>
+<ol>
+<li>
+<p>Open the link in another browser tab to copy the <em>Customer Contacts</em> app to your AppSheet account: <a href="https://www.appsheet.com/Template/AppDef?appName=Lab1-CustomerContacts-3856613" target="_blank">Customer Contacts app</a>.</p>
+</li>
+<li>
+<p>Click <strong>Copy app</strong> from the left pane.</p>
+</li>
+<li>
+<p>On the <strong>Copy App</strong> form, specify the following, and leave the remaining settings as their defaults:</p>
+<table>
+<tr>
+<td colspan="1" rowspan="1"><p><strong>App name</strong></p></td>
+<td colspan="1" rowspan="1"><p>Customer Contacts</p></td>
+</tr>
+</table>
+</li>
+<li>
+<p>Click <strong>Copy app</strong>.</p>
+<p>You can also access the app from the <strong>My apps</strong> page in the AppSheet UI under <strong>Apps</strong>.</p>
+</li>
+</ol>
+<p>Your app is set up with the original contacts data source, and you can now continue to build out the app's functionality.</p>
+<p>Click <em>Check my progress</em> to verify the objective.
+<ql-activity-tracking step="1">
+Create the app
+</ql-activity-tracking></p>
+<h2 id="step5">Task 2. Set up your app with a second data source</h2>
+<p>Our <em>Customer contacts</em> app currently uses a Google sheet containing sample person contact information.</p>
+<p>In this task, you add a second Google sheet that contains information about companies to the app.</p>
+<h3>Select data for your app</h3>
+<p>AppSheet refers to data files used in your app as tables. A table is a description of the rows and columns in your spreadsheet. While all of the data is stored in your spreadsheet, this description becomes part of your app definition.</p>
+<p>Adding a table to your app is usually one of the first steps involved in creating an app.</p>
+<p>To add additional tables after you have created your app, perform the following steps:</p>
+<ol>
+<li>
+<p>Copy and paste the link below in a separate browser tab: <a href="https://docs.google.com/spreadsheets/d/1fsusJTqRwsURG9GpduXVZE8XXfv9vzq5XXI9jBlcq9M/copy" target="_blank">A copy of companies</a>.</p>
+</li>
+<li>
+<p>Click <strong>Make a copy</strong> to make a copy of the spreadsheet in your Google drive folder.</p>
+</li>
+<li>
+<p>At the top left corner of the sheet, click anywhere in the filename and change the name to <strong>companies</strong>.</p>
+<p><img alt="The companies sheet" src="https://cdn.qwiklabs.com/X9IrAslVsjARp0IfgEf6dHXva1Q9qx29OVXPudqg3og%3D" title="companies sheet"></p>
+</li>
+<li>
+<p>Navigate to <a href="https://drive.google.com" target="_blank">drive.google.com</a> to confirm the file has been saved to your <strong>My Drive</strong> folder.</p>
+<p><img alt="my drive data" src="https://cdn.qwiklabs.com/zk0E%2Bj01gcaaDOZaptJhq%2BTBi%2BO4VbGyxdYeXbaHMd0%3D" title="my drive data"></p>
+</li>
+<li>
+<p>In the <em>Customer Contacts - AppSheet</em> UI, use the left navigation bar and go to <strong>Data &gt; Contacts</strong>.</p>
+<p><img alt="The contacts table listed on the Tables tabbed page" src="https://cdn.qwiklabs.com/3N%2F2CzibyZeJC7UD5VmfQqPuMFJwEcbZT1HjMKrPiW0%3D" title="add new table"></p>
+</li>
+<li>
+<p>To add a second data source to your app, click <strong>Add new Data</strong> (+) next to <code>Data</code>.</p>
+</li>
+<li>
+<p>In <strong>Add data</strong> form, select <strong>Google Sheets</strong>.</p>
+</li>
+</ol>
+<ql-warningbox>
+If you get an error preventing you from adding new data, please refresh the page then try to <strong>Add data</strong> again.
+</ql-warningbox>
+<ol start="8">
+<li>
+<p>In the file picker, select the <strong>companies</strong> sheet that you uploaded in the previous step and click <strong>Select</strong>.</p>
+</li>
+<li>
+<p>In the <strong>Create a new table</strong> form, leave the default settings and click <strong>Add 1 table</strong>.</p>
+<p>The settings in this dialog allow you to select a specific worksheet from the spreadsheet or a different type of data source; and lets you allow or disallow modifications to the data by users of the app.</p>
+<ql-infobox><strong>Note:</strong> The AppSheet editor only recognizes one table per worksheet. If you have multiple tables in the same worksheet, you'll need to move tables to new tabs in the workbook or Google sheet.</ql-infobox>
+</li>
+</ol>
+<p>AppSheet adds the <em>companies</em> table to your app. This table contains information about various sample companies.</p>
+<ol start="10">
+<li>
+<p>Preview the data from the new table using the app live preview feature in AppSheet.</p>
+<p><img alt="The companies table preview" src="https://cdn.qwiklabs.com/eD3JBq7RwG%2F1IigFuKUAFHd1Vhsa7xyD4WW2VZ5Etgw%3D" title="preview companies table"></p>
+</li>
+</ol>
+<p>Click <em>Check my progress</em> to verify the objective.
+<ql-activity-tracking step="2">
+Set up your app with a second data source
+</ql-activity-tracking></p>
+<h2 id="step6">Task 3. Configure your app's data structure</h2>
+<p>When a data source is added as a table for your app, AppSheet reads each column header to define the column structure of the app. You need a column header in your data source for each column in which you store data.</p>
+<p>In this task, you inspect and if needed update the columns' type and properties (the default structure) that AppSheet has inferred and set for the app.</p>
+<h3>Update column structure for: <em>contacts</em>
+</h3>
+<ol>
+<li>
+<p>In the AppSheet editor left navigation menu, select <strong>Data</strong>.</p>
+</li>
+<li>
+<p>To inspect the structure of the columns in the <em>contacts</em> table, click the <strong>contacts</strong>.</p>
+<p><img alt="The contacts panel" src="https://cdn.qwiklabs.com/%2B9O9OKZmGiu4M%2FMeZKGCgzP9M%2FRcO49fG021GLAL0%2Fg%3D" title="view contacts table columns"></p>
+</li>
+</ol>
+<p>The table below lists the columns and some of their properties as inferred by AppSheet.</p>
+<ol start="3">
+<li>
+<p>Determine if you need to change the type or other properties of each column (Scroll to the right in the AppSheet editor to view all the column properties).</p>
+<table>
+<tr>
+<td colspan="1" rowspan="1"><p><strong>Name</strong></p></td>
+<td colspan="1" rowspan="1"><p><strong>Type<br></strong></p></td>
+<td colspan="1" rowspan="1"><p><strong>Key?<br></strong></p></td>
+<td colspan="1" rowspan="1"><p><strong>Label?<br></strong></p></td>
+<td colspan="1" rowspan="1"><p><strong>Formula<br></strong></p></td>
+<td colspan="1" rowspan="1"><p><strong>Show?<br></strong></p></td>
+<td colspan="1" rowspan="1"><p><strong>Editable?<br></strong></p></td>
+<td colspan="1" rowspan="1"><p><strong>Require?<br></strong></p></td>
+</tr>
+<tr>
+<td colspan="1" rowspan="1"><p>_RowNumber<br>(System generated virtual column)</p></td>
+<td colspan="1" rowspan="1"><p>Number</p></td>
+<td colspan="1" rowspan="1"><p></p></td>
+<td colspan="1" rowspan="1"><p></p></td>
+<td colspan="1" rowspan="1"><p></p></td>
+<td colspan="1" rowspan="1"><p></p></td>
+<td colspan="1" rowspan="1"><p></p></td>
+<td colspan="1" rowspan="1"><p></p></td>
+</tr>
+<tr>
+<td colspan="1" rowspan="1"><p>ID</p></td>
+<td colspan="1" rowspan="1"><p>Number</p></td>
+<td colspan="1" rowspan="1"><p>checked</p></td>
+<td colspan="1" rowspan="1"><p></p></td>
+<td colspan="1" rowspan="1"><p></p></td>
+<td colspan="1" rowspan="1"><p>checked</p></td>
+<td colspan="1" rowspan="1"><p>checked</p></td>
+<td colspan="1" rowspan="1"><p>checked</p></td>
+</tr>
+<tr>
+<td colspan="1" rowspan="1"><p>Email Address</p></td>
+<td colspan="1" rowspan="1"><p>Email</p></td>
+<td colspan="1" rowspan="1"><p></p></td>
+<td colspan="1" rowspan="1"><p></p></td>
+<td colspan="1" rowspan="1"><p></p></td>
+<td colspan="1" rowspan="1"><p>checked</p></td>
+<td colspan="1" rowspan="1"><p>checked</p></td>
+<td colspan="1" rowspan="1"><p>checked</p></td>
+</tr>
+<tr>
+<td colspan="1" rowspan="1"><p>First Name</p></td>
+<td colspan="1" rowspan="1"><p>Name</p></td>
+<td colspan="1" rowspan="1"><p></p></td>
+<td colspan="1" rowspan="1"><p></p></td>
+<td colspan="1" rowspan="1"><p></p></td>
+<td colspan="1" rowspan="1"><p>checked</p></td>
+<td colspan="1" rowspan="1"><p>checked</p></td>
+<td colspan="1" rowspan="1" style="background-color:green;"><p>checked</p></td>
+</tr>
+<tr>
+<td colspan="1" rowspan="1"><p>Last Name</p></td>
+<td colspan="1" rowspan="1"><p>Name</p></td>
+<td colspan="1" rowspan="1"><p></p></td>
+<td colspan="1" rowspan="1"><p></p></td>
+<td colspan="1" rowspan="1"><p></p></td>
+<td colspan="1" rowspan="1"><p>checked</p></td>
+<td colspan="1" rowspan="1"><p>checked</p></td>
+<td colspan="1" rowspan="1"><p></p></td>
+</tr>
+<tr>
+<td colspan="1" rowspan="1"><p>Phone</p></td>
+<td colspan="1" rowspan="1" style="background-color:green;"><p>Text</p></td>
+<td colspan="1" rowspan="1"><p></p></td>
+<td colspan="1" rowspan="1"><p></p></td>
+<td colspan="1" rowspan="1"><p></p></td>
+<td colspan="1" rowspan="1"><p>checked</p></td>
+<td colspan="1" rowspan="1"><p>checked</p></td>
+<td colspan="1" rowspan="1"><p></p></td>
+</tr>
+<tr>
+<td colspan="1" rowspan="1"><p>_ComputedName<br>(System generated virtual column)</p></td>
+<td colspan="1" rowspan="1"><p>Name</p></td>
+<td colspan="1" rowspan="1"><p></p></td>
+<td colspan="1" rowspan="1"><p>checked</p></td>
+<td colspan="1" rowspan="1"><p>CONCATENATE([First Name]," ",[Last Name])</p></td>
+<td colspan="1" rowspan="1"><p>checked</p></td>
+<td colspan="1" rowspan="1"><p></p></td>
+<td colspan="1" rowspan="1"><p></p></td>
+</tr>
+</table>
+<p>Which of the above columns' properties do you think needs to be updated?</p>
+<p>This generally depends on your app's requirements. For the purposes of this lab, the highlighted columns in the table above are candidates whose properties should be changed.</p>
+</li>
+<li>
+<p>Given that this is a person contact app, there must be valid data in all cells of the <em>First Name</em> column, so the <strong>Require?</strong> property for this column should be checked.</p>
+</li>
+</ol>
+<p>Notice that AppSheet has set the <em>type</em> property of the <strong>Phone</strong> column as <em>text</em>.</p>
+<p>This allows the column to contain a single line of text. Since this column is intended to store a valid phone number, change the type to <strong>Phone</strong> using the drop-down list.</p>
+<ol start="5">
+<li>Click <strong>SAVE</strong> to save your column configuration changes.</li>
+</ol>
+<h3>Update column structure for: <em>companies</em>
+</h3>
+<p>Follow the same process to update the structure of the columns of the <em>companies</em> table, where required.</p>
+<ol>
+<li>
+<p>Perform this step by referring to the highlighted items in the table below as a guide to update the column properties:</p>
+<table>
+<tr>
+<td colspan="1" rowspan="1"><p><strong>Name</strong></p></td>
+<td colspan="1" rowspan="1"><p><strong>Type<br></strong></p></td>
+<td colspan="1" rowspan="1"><p><strong>Key?<br></strong></p></td>
+<td colspan="1" rowspan="1"><p><strong>Label?<br></strong></p></td>
+<td colspan="1" rowspan="1"><p><strong>Formula<br></strong></p></td>
+<td colspan="1" rowspan="1"><p><strong>Show?<br></strong></p></td>
+<td colspan="1" rowspan="1"><p><strong>Editable?<br></strong></p></td>
+<td colspan="1" rowspan="1"><p><strong>Require?<br></strong></p></td>
+</tr>
+<tr>
+<td colspan="1" rowspan="1"><p>_RowNumber<br>(System generated virtual column)</p></td>
+<td colspan="1" rowspan="1"><p>Number</p></td>
+<td colspan="1" rowspan="1"><p></p></td>
+<td colspan="1" rowspan="1"><p></p></td>
+<td colspan="1" rowspan="1"><p></p></td>
+<td colspan="1" rowspan="1"><p></p></td>
+<td colspan="1" rowspan="1"><p></p></td>
+<td colspan="1" rowspan="1"><p></p></td>
+</tr>
+<tr>
+<td colspan="1" rowspan="1"><p>ID</p></td>
+<td colspan="1" rowspan="1"><p>Number</p></td>
+<td colspan="1" rowspan="1"><p>checked</p></td>
+<td colspan="1" rowspan="1"><p></p></td>
+<td colspan="1" rowspan="1"><p></p></td>
+<td colspan="1" rowspan="1"><p>checked</p></td>
+<td colspan="1" rowspan="1"><p>checked</p></td>
+<td colspan="1" rowspan="1"><p>checked</p></td>
+</tr>
+<tr>
+<td colspan="1" rowspan="1"><p>Phone</p></td>
+<td colspan="1" rowspan="1" style="background-color:green;"><p>Text</p></td>
+<td colspan="1" rowspan="1"><p></p></td>
+<td colspan="1" rowspan="1"><p></p></td>
+<td colspan="1" rowspan="1"><p></p></td>
+<td colspan="1" rowspan="1"><p>checked</p></td>
+<td colspan="1" rowspan="1"><p>checked</p></td>
+<td colspan="1" rowspan="1" style="background-color:green;"><p>checked</p></td>
+</tr>
+<tr>
+<td colspan="1" rowspan="1"><p>Company Name</p></td>
+<td colspan="1" rowspan="1"><p>Name</p></td>
+<td colspan="1" rowspan="1"><p></p></td>
+<td colspan="1" rowspan="1"><p></p></td>
+<td colspan="1" rowspan="1"><p></p></td>
+<td colspan="1" rowspan="1"><p>checked</p></td>
+<td colspan="1" rowspan="1"><p>checked</p></td>
+<td colspan="1" rowspan="1" style="background-color:green;"><p>checked</p></td>
+</tr>
+<tr>
+<td colspan="1" rowspan="1"><p>Industry</p></td>
+<td colspan="1" rowspan="1" style="background-color:green;"><p>Text</p></td>
+<td colspan="1" rowspan="1"><p></p></td>
+<td colspan="1" rowspan="1"><p></p></td>
+<td colspan="1" rowspan="1"><p></p></td>
+<td colspan="1" rowspan="1"><p>checked</p></td>
+<td colspan="1" rowspan="1"><p>checked</p></td>
+<td colspan="1" rowspan="1" style="background-color:green;"><p>checked</p></td>
+</tr>
+<tr>
+<td colspan="1" rowspan="1"><p>Business Address</p></td>
+<td colspan="1" rowspan="1"><p>Address</p></td>
+<td colspan="1" rowspan="1"><p></p></td>
+<td colspan="1" rowspan="1"><p></p></td>
+<td colspan="1" rowspan="1"><p></p></td>
+<td colspan="1" rowspan="1"><p>checked</p></td>
+<td colspan="1" rowspan="1"><p>checked</p></td>
+<td colspan="1" rowspan="1" style="background-color:green;"><p>checked</p></td>
+</tr>
+<tr>
+<td colspan="1" rowspan="1"><p>Shipping Information</p></td>
+<td colspan="1" rowspan="1" style="background-color:green;"><p>LongText</p></td>
+<td colspan="1" rowspan="1"><p></p></td>
+<td colspan="1" rowspan="1"><p>checked</p></td>
+<td colspan="1" rowspan="1"><p></p></td>
+<td colspan="1" rowspan="1"><p>checked</p></td>
+<td colspan="1" rowspan="1"><p>checked</p></td>
+<td colspan="1" rowspan="1"><p></p></td>
+</tr>
+</table>
+</li>
+<li>
+<p>Repeat the previous step for each of the highlighted columns in the table above, except the <em>Industry</em> column which is updated in the next step.</p>
+</li>
+</ol>
+<p>AppSheet supports the <em>Enumerated Type</em> for columns. Columns of these types are constrained to having one or more allowed values from a fixed list. In this step, you change the <strong>Industry</strong> column's <em>type</em> property to use the <em>Enum</em> (single value) or <em>EnumList</em> (multiple values) type.</p>
+<ol>
+<li>
+<p>Click the pencil icon to the left of the <em>Industry</em> column.</p>
+<p><img alt="The pencil icon highlighted in the UI" src="https://cdn.qwiklabs.com/H48XA0gmH%2BakXGSARClmVLKTR2SGiSuMwnm2LtGw734%3D" title="edit industry column"></p>
+</li>
+<li>
+<p>On the column details form, specify the following, and leave the remaining settings as their defaults:</p>
+<table>
+<tr>
+<td colspan="1" rowspan="1"><p><strong>Property</strong></p></td>
+<td colspan="1" rowspan="1"><p><strong>Value</strong><br>(type or select)</p></td>
+</tr>
+<tr>
+<td colspan="1" rowspan="1"><p>Type</p></td>
+<td colspan="1" rowspan="1"><p>Enum</p></td>
+</tr>
+<tr>
+<td colspan="1" rowspan="1">
+<p>Type Details</p>
+<p>Values</p>
+</td>
+<td colspan="1" rowspan="1">
+<p>Accounting</p>
+<p>Finance</p>
+<p>Healthcare</p>
+<p>Retail</p>
+<p>Travel and Hospitality</p>
+</td>
+</tr>
+</table>
+</li>
+<li>
+<p>Click <strong>Add</strong> for each enum value to be added to the list of allowed values.</p>
+<ql-infobox><strong>Note: For information only</strong>
+<p></p>
+ The <strong>Allow other values</strong> option enable users to enter any value they wish in addition to the allowed values displayed in the dropdown list.
+ <p></p>
+ The <strong>Auto-complete other values</strong> option makes it easier for the user to choose from the set of previously entered values and helps to ensure that all entries are submitted in the same way avoiding typos.
+ <p></p>
+ By setting the <strong>Input mode</strong>, you can control whether the values are displayed as buttons arranged naturally or as a vertical stack, or as a dropdown set of radiobuttons in the app.</ql-infobox>
+</li>
+<li>
+<p>After all the values are entered, click <strong>Done</strong> in the form.</p>
+</li>
+<li>
+<p>Click <strong>SAVE</strong> to save the app configuration changes.</p>
+</li>
+</ol>
+<h3>Preview the changes in the app for: <em>companies</em>
+</h3>
+<p>To preview the changes in the AppSheet editor, you create a view for the <em>companies</em> data.</p>
+<ol>
+<li>
+<p>In the AppSheet editor, navigate to <strong>App</strong> (<img alt="app" src="https://cdn.qwiklabs.com/yss%2B8g4wGSDZ8Hxqe91HPy%2BUisGSEkVaGNGMxf9zGeU%3D">), and click <strong>Views</strong> (<img alt="view" src="https://cdn.qwiklabs.com/bZGcg6BdR%2FIEcRqcjJ7vheSR0HnB%2F7BBYGVn0kbHXDg%3D">).</p>
+</li>
+<li>
+<p>To add a new view for <strong>Primary navigation</strong>, click <strong>+</strong>.</p>
+</li>
+<li>
+<p>In the <strong>Add a new view</strong> form, click <strong>Create a new view</strong>. Specify the following, and leave the remaining settings as their defaults:</p>
+<table>
+<tr>
+<td colspan="1" rowspan="1"><p><strong>Property</strong></p></td>
+<td colspan="1" rowspan="1"><p><strong>Value</strong> (type or select)</p></td>
+</tr>
+<tr>
+<td colspan="1" rowspan="1"><p><strong>View name</strong></p></td>
+<td colspan="1" rowspan="1"><p>companies</p></td>
+</tr>
+<tr>
+<td colspan="1" rowspan="1"><p><strong>For this data</strong></p></td>
+<td colspan="1" rowspan="1"><p>companies</p></td>
+</tr>
+<tr>
+</tr>
+</table>
+</li>
+<li>
+<p>To save the new view, click <strong>Save</strong>.</p>
+</li>
+<li>
+<p>Preview the change in the live app preview:</p>
+</li>
+</ol>
+<ul>
+<li>
+<p>Select the <code>companies</code> table, and select any one of the company cards from the view.</p>
+</li>
+<li>
+<p>On the company detail page, to edit the company record, click the pencil.</p>
+<p><img alt="The company, Cymbal Bank, and their information, as well as the pencil icon highlighted in the live app preview" src="https://cdn.qwiklabs.com/w7K1iVowZVftRG7Ef33zmzb9lVM55ajk4q99ClitfAI%3D" title="edit a company in the live app preview"></p>
+</li>
+<li>
+<p>Scroll to select the <strong>Industry</strong> column using the drop-down. The <strong>enum</strong> values are displayed. Select any of the values.</p>
+<p><img alt="The list of industry values with the Finance value selected" src="https://cdn.qwiklabs.com/ohHq7t0AMG2PCEfkKEnEiy7zDWj5Vp2PCkqYO95Cneg%3D" title="select industry"></p>
+</li>
+<li>
+<p>Click <strong>Save</strong> to save the data changes.</p>
+</li>
+</ul>
+<p>For more information, refer to the <a href="https://help.appsheet.com/en/articles/1013271-column-types-diving-deeper" target="_blank">Column data types documentation</a>.</p>
+<h2 id="step7">Task 4. Regenerate your app's data structure</h2>
+<p>AppSheet reads column metadata from your data source to define the column structure of the app. For spreadsheets, AppSheet uses the column headers to derive this information. Every time you modify the columns in the spreadsheet, you need to regenerate the column structure within the app, or AppSheet won't know how to locate the columns to read and write data and your app will stop functioning.</p>
+<p>In this task, you regenerate your app's data structure after adding a new column to the sheet on Google drive.</p>
+<h3>Add a new column to the <em>contacts</em> sheet</h3>
+<ol>
+<li>
+<p>Open a browser tab and navigate to <a href="https://drive.google.com" target="_blank">Google drive</a>. If you already have it open then switch to that tab.</p>
+</li>
+<li>
+<p>In Google drive, open the <code>appsheet/data</code> folder, by double-clicking <em>appsheet</em> then double-clicking <em>data</em>.</p>
+</li>
+<li>
+<p>Open the <em>CustomerContacts-NNNNNNN</em> folder.</p>
+<ql-infobox><strong>Note:</strong>
+ The actual folder name contains numeric digits represented by NNNNNNN.
+ </ql-infobox>
+</li>
+<li>
+<p>Open the <em>contacts</em> sheet.</p>
+</li>
+<li>
+<p>Add a new column header in row 1, column F with a value of: <strong>Last Contacted</strong>.</p>
+<p>We will use this new column to store the last contacted date and time when the person was contacted.</p>
+<p><img alt="The Last Contacted column highlighted in the sheet" src="https://cdn.qwiklabs.com/wKVFy%2Blokd2yLEE2EvG7v1oa8PqX09OZPFFCPrlH5OU%3D" title="adding a last contacted column"></p>
+</li>
+<li>
+<p>Switch to the AppSheet editor in your browser and navigate to <strong>Data &gt; contacts</strong>.</p>
+</li>
+<li>
+<p>Click <strong>More</strong>(three dots) of the contacts tile and then select <strong>Regenerate Schema</strong>.</p>
+</li>
+<li>
+<p>Click <strong>Regenerate</strong> to confirm.</p>
+<p>AppSheet regenerates the column structure for the <em>contacts</em> table, and re-syncs the app in the live preview.</p>
+</li>
+</ol>
+<p>AppSheet also infers the type of the new column which may not be the intented column type.</p>
+<ol start="9">
+<li>
+<p>Using the <strong>Type</strong> dropdown list, change the type of the <em>Last Contacted</em> column to <strong>DateTime</strong>.</p>
+</li>
+<li>
+<p>Since it is not mandatory for every contact to have a value for this column, scroll the column properties to the right and verify that the <strong>Require?</strong> property is unchecked. If checked, then select it to uncheck the property.</p>
+</li>
+<li>
+<p>Click <strong>SAVE</strong> to save your app configuration changes.</p>
+</li>
+</ol>
+<h3>Preview the new column in the app</h3>
+<ol>
+<li>
+<p>In the app live preview, select one of the contacts from the list.</p>
+</li>
+<li>
+<p>Click the pencil icon to edit the contact.</p>
+</li>
+<li>
+<p>Scroll to the bottom and click the calendar icon to set the <em>Last Contacted</em> value for the contact.</p>
+</li>
+<li>
+<p>Click <strong>Save</strong> in the app preview to save the data for this contact.</p>
+</li>
+<li>
+<p>View the <em>contacts</em> sheet on Google drive to verify that the contact that was updated using the app reflects the updated value in the <em>Last Contacted</em> column.</p>
+</li>
+</ol>
+<p>Click <em>Check my progress</em> to verify the objective.
+<ql-activity-tracking step="3">
+Regenerate your app's data structure
+</ql-activity-tracking></p>
+<h2 id="step8">Task 5. Create relationships between tables</h2>
+<p>The person contacts in the <em>contacts</em> sheet are likely employed at the companies whose information is stored in the <em>companies</em> sheet.</p>
+<p>This implies that there is a relationship between the two tables. Appsheet allows you to define references between rows in related tables using a special column type called <strong>Ref</strong>.</p>
+<p>In this task, you use the <strong>Ref</strong> column type to define the relationship between rows in the two tables.</p>
+<p>Read the AppSheet documentation to learn more about the <a href="https://help.appsheet.com/en/articles/961426-references-between-tables" target="_blank">Ref column type</a>.</p>
+<h3>Set up the reference column in the <em>contacts</em> sheet</h3>
+<ol>
+<li>
+<p>In the <em>contacts</em> sheet on Google drive add a new column header in row 1, column G with a value of: <strong>Company ID</strong>.</p>
+<p>This new column will be used to store the ID of the company that the contact is associated with.</p>
+<p><img alt="The Company ID column highlighted on the sheet" src="https://cdn.qwiklabs.com/1yFe5u8ExLcdkCTXUJTIFzKSripZ2n3gXHzVH7KyvFY%3D" title="adding the Company ID column"></p>
+</li>
+<li>
+<p>Switch to the AppSheet editor in your browser and navigate to <strong>Data &gt; Contacts</strong>.</p>
+</li>
+<li>
+<p>Click <strong>More</strong>(three dots) of the contacts tile and then select <strong>Regenerate Schema</strong>.</p>
+</li>
+<li>
+<p>then Click <strong>Regenerate</strong> to confirm.
+AppSheet regenerates the column structure of the <em>contacts</em> table and adds the new <em>Company ID</em> column to the list of columns.</p>
+</li>
+<li>
+<p>Click the pencil icon to the left of the <em>Company ID</em> column to edit its properties.</p>
+</li>
+<li>
+<p>On the column details form, specify the following, and leave the remaining settings as their defaults:</p>
+<table>
+<tr>
+<td colspan="1" rowspan="1"><p><strong>Property</strong></p></td>
+<td colspan="1" rowspan="1"><p><strong>Value</strong><br>(type or select)</p></td>
+</tr>
+<tr>
+<td colspan="1" rowspan="1"><p>Type</p></td>
+<td colspan="1" rowspan="1"><p>Ref</p></td>
+</tr>
+<tr>
+<td colspan="1" rowspan="1"><p>Source table</p></td>
+<td colspan="1" rowspan="1"><p>companies</p></td>
+</tr>
+</table>
+<p>This changes the type of the column to be a <em>reference</em> that refers to the <em>companies</em> table.</p>
+<p>When contacts are added or updated in the app to include the company that is associated with the contact, AppSheet automatically stores the Company ID in this column in the <em>contacts</em> sheet.</p>
+</li>
+<li>
+<p>Since the value displayed in the app for this column is the actual company name, you should change the display name of the column. To do this, scroll down in the same form and expand the <strong>Display</strong> section. Then, click the expression assistant icon in the <strong>Display name</strong> field.</p>
+</li>
+<li>
+<p>In the <strong>Expression Assistant</strong> form for <strong>Display Name expression for column Company ID (Text)</strong>, type <strong>Company</strong>.</p>
+</li>
+<li>
+<p>Click <strong>Save</strong> in the expression assistant form.</p>
+</li>
+<li>
+<p>Click <strong>Done</strong> to save the changes to the column properties.</p>
+</li>
+<li>
+<p>Finally, click <strong>Save</strong> in the AppSheet editor to save the changes and refresh the app in the live preview.</p>
+</li>
+</ol>
+<h3>Preview the <em>Company</em> column in the app</h3>
+<ol>
+<li>
+<p>In the app live preview, select one of the contacts from the <em>contacts</em> list.</p>
+</li>
+<li>
+<p>Click the pencil icon to edit the contact.</p>
+</li>
+<li>
+<p>Scroll to the bottom and select a <em>Company</em> from the drop-down list of companies. AppSheet has automatically populated the list from the <em>companies</em> table.</p>
+</li>
+<li>
+<p>Click <strong>Save</strong> in the app preview to save the data for this contact.</p>
+</li>
+<li>
+<p>View the <em>contacts</em> sheet on Google drive to verify that the contact that was updated using the app, contains the ID of the company that was selected.</p>
+</li>
+</ol>
+<p>Click <em>Check my progress</em> to verify the objective.
+<ql-activity-tracking step="4">
+Create relationships between tables
+</ql-activity-tracking></p>
+<h2 id="step9">Congratulations!</h2>
+<p>You have successfully configured data from multiple data sources for your app using AppSheet.</p>
+<p>In this lab you learned how to:</p>
+<ul>
+<li>Use the AppSheet UI to configure an app using data from multiple data sources.</li>
+<li>Add a second data source to the app using a separate Google sheet.</li>
+<li>Configure the data types of the data from the tables that are used in the app.</li>
+<li>Create a relationship between the existing and new tables.</li>
+<li>Verify that the newly added and modified data is present in the underlying Google sheet.</li>
+</ul>
+<h3>Next steps / Learn more</h3>
+<ul>
+<li>Check out the lab titled <a href="https://www.skills.google/catalog_lab/4705" target="_blank">Implement the User Experience for your AppSheet App</a> and the other labs in the course titled <a href="https://www.skills.google/course_templates/689" target="_blank">Building No-Code AppSheet Apps</a>.</li>
+<li><a href="https://support.google.com/a/users#topic=9247638" target="_blank">Google Workspace Learning Center</a></li>
+</ul>
+<h3>Google Cloud training and certification</h3>
+<p>...helps you make the most of Google Cloud technologies. <a href="https://cloud.google.com/training" target="_blank">Our classes</a> include technical skills and best practices to help you get up to speed quickly and continue your learning journey. We offer fundamental to advanced level training, with on-demand, live, and virtual options to suit your busy schedule. <a href="https://cloud.google.com/certification/" target="_blank">Certifications</a> help you validate and prove your skill and expertise in Google Cloud technologies.</p>
+
+<p><strong>Manual Last Updated: October 30, 2024</strong></p>
+<p><strong>Lab Last Tested: October 30, 2024</strong></p>
+<p>Copyright 2026 Google LLC. All rights reserved. Google and the Google logo are trademarks of Google LLC. All other company and product names may be trademarks of the respective companies with which they are associated.</p>
+
+
+
+
+
+</div>
+</div>
+
+
+<div class='lab-content__end-lab-button js-end-lab-button-container hidden'>
+<ql-lab-control-button class='js-end-lab-button' running></ql-lab-control-button>
+</div>
+<div class='lab-content__renderable-instructions'>
+
+</div>
+</div>
+</ql-drawer-content>
+</ql-drawer-container>
+</ql-drawer-content>
+</ql-drawer-container>
+
+
+<ql-leaderboard-container class='js-lab-leaderboard' gameId='7314' leaderboardType='panel' maxRows='10' players='[{&quot;id&quot;:5290893,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/QJlqKDfa3ow2CWgk3LbbKiBjTohrNEOPZe0QgLSJ53M%3D&quot;,&quot;username&quot;:&quot;addin&quot;,&quot;score&quot;:81521739,&quot;team&quot;:null,&quot;place&quot;:12133,&quot;currentPlayer&quot;:true},{&quot;id&quot;:5191169,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/NfkRzuT9trRGyXmXMPisYeTYhzA40BlPqe81bRDW1w0%3D&quot;,&quot;username&quot;:&quot;https://t.me/ZenithxAxiom&quot;,&quot;score&quot;:2033442622,&quot;team&quot;:null,&quot;place&quot;:1,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5214024,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/YXlKWOSrKM0cBJrX31cI1gTP%2FGtPPPlWSPDHT%2BTcn5s%3D&quot;,&quot;username&quot;:&quot;zyzy&quot;,&quot;score&quot;:1627292007,&quot;team&quot;:null,&quot;place&quot;:2,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5138868,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/vD6f3T%2BA1sKShF324ujGuoQBsYRZvjwfIw3Az9rwIdk%3D&quot;,&quot;username&quot;:&quot;JuiceWRLD&quot;,&quot;score&quot;:1607081066,&quot;team&quot;:null,&quot;place&quot;:3,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5150930,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/kc4r88vGQ5UmHW8JzEQQY1YN1K7UeZEDSJokCIwNAc0%3D&quot;,&quot;username&quot;:&quot;gcparcade.luv2learn&quot;,&quot;score&quot;:1591209274,&quot;team&quot;:null,&quot;place&quot;:4,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5158240,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/j6xGVn4qkiM9lTKrJZ6Tn5UtXZE8VQTr7I37U9qPGZo%3D&quot;,&quot;username&quot;:&quot;Komarov&quot;,&quot;score&quot;:1590660138,&quot;team&quot;:null,&quot;place&quot;:5,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5158273,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/v2jJsCU3qDHEAOBya1LPvFQsa1gbpbO2%2BpBxDYQjeA8%3D&quot;,&quot;username&quot;:&quot;Melnik&quot;,&quot;score&quot;:1590584926,&quot;team&quot;:null,&quot;place&quot;:6,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5158217,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/r2ozm8BIuohRPdIsN%2BmNA1Q6dCb6oON3IF7zaPeX88Y%3D&quot;,&quot;username&quot;:&quot;Riotern&quot;,&quot;score&quot;:1572159330,&quot;team&quot;:null,&quot;place&quot;:7,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5179479,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/kc4r88vGQ5UmHW8JzEQQY1YN1K7UeZEDSJokCIwNAc0%3D&quot;,&quot;username&quot;:&quot;vihaanexe&quot;,&quot;score&quot;:1526573462,&quot;team&quot;:null,&quot;place&quot;:8,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5158262,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/XxsD5KkvRbjQgAb7bODDhMg7tKH83uPs5lb%2F2fZez1A%3D&quot;,&quot;username&quot;:&quot;Gromm&quot;,&quot;score&quot;:1517792289,&quot;team&quot;:null,&quot;place&quot;:9,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5158293,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/SH7PCq9IAl11fQTk%2FVY2XjxwbsovB7dVpI9%2BmL73pVs%3D&quot;,&quot;username&quot;:&quot;Zaro&quot;,&quot;score&quot;:1410400208,&quot;team&quot;:null,&quot;place&quot;:10,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5140276,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/Tbfyd24bqg54OcGotbd5Y4na4bNNfiKZcELGcPGOKWI%3D&quot;,&quot;username&quot;:&quot;LovelyMe2104&quot;,&quot;score&quot;:1408675885,&quot;team&quot;:null,&quot;place&quot;:11,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5158231,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/TP%2FFnx1Ho%2B4cMeQ771ze9rmeqZBCG9DRFPC5q7UXJ0o%3D&quot;,&quot;username&quot;:&quot;Player 629635&quot;,&quot;score&quot;:1404591807,&quot;team&quot;:null,&quot;place&quot;:12,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5160274,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/gF8k6vXA4aG0kyr05zPNtRdDPE%2FhRuzMt0f7%2Fce75oA%3D&quot;,&quot;username&quot;:&quot;Ashok Sharma&quot;,&quot;score&quot;:1369452901,&quot;team&quot;:null,&quot;place&quot;:13,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5160067,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/TP%2FFnx1Ho%2B4cMeQ771ze9rmeqZBCG9DRFPC5q7UXJ0o%3D&quot;,&quot;username&quot;:&quot;PO Sharma&quot;,&quot;score&quot;:1351846766,&quot;team&quot;:null,&quot;place&quot;:14,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5159805,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/kc4r88vGQ5UmHW8JzEQQY1YN1K7UeZEDSJokCIwNAc0%3D&quot;,&quot;username&quot;:&quot;OP Sharma&quot;,&quot;score&quot;:1288959630,&quot;team&quot;:null,&quot;place&quot;:15,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5282773,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/W4mxoohdAy2dflG%2Ft5T3tl4houDol3CbrRgPuBQx6WE%3D&quot;,&quot;username&quot;:&quot;zPabsy&quot;,&quot;score&quot;:1287966582,&quot;team&quot;:null,&quot;place&quot;:16,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5150444,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/mJtXHDKUW6yUu89E7bBSKlPnewwVLU%2BgI6QsEylcff8%3D&quot;,&quot;username&quot;:&quot;Sreeja&quot;,&quot;score&quot;:1271123620,&quot;team&quot;:null,&quot;place&quot;:17,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5150418,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/kc4r88vGQ5UmHW8JzEQQY1YN1K7UeZEDSJokCIwNAc0%3D&quot;,&quot;username&quot;:&quot;Dileep&quot;,&quot;score&quot;:1267319059,&quot;team&quot;:null,&quot;place&quot;:18,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5140261,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/TP%2FFnx1Ho%2B4cMeQ771ze9rmeqZBCG9DRFPC5q7UXJ0o%3D&quot;,&quot;username&quot;:&quot;Smooth Operator&quot;,&quot;score&quot;:1257193461,&quot;team&quot;:null,&quot;place&quot;:19,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5175099,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/M%2BfGE8fXQ5fsPYlJs%2F12kZwDJWF3WKJyWQYT8B3TkcI%3D&quot;,&quot;username&quot;:&quot;Ravi Prakash Tiwari &quot;,&quot;score&quot;:1244685679,&quot;team&quot;:null,&quot;place&quot;:20,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5143806,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/sI0kBs%2FttS%2BdNMYNbLnWgbNxQbadNybgPkR0sPHei4A%3D&quot;,&quot;username&quot;:&quot;Amit joshi&quot;,&quot;score&quot;:1241685395,&quot;team&quot;:null,&quot;place&quot;:21,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5138123,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/YIDS3JM0ICK470SGvq2KRxh%2B1LzDRQfaMX7xs4OpV%2B8%3D&quot;,&quot;username&quot;:&quot;Patrick07&quot;,&quot;score&quot;:1235337127,&quot;team&quot;:null,&quot;place&quot;:22,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5157942,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/J36sO%2BQSldGuzdchSznMiDjQC8CUtouoP%2Bj2Crzv8Rw%3D&quot;,&quot;username&quot;:&quot;OM Sharma&quot;,&quot;score&quot;:1225571270,&quot;team&quot;:null,&quot;place&quot;:23,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5271974,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/Tbfyd24bqg54OcGotbd5Y4na4bNNfiKZcELGcPGOKWI%3D&quot;,&quot;username&quot;:&quot;Sahil Kumar&quot;,&quot;score&quot;:1214353595,&quot;team&quot;:null,&quot;place&quot;:24,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5285286,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/YXlKWOSrKM0cBJrX31cI1gTP%2FGtPPPlWSPDHT%2BTcn5s%3D&quot;,&quot;username&quot;:&quot;Player291993&quot;,&quot;score&quot;:1200665623,&quot;team&quot;:null,&quot;place&quot;:25,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5295231,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/mJtXHDKUW6yUu89E7bBSKlPnewwVLU%2BgI6QsEylcff8%3D&quot;,&quot;username&quot;:&quot;Chayan748&quot;,&quot;score&quot;:81743869,&quot;team&quot;:null,&quot;place&quot;:12123,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5268625,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/yInZcghwRfEwjnbRWWgtwTqyXt4i6qEEm5b0aMqkCiw%3D&quot;,&quot;username&quot;:&quot;anchalpatel_ap&quot;,&quot;score&quot;:81732771,&quot;team&quot;:null,&quot;place&quot;:12124,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5180993,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/kc4r88vGQ5UmHW8JzEQQY1YN1K7UeZEDSJokCIwNAc0%3D&quot;,&quot;username&quot;:&quot;SR7&quot;,&quot;score&quot;:81605836,&quot;team&quot;:null,&quot;place&quot;:12125,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5276939,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/yInZcghwRfEwjnbRWWgtwTqyXt4i6qEEm5b0aMqkCiw%3D&quot;,&quot;username&quot;:&quot;Player 83985&quot;,&quot;score&quot;:81585482,&quot;team&quot;:null,&quot;place&quot;:12126,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5239545,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/t4h4TUsXm1rIr8cfPTwtApTDU%2FmzMTRkw%2B3GWtdXl%2BU%3D&quot;,&quot;username&quot;:&quot;Msafarwadi21&quot;,&quot;score&quot;:81532417,&quot;team&quot;:null,&quot;place&quot;:12127,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5238010,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/mJtXHDKUW6yUu89E7bBSKlPnewwVLU%2BgI6QsEylcff8%3D&quot;,&quot;username&quot;:&quot;david hry&quot;,&quot;score&quot;:81530612,&quot;team&quot;:null,&quot;place&quot;:12128,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5250851,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/fuIGB5vcCg94rg5xzjELc0diCNxyidLO%2ByuVKVQ9QVc%3D&quot;,&quot;username&quot;:&quot;Player 384378&quot;,&quot;score&quot;:81530612,&quot;team&quot;:null,&quot;place&quot;:12129,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5238527,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/5II%2BcrOBm%2FnT5aCO4LLiY41dLUB54cuiTqePB%2B7IIAU%3D&quot;,&quot;username&quot;:&quot;Walmire&quot;,&quot;score&quot;:81521739,&quot;team&quot;:null,&quot;place&quot;:12130,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5261802,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/TP%2FFnx1Ho%2B4cMeQ771ze9rmeqZBCG9DRFPC5q7UXJ0o%3D&quot;,&quot;username&quot;:&quot;Vishesh Verma&quot;,&quot;score&quot;:81521739,&quot;team&quot;:null,&quot;place&quot;:12131,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5261821,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/TP%2FFnx1Ho%2B4cMeQ771ze9rmeqZBCG9DRFPC5q7UXJ0o%3D&quot;,&quot;username&quot;:&quot;Rimjhim29&quot;,&quot;score&quot;:81521739,&quot;team&quot;:null,&quot;place&quot;:12132,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5288565,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/J36sO%2BQSldGuzdchSznMiDjQC8CUtouoP%2Bj2Crzv8Rw%3D&quot;,&quot;username&quot;:&quot;Aditya Narayan Mishra &quot;,&quot;score&quot;:81517432,&quot;team&quot;:null,&quot;place&quot;:12134,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5170251,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/mJtXHDKUW6yUu89E7bBSKlPnewwVLU%2BgI6QsEylcff8%3D&quot;,&quot;username&quot;:&quot;Brazil_siiiuuuuuuuuu&quot;,&quot;score&quot;:81456417,&quot;team&quot;:null,&quot;place&quot;:12135,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5284801,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/yInZcghwRfEwjnbRWWgtwTqyXt4i6qEEm5b0aMqkCiw%3D&quot;,&quot;username&quot;:&quot;Nithishwar&quot;,&quot;score&quot;:81407438,&quot;team&quot;:null,&quot;place&quot;:12136,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5212641,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/YXlKWOSrKM0cBJrX31cI1gTP%2FGtPPPlWSPDHT%2BTcn5s%3D&quot;,&quot;username&quot;:&quot;Mayeka Alghanny Reidiaz&quot;,&quot;score&quot;:81389080,&quot;team&quot;:null,&quot;place&quot;:12137,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5291185,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/Tbfyd24bqg54OcGotbd5Y4na4bNNfiKZcELGcPGOKWI%3D&quot;,&quot;username&quot;:&quot;Stuti&quot;,&quot;score&quot;:81356365,&quot;team&quot;:null,&quot;place&quot;:12138,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5186464,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/yVmhSc6EQFv5HZW7LYZejBR3BgHZLGvRXOy%2BEohR5FA%3D&quot;,&quot;username&quot;:&quot;Sandeep Malvya&quot;,&quot;score&quot;:81335877,&quot;team&quot;:null,&quot;place&quot;:12139,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5157610,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/sI0kBs%2FttS%2BdNMYNbLnWgbNxQbadNybgPkR0sPHei4A%3D&quot;,&quot;username&quot;:&quot;rukhsar&quot;,&quot;score&quot;:81300813,&quot;team&quot;:null,&quot;place&quot;:12140,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5189692,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/fuIGB5vcCg94rg5xzjELc0diCNxyidLO%2ByuVKVQ9QVc%3D&quot;,&quot;username&quot;:&quot;Player 380607&quot;,&quot;score&quot;:81300813,&quot;team&quot;:null,&quot;place&quot;:12141,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5223881,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/sI0kBs%2FttS%2BdNMYNbLnWgbNxQbadNybgPkR0sPHei4A%3D&quot;,&quot;username&quot;:&quot;Venkatesh padala&quot;,&quot;score&quot;:81300813,&quot;team&quot;:null,&quot;place&quot;:12142,&quot;currentPlayer&quot;:false},{&quot;id&quot;:5294115,&quot;avatarSrc&quot;:&quot;https://cdn.qwiklabs.com/J36sO%2BQSldGuzdchSznMiDjQC8CUtouoP%2Bj2Crzv8Rw%3D&quot;,&quot;username&quot;:&quot;Player 352396&quot;,&quot;score&quot;:81300813,&quot;team&quot;:null,&quot;place&quot;:12143,&quot;currentPlayer&quot;:false}]'></ql-leaderboard-container>
+
+</main>
+
+</div>
+</div>
+</div>
+
+
+<span class='hidden' id='flash-sibling-before'></span>
+<ql-snackbar></ql-snackbar>
+
+<script data-glue-cookie-notification-bar-category='2A' src='https://www.gstatic.com/glue/cookienotificationbar/cookienotificationbar.min.js'></script>
+
+
+
+<ql-dialog id='connect-certmetrics-modal' noCloseIcon noDefaultAction noDefaultDismiss>
+<div class='certmetrics-modal' id='sso-modal-body'>
+<div id='sso-header-image'>
+<img alt="Authorize Header" src="https://cdn.qwiklabs.com/assets/certmetrics_modal_connect-41dccb0f7c320144dca93f8f89ac18758cec5014.svg" />
+</div>
+<h2 class='ql-headline-4' id='sso-modal-title'>
+Recertify in 3 simple steps:
+</h2>
+<ql-card class='info-card' elevation='0' padded>
+<div class='recertify-step'>
+<ql-icon icon='counter_1' size='24'></ql-icon>
+<span>Link your Google Skills and certification account profiles using the same email to get started.</span>
+</div>
+<div class='recertify-step'>
+<ql-icon icon='counter_2' size='24'></ql-icon>
+<span>Instantly see which certifications are eligible for renewal.</span>
+</div>
+<div class='recertify-step'>
+<ql-icon icon='counter_3' size='24'></ql-icon>
+<span>Complete courses and skill badges to renew your certifications automatically.</span>
+</div>
+<p class='ql-body-medium'>
+By clicking &quot;Accept&quot;, I consent to share my name, email, and course completion data with Google Skills&#39; certification partner, CM Connect, to receive continuing education credit for certification renewal.
+</p>
+</ql-card>
+</div>
+<ql-button id='sso-cancel-btn' label='Close' onclick='document.querySelector(&quot;#connect-certmetrics-modal&quot;).close();' slot='action' text></ql-button>
+<ql-button id='sso-approve-btn' label='Accept' onclick='this.loading = true; document.querySelector(&#39;#sso-cancel-btn&#39;).disabled = true; document.querySelector(&#39;#sso-consent-form&#39;).requestSubmit();' raised slot='action'></ql-button>
+<form id="sso-consent-form" data-turbo="true" action="/oidc/connect_certmetrics_account" accept-charset="UTF-8" method="post"><input type="hidden" name="authenticity_token" value="u73LSWhjaBfOe-NXC1yxS0gps2V2sYbGo2qTDWFiqqYp6IIe07l3kbIYh0WqdfzQHwcjv43I5lg3cMGERNLPag" autocomplete="off" /></form>
+</ql-dialog>
+
+<ql-dialog carousel id='private-mode-modal' noDefaultDismiss showPaginationProgress>
+<div class='page' slot='page'>
+<div class='page-content'>
+<img src="https://cdn.qwiklabs.com/assets/labs/start_lab-f45aca49782d4033c3ff688160387ac98c66941d.png" />
+<div class='page-text'>
+<h1 class='ql-headline-small'>
+Before you begin
+</h1>
+<div class='ql-body-large'>
+<ol>
+  <li>Labs create a Google Cloud project and resources for a fixed time</li>
+  <li>Labs have a time limit and no pause feature. If you end the lab, you'll have to restart from the beginning.</li>
+  <li>On the top left of your screen, click <strong>Start lab</strong> to begin</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+<div class='page' slot='page'>
+<div class='page-content'>
+<img src="https://cdn.qwiklabs.com/assets/labs/open_incognito_window-3ab2004605e88542dd7732361c3fc0e010c7fb6e.png" />
+<div class='page-text'>
+<h1 class='ql-headline-small'>
+Use private browsing
+</h1>
+<div class='ql-body-large'>
+<ol>
+  <li>Copy the provided <strong>Username</strong> and <strong>Password</strong> for the lab</li>
+  <li>Click <strong>Open console</strong> in private mode</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+<div class='page' slot='page'>
+<div class='page-content'>
+<img src="https://cdn.qwiklabs.com/assets/labs/google_sign_in-f9eb84339d08f7db8c5fdfa7ce7726d3531dae80.png" />
+<div class='page-text'>
+<h1 class='ql-headline-small'>
+Sign in to the Console
+</h1>
+<div class='ql-body-large'>
+<ol>
+  <li><strong>Sign in</strong> using your lab credentials. Using other credentials might cause errors or incur charges.</li>
+  <li><strong>Accept</strong> the terms, and skip the recovery resource page</li>
+  <li>Don't click <strong>End lab</strong> unless you've finished the lab or want to restart it, as it will clear your work and remove the project</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+</ql-dialog>
+
+<ql-dialog headline='Score Details' icon='task_alt' id='jupyter-feedback-modal'>
+<iframe id='jupyter-feedback-frame' srcdoc='' title='Jupyter Feedback'></iframe>
+</ql-dialog>
+
+<ql-dialog id='lab-notification-dialog' noDefaultAction noDefaultDismiss>
+<img src="https://cdn.qwiklabs.com/assets/lab_enablement_notification/disable_lab-47cff1f6bc3610f58767251ff93c2f99cf4f9040.png" />
+<p class='title ql-headline-4'>This content is not currently available</p>
+<p class='description ql-body-1'>We will notify you via email when it becomes available</p>
+<ql-button href='/focuses/45048/set_up_lab_forward_url' id='lab-notification-close-button' label='No, thanks' slot='action' text></ql-button>
+<ql-button fill id='lab-notification-submit' label='Yes, notify me' slot='action' text></ql-button>
+</ql-dialog>
+<ql-dialog id='lab-notification-subscribed-dialog' noDefaultAction noDefaultDismiss>
+<img src="https://cdn.qwiklabs.com/assets/lab_enablement_notification/notifcation_subscribed-2b4f9e51439e1a107488ab58a6e13c3c62ef8855.png" />
+<p class='title ql-headline-4'>Great!</p>
+<p class='description ql-body-1'>We will contact you via email if it becomes available</p>
+<ql-button href='/focuses/45048/set_up_lab_forward_url' id='lab-notification-subscribed-close-button' label='Back to screen' slot='action' text></ql-button>
+</ql-dialog>
+
+<ql-dialog forInnovator id='lab-quota-modal' noDefaultAction>
+<img id="quota-image" class="lab-image-small" src="https://cdn.qwiklabs.com/assets/quota_management/quota_empty-2ba3ec879dea3091828ec9cfa060947292e2c554.png" />
+<p class='title quota-header'>
+<p class='description quota-body'></p>
+<ql-button id='close_button' label='Got it' primary slot='action' text></ql-button>
+</p>
+</ql-dialog>
+<ql-dialog forInnovator id='lab-quota-one-lab-modal' noDefaultAction>
+<img id="quota-image" class="lab-image-medium" src="https://cdn.qwiklabs.com/assets/quota_management/one_lab_quota-77010e9a83e0a6c7543477868b8b808d70222adb.png" />
+<p class='title quota-header'>One lab at a time</p>
+<p class='description quota-body'>Confirm to end all existing labs and start this one</p>
+<ql-button id='cancel_button' label='Cancel' onclick='ql.quotaManagementAlert.closeOneLabModal();' primary slot='action' text></ql-button>
+<ql-button id='confirm_button' label='Confirm' primary slot='action' text></ql-button>
+<script>
+  var quotaEmptyPath = "https://cdn.qwiklabs.com/assets/quota_management/quota_empty-2ba3ec879dea3091828ec9cfa060947292e2c554.png";
+  var quotaWarningOneLeftPath = "https://cdn.qwiklabs.com/assets/quota_management/quota_1_warning-d4669345281d01d38c7a13eed888f72469860ed8.png";
+  var quotaWarningFiveLeftPath = "https://cdn.qwiklabs.com/assets/quota_management/quota_5_warning-4f647be02bcbb65e2bbf18ea19d5493032524116.png";
+</script>
+</ql-dialog>
+
+<ql-dialog id='incorrect-start-lab-modal' noDefaultAction noDefaultDismiss>
+<div class='body'>
+<img src="https://cdn.qwiklabs.com/assets/labs/open_incognito_window-3ab2004605e88542dd7732361c3fc0e010c7fb6e.png" />
+<div class='page-text'>
+<h1 class='ql-headline-small'>
+Use private browsing to run the lab
+</h1>
+<div class='ql-body-large'>
+Using an Incognito or private browser window is the best way to run
+this lab. This prevents any conflicts between your personal account
+and the Student account, which may cause extra charges incurred to
+your personal account.
+</div>
+</div>
+</div>
+<div class='actions'>
+<ql-button id='incorrect-start-lab-modal-cancel' label='Cancel' onclick='document.getElementById(&#39;incorrect-start-lab-modal&#39;).close()' slot='action'></ql-button>
+</div>
+</ql-dialog>
+
+<div class='modal fade' id='lab-details-modal'>
+<div class='modal-container'>
+<div class='modal-content mdl-shadow--24dp'>
+<div class='modal-body'>
+<p class='l-mbm'>
+In this lab, you use AppSheet to connect and configure data for your app.
+</p>
+<p class='small-label l-mbs'>
+<strong>
+Duration:
+</strong>
+0m setup
+&middot;
+50m access
+&middot;
+20m completion
+</p>
+<p class='small-label l-mbs'>
+<strong>AWS Region:</strong>
+[] <strong></strong>
+</p>
+<p class='small-label l-mbs'>
+<span><strong>Levels: </strong>introductory</span>
+</p>
+<p class='small-label'>
+<strong>
+Permalink:
+</strong>
+<a href="https://www.skills.google/catalog_lab/3981">https://www.skills.google/catalog_lab/3981</a>
+</p>
+</div>
+<div class='modal-actions'>
+<a class='button button--text' data-dismiss='modal'>
+Got It
+</a>
+</div>
+
+
+</div>
+</div>
+<iframe class='l-ie-iframe-fix' tabindex='-1' title='modal'></iframe>
+</div>
+<ql-dialog headline='How satisfied are you with this lab?&lt;span aria-hidden=&quot;true&quot;&gt;*&lt;/span&gt;' id='lab-review-dialog'>
+<form class="simple_form js-lab-review-form" id="new_lab_review" action="/lab_reviews" accept-charset="UTF-8" data-remote="true" method="post"><div aria-labelledby='lab-review-dialog' aria-required='true' aria-valuemax='5' aria-valuemin='0' aria-valuenow='0' class='rateit js-rateit' data-rateit-max='5' data-rateit-min='0' data-rateit-resetable='false' data-rateit-step='1' data-rateit-value='0' id='lab-review-rateit' role='slider' tabindex='0'></div>
+<div class='l-mtm'>
+
+<div class="control-group hidden lab_review_user_id"><div class="controls"><input class="hidden" autocomplete="off" type="hidden" value="141028695" name="lab_review[user_id]" id="lab_review_user_id" /></div></div>
+<div class="control-group hidden lab_review_classroom_id"><div class="controls"><input class="hidden" autocomplete="off" type="hidden" name="lab_review[classroom_id]" id="lab_review_classroom_id" /></div></div>
+<div class="control-group hidden lab_review_lab_id"><div class="controls"><input class="hidden" autocomplete="off" type="hidden" value="3981" name="lab_review[lab_id]" id="lab_review_lab_id" /></div></div>
+<div class="control-group hidden lab_review_focus_id"><div class="controls"><input class="hidden" autocomplete="off" type="hidden" name="lab_review[focus_id]" id="lab_review_focus_id" /></div></div>
+<div class="control-group hidden lab_review_rating"><div class="controls"><input class="hidden js-rating-input" autocomplete="off" type="hidden" name="lab_review[rating]" id="lab_review_rating" /></div></div>
+<div class="control-group text optional lab_review_comment lab-review-comment"><label class="text optional control-label" for="lab_review_comment">Additional Comments</label><div class="controls"><textarea no_monkey_patch="true" class="text optional" label="Additional Comments" name="lab_review[comment]" id="lab_review_comment">
+</textarea></div></div>
+</div>
+</form><ql-button disabled id='submit' label='Submit' slot='action' text></ql-button>
+</ql-dialog>
+
+<ql-dialog headline='Are you sure? You may not be able to restart the lab, and you&#39;ll need to start from the beginning if you do.' icon='error_outline' id='js-lab-are-you-sure-dialog'>
+<ql-button id='js-are-you-sure-button' label='End Lab' slot='action' text></ql-button>
+</ql-dialog>
+<ql-dialog headline='Verify you&#39;re human' id='recaptcha-v2-dialog' noDefaultAction noDefaultDismiss>
+<p>Complete this quick step to start your lab.</p>
+<div class='recaptcha-v2-container'>
+<div data-sitekey='6LeOI8IUAAAAAPkHlMAE9NReCD_1WD81iYlBlCnV' id='recaptcha-v2-widget'></div>
+</div>
+</ql-dialog>
+
+
+<script>
+  document.addEventListener("turbo:load", function () {
+    ql.initMaterialInputs();
+    ql.tomSelect.init();
+    initTabs();
+    ql.list.init();
+    ql.favoriting.init();
+    ql.header.myAccount.init();
+    initTooltips();
+    ql.autocomplete.init();
+    ql.modals.init();
+    ql.toggleButtons.init();
+    Turbo.session.drive = false;
+    ql.labControlPanel.addRecaptchaErrorHandler();
+  initLabContent();
+  ql.labRedesign.setupRedesignStickyHeader();
+  ql.labRedesign.initRedesignToc();
+  ql.incorrectStartLabModal.init();
+  initLabReviewModal();
+  initLabReviewTranslations( {"star_amount_1":"1 of 5 stars","star_amount_2":"2 of 5 stars","star_amount_3":"3 of 5 stars","star_amount_4":"4 of 5 stars","star_amount_5":"5 of 5 stars"} )
+  ql.labAssessment.init({ openPanelAutomatically: false });
+  ql.labData.init();
+  initLabTranslations( {"are_you_sure":"Are you sure? You may not be able to restart the lab, and you'll need to start from the beginning if you do.","in_progress":"*In Progress*","ending":"*Ending*","starting":"*Starting, please wait*","end_concurrent_labs":"Sorry, you can only run one lab at a time. To start this lab, please confirm that you want all of your existing labs to end.","copied":"Copied","no_resource":"Error retrieving resource.","no_support":"No Support","mac_press":"Press ⌘-C to copy","thanks_review":"Thanks for reviewing this lab.","windows_press":"Press Ctrl-C to copy","days":"days"} );
+  ql.labRun.init();
+  ql.messages.init();
+  
+  }, {once: true});
+</script>
+<script>
+  document.addEventListener("turbo:load", () => ql.analyticsV2.init());
+  document.addEventListener("turbo:frame-load", () => ql.analyticsV2.init());
+</script>
+<script>
+  document.addEventListener("turbo:load", function () {
+    ql.celebrations.init({"course_complete":"COURSE COMPLETED","document_complete":"DOCUMENT COMPLETED","experience_label":"Experience points","lab_complete":"LAB COMPLETED","learning_plan_complete":"PATH COMPLETED","lesson_complete":"LESSON COMPLETED","quiz_complete":"QUIZ COMPLETED","video_complete":"VIDEO COMPLETED"});
+    ql.achievements.init();
+  }, {once: true});
+</script>
+
+</body>
+</html>
+
